@@ -232,3 +232,4 @@ uv run experiments/04_paper_vs_minimal.py
 * TurboQuant: Online Vector Quantization with Near-Optimal Distortion Rate (ICLR 2026) [Arxiv](https://arxiv.org/abs/2504.19874)
 * RaBitQ: Quantizing High-Dimensional Vectors with a Theoretical Error Bound for Approximate Nearest Neighbor Search [Arxiv](https://arxiv.org/abs/2405.12497)
 * FAISS: Fast Similarity Search and Clustering of Dense Vectors [Github](https://github.com/facebookresearch/faiss)
+* Factorización de Matrices con Python [Blog](https://relopezbriega.github.io/blog/2016/09/13/factorizacion-de-matrices-con-python/)
