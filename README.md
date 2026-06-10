@@ -201,7 +201,7 @@ Experiment
 uv run experiments/01_rotation_analysis.py --dims 1536 --bits 4 --n 50
 ```
 
-[Conclusion](results/TurboQuant_Minimal/conclusion.md)
+[Conclusion](results/turboquant_minimal/conclusion.md)
 
 ### Quantization Error
 
