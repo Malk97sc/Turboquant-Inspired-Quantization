@@ -1,0 +1,56 @@
+[project]
+name = "turboquant"
+version = "0.1.0"
+description = "Research implementation of TurboQuant and TurboQuant+ in PyTorch"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "numpy>=2.3.0",
+    "scipy>=1.16.0",
+    "torch>=2.8.0",
+    "matplotlib>=3.10.0",
+    "pandas>=2.3.0",
+    "tqdm>=4.67.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.0",
+    "pytest-cov>=7.0.0",
+    "ruff>=0.12.0",
+    "mypy>=1.17.0",
+    "ipykernel>=6.30.0",
+]
+
+benchmarks = [
+    "faiss-cpu>=1.12.0",
+    "seaborn>=0.13.2",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/turboquant_minimal", "src/turboquant_paper", "src/common"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "I",
+    "UP",
+    "B",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+ignore_missing_imports = true
