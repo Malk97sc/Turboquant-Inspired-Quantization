@@ -171,6 +171,16 @@ Features:
 * Norm correction
 * Compressed vector search
 
+## Configure Repository
+
+Install `uv` from the official documentation [uv](https://uv.run/docs/install)
+
+Then synchronize the local configuration with:
+
+```bash
+uv sync --frozen
+```
+
 ## Experiments
 
 The repository includes reproducible experiments for evaluating each stage of the pipeline.
@@ -179,16 +189,26 @@ The repository includes reproducible experiments for evaluating each stage of th
 
 Verify whether random rotations produce the expected coordinate distributions.
 
+Example: 
+
 ```bash
-python experiments/01_rotation_analysis.py
+uv run experiments/01_rotation_analysis.py
 ```
+
+Experiment
+
+```bash
+uv run python experiments/01_rotation_analysis.py --dims 1536 --bits 4 --n 50
+```
+
+[Conclusion](results/TurboQuant_Minimal/conclusion.md)
 
 ### Quantization Error
 
 Compare distortion across bit-widths.
 
 ```bash
-python experiments/02_quantization_error.py
+uv run experiments/02_quantization_error.py
 ```
 
 ### Recall Evaluation
@@ -196,7 +216,7 @@ python experiments/02_quantization_error.py
 Measure retrieval quality against exact search.
 
 ```bash
-python experiments/03_recall_small.py
+uv run experiments/03_recall_small.py
 ```
 
 ### Minimal vs Paper
@@ -204,9 +224,8 @@ python experiments/03_recall_small.py
 Evaluate the contribution of each TurboQuant component.
 
 ```bash
-python experiments/04_paper_vs_minimal.py
+uv run experiments/04_paper_vs_minimal.py
 ```
-
 
 ## References
 
