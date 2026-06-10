@@ -1,7 +1,6 @@
 import json
 from pathlib import Path
 
-
 def save_experiment_results(output_path, results, stats):
     """Persist detailed results and summary statistics as JSON.
 

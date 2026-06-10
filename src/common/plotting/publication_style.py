@@ -1,6 +1,5 @@
 import matplotlib.pyplot as plt
 
-
 def configure_style():
     """Apply a clean, publication-ready matplotlib style.
 

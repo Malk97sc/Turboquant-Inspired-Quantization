@@ -1,6 +1,5 @@
 import numpy as np
 
-
 def compute_distribution_stats(values):
     """Compute mean, std, min, max, median, q25, q75 for a list of floats."""
     return {
@@ -13,7 +12,6 @@ def compute_distribution_stats(values):
         'q75': float(np.percentile(values, 75)),
     }
 
-
 def compute_integer_stats(values):
     """Compute mean, std, min, max for a list of ints."""
     return {
@@ -22,7 +20,6 @@ def compute_integer_stats(values):
         'min': int(np.min(values)),
         'max': int(np.max(values)),
     }
-
 
 def summarize_experiments(results, dims, n_bits, n_experiments):
     """Aggregate raw experiment results into distribution statistics.
