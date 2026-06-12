@@ -3,9 +3,11 @@ from common.plotting.rotation_analysis import (
     create_rotation_analysis_figures,
     create_single_run_figure,
 )
+from common.plotting.bitwidth_study import create_bitwidth_study_figures
 
 __all__ = [
     'configure_style',
     'create_rotation_analysis_figures',
     'create_single_run_figure',
+    'create_bitwidth_study_figures',
 ]
