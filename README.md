@@ -183,48 +183,84 @@ uv sync --frozen
 
 ## Experiments
 
-The repository includes reproducible experiments for evaluating each stage of the pipeline.
+The repository includes reproducible experiments organized by roadmap phase.
 
-### Rotation Analysis
+### Phase 1. Minimal TurboQuant
 
-Verify whether random rotations produce the expected coordinate distributions.
-
-Example: 
+Verify the rotation-based baseline and the end-to-end reconstruction pipeline.
 
 ```bash
 uv run experiments/01_rotation_analysis.py
 ```
 
-Experiment
+[Conclusion](results/turboquant_minimal/phase_01_rotation_analysis/conclusion.md)
+
+### Phase 2. Rate-Distortion Analysis
+
+Measure how reconstruction quality, distortion, and utilization change with bitwidth.
 
 ```bash
-uv run experiments/01_rotation_analysis.py --dims 1536 --bits 4 --n 50
+uv run experiments/02_bitwidth_study.py
 ```
 
-[Conclusion](results/turboquant_minimal/conclusion.md)
+[Conclusion](results/turboquant_minimal/phase_02_bitwidth_study/conclusion.md)
 
-### Quantization Error
+### Phase 3. Dimension Scaling
 
-Compare distortion across bit-widths.
+Study how the observed rate-distortion behavior changes with vector dimension.
 
 ```bash
-uv run experiments/02_quantization_error.py
+uv run experiments/03_dimension_scaling.py
 ```
 
-### Recall Evaluation
+### Phase 4. Quantizer Research
 
-Measure retrieval quality against exact search.
+Compare uniform quantization with Lloyd-Max quantization.
 
 ```bash
-uv run experiments/03_recall_small.py
+uv run experiments/04_quantizer_comparison.py
 ```
 
-### Minimal vs Paper
+### Phase 5. Theory Validation
 
-Evaluate the contribution of each TurboQuant component.
+Validate the Gaussianity and ablation assumptions behind the TurboQuant pipeline.
 
 ```bash
-uv run experiments/04_paper_vs_minimal.py
+uv run experiments/05_gaussianity_analysis.py
+uv run experiments/06_rotation_ablation.py
+uv run experiments/07_codebook_utilization.py
+```
+
+### Phase 6. Physical Compression
+
+Move from logical quantization to bit-packed storage.
+
+```bash
+uv run experiments/08_bit_packing.py
+```
+
+### Phase 7. TurboQuant Reproduction
+
+Reproduce the full TurboQuant pipeline from the paper.
+
+```bash
+uv run experiments/09_turboquant_reproduction.py
+```
+
+### Phase 8. FAISS Evaluation
+
+Measure retrieval quality and speed on a FAISS-backed ANN workflow.
+
+```bash
+uv run experiments/10_faiss_evaluation.py
+```
+
+### Phase 9. Paper Reproduction
+
+Recreate the main experimental claims from the TurboQuant paper under controlled conditions.
+
+```bash
+uv run experiments/11_paper_reproduction.py
 ```
 
 ## References
