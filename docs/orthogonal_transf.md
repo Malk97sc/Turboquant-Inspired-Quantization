@@ -8,17 +8,17 @@ They allow vectors to be rotated in high-dimensional spaces without altering the
 
 In particular, orthogonal transformations preserve:
 
-* Euclidean norms
-* Inner products
-* Distances
-* Angles
-* Cosine similarity
+- Euclidean norms
+- Inner products
+- Distances
+- Angles
+- Cosine similarity
 
 Because of these properties, random orthogonal rotations can redistribute information across coordinates while preserving the original geometry of the embedding space.
 
 The purpose of this document is to summarize the theoretical foundations of orthogonal transformations and explain their role in high-dimensional vector processing.
 
-# Notation
+## Notation
 
 Let
 
@@ -46,7 +46,7 @@ $$
 y = Rx.
 $$
 
-# Proposition 1: Definition of an Orthogonal Transformation
+## Proposition 1: Definition of an Orthogonal Transformation
 
 A linear transformation
 
@@ -70,11 +70,11 @@ $$
 
 Therefore, the inverse transformation is simply the transpose of the matrix.
 
-## Implication
+### Implication
 
 Orthogonal transformations are numerically stable and computationally efficient because matrix inversion reduces to transposition.
 
-# Proposition 2: Norm Preservation
+## Proposition 2: Norm Preservation
 
 Orthogonal transformations preserve Euclidean norms.
 
@@ -98,13 +98,13 @@ $$
 |x|_2.
 $$
 
-## Implication
+### Implication
 
 The total energy of the vector remains unchanged after transformation.
 
 No information is amplified or attenuated.
 
-# Proposition 3: Inner Product Preservation
+## Proposition 3: Inner Product Preservation
 
 Let
 
@@ -127,11 +127,11 @@ $$
 \langle x,y\rangle.
 $$
 
-## Implication
+### Implication
 
 Orthogonal transformations preserve all pairwise geometric relationships between vectors.
 
-# Proposition 4: Distance Preservation
+## Proposition 4: Distance Preservation
 
 Let
 
@@ -171,13 +171,13 @@ $$
 |x-y|_2.
 $$
 
-## Implication
+### Implication
 
 Nearest-neighbor relationships remain exactly unchanged after transformation.
 
 This property is essential for similarity search systems.
 
-# Proposition 5: Angle Preservation
+## Proposition 5: Angle Preservation
 
 The angle between two vectors is defined by
 
@@ -208,13 +208,13 @@ $$
 \cos(x,y).
 $$
 
-## Implication
+### Implication
 
 Cosine similarity is invariant under orthogonal transformations.
 
 Embedding systems based on cosine distance therefore preserve their geometry exactly.
 
-# Proposition 6: Determinant and Geometric Interpretation
+## Proposition 6: Determinant and Geometric Interpretation
 
 For any orthogonal matrix,
 
@@ -240,13 +240,13 @@ $$
 
 the transformation represents a reflection combined with a rotation.
 
-## Implication
+### Implication
 
 Orthogonal transformations correspond to rigid motions of Euclidean space.
 
 They change coordinates without changing geometry.
 
-# Proposition 7: Random Orthogonal Rotations
+## Proposition 7: Random Orthogonal Rotations
 
 $$\mathrm{Haar}(O(d))$$
 Refers to the Haar probability measure defined on the orthogonal group O(d). It essentially represents for picking a uniformly random rotation and/or reflection in d-dimensional space.
@@ -283,13 +283,13 @@ $$
 
 Therefore, random orthogonal rotations map any fixed unit vector to a uniformly distributed point on the hypersphere.
 
-## Implication
+### Implication
 
 The information originally concentrated in specific coordinates becomes evenly distributed across all dimensions.
 
 This property is fundamental for efficient quantization.
 
-# Proposition 8: Coordinate Distribution in High Dimensions
+## Proposition 8: Coordinate Distribution in High Dimensions
 
 Let
 
@@ -345,13 +345,13 @@ $$
 \frac{1}{\sqrt d}.
 $$
 
-## Implication
+### Implication
 
 High-dimensional random rotations produce highly predictable coordinate distributions.
 
 This phenomenon is one of the key theoretical foundations behind TurboQuant.
 
-# Proposition 9: Reversibility
+## Proposition 9: Reversibility
 
 Given
 
@@ -386,52 +386,28 @@ Ix
 x.
 $$
 
-## Implication
+### Implication
 
 Orthogonal transformations are lossless.
 
 Any information loss in a compression pipeline originates from subsequent quantization rather than from the rotation itself.
 
-# References
+## References
 
-## Linear Algebra
+### Linear Algebra
 
-Strang, G. (2016).
+1. *Introduction to Linear Algebra.* Strang, G. (2016). Wellesley-Cambridge Press.
 
-*Introduction to Linear Algebra.*
+2. *Matrix Analysis.* Horn, R. A., & Johnson, C. R. (2012). Cambridge University Press.
 
-Wellesley-Cambridge Press.
+### High-Dimensional Geometry
 
-Horn, R. A., & Johnson, C. R. (2012).
+1. *High-Dimensional Probability: An Introduction with Applications in Data Science.* Vershynin, R. (2018). Cambridge University Press.
 
-*Matrix Analysis.*
+2. *The Concentration of Measure Phenomenon.* Ledoux, M. (2001). American Mathematical Society.
 
-Cambridge University Press.
+### Random Matrix Theory
 
-## High-Dimensional Geometry
+1. *How to Generate Random Matrices from the Classical Compact Groups.* Mezzadri, F. (2007). Notices of the American Mathematical Society.
 
-Vershynin, R. (2018).
-
-*High-Dimensional Probability: An Introduction with Applications in Data Science.*
-
-Cambridge University Press.
-
-Ledoux, M. (2001).
-
-*The Concentration of Measure Phenomenon.*
-
-American Mathematical Society.
-
-## Random Matrix Theory
-
-Mezzadri, F. (2007).
-
-*How to Generate Random Matrices from the Classical Compact Groups.*
-
-Notices of the American Mathematical Society.
-
-Diaconis, P., & Shahshahani, M. (1987).
-
-*The Subgroup Algorithm for Generating Uniform Random Variables.*
-
-Probability in the Engineering and Informational Sciences.
+2. *The Subgroup Algorithm for Generating Uniform Random Variables.* Diaconis, P., & Shahshahani, M. (1987). Probability in the Engineering and Informational Sciences.
