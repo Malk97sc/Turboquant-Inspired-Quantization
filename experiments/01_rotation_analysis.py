@@ -1,6 +1,7 @@
 import torch
 from pathlib import Path
 from datetime import datetime
+import argparse
 
 from turboquant_minimal.codec import MinTurboQuant
 from common.metrics import mse, cosine_similarity
@@ -158,8 +159,6 @@ def main(dims=512, n_bits=4):
 
 
 if __name__ == "__main__":
-    import argparse
-
     parser = argparse.ArgumentParser(description='Rotation Analysis Experiment')
     parser.add_argument('--dims', type=int, default=512, help='Vector dimension')
     parser.add_argument('--bits', type=int, default=4, help='Quantization bits')
