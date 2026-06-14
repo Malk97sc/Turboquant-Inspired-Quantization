@@ -19,8 +19,8 @@ class MinTurboQuant:
 
     def encode(self, x):
         unit = x / torch.norm(x)
-        
         rotated = self.rotation.apply(unit)
+        self.last_rotated = rotated
 
         if self.show_stats:
             print("mean:", rotated.mean().item())
@@ -29,7 +29,6 @@ class MinTurboQuant:
             print("max:", rotated.max().item())
 
         quantized = self.quantizer.encode(rotated)
-        
         return quantized
     
     def decode(self, codes):
