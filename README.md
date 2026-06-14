@@ -213,6 +213,8 @@ Study how the observed rate-distortion behavior changes with vector dimension.
 uv run experiments/03_dimension_scaling.py
 ```
 
+[Conclusion](results/turboquant_minimal/dimension_scaling/conclusion.md)
+
 ### Phase 4. Quantizer Research
 
 Compare uniform quantization with Lloyd-Max quantization.
