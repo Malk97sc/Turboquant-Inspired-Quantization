@@ -4,10 +4,12 @@ from common.plotting.rotation_analysis import (
     create_single_run_figure,
 )
 from common.plotting.bitwidth_study import create_bitwidth_study_figures
+from common.plotting.dimension_scaling import create_dimension_scaling_figures
 
 __all__ = [
     'configure_style',
     'create_rotation_analysis_figures',
     'create_single_run_figure',
     'create_bitwidth_study_figures',
+    'create_dimension_scaling_figures',
 ]
