@@ -24,6 +24,17 @@ Artifacts:
 - [Detailed results](phase_02_bitwidth_study/detailed_results.json)
 - [Figures](phase_02_bitwidth_study/figures/)
 
+## Phase 3: Dimension Scaling
+
+Phase 3 evaluated the same 4-bit pipeline across dimensions from 128 to 3072. The results confirm that reconstruction quality is dimension-invariant, the theoretical standard deviation scaling holds with sub-1% error, and Gaussianity improves as dimension increases.
+
+Artifacts:
+
+- [Conclusion](phase_03_dimension_scaling/conclusion.md)
+- [Statistics](phase_03_dimension_scaling/statistics_summary.json)
+- [Detailed results](phase_03_dimension_scaling/detailed_results.json)
+- [Figures](phase_03_dimension_scaling/figures/)
+
 ## Next Steps
 
-Planned follow-up work includes dimension scaling, Lloyd-Max quantization, Gaussianity analysis, bit packing, TurboQuant reproduction, FAISS evaluation, and paper reproduction.
+Planned follow-up work includes Lloyd-Max quantization, Gaussianity analysis, bit packing, TurboQuant reproduction, FAISS evaluation, and paper reproduction.
