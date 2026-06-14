@@ -1,0 +1,508 @@
+\documentclass[a4paper, 12pt, twoside]{article}
+\usepackage{ifxetex}
+\ifxetex
+  \usepackage{fontspec}
+  % Prefer a Unicode-friendly monospaced font so box-drawing and other
+  % Unicode glyphs used in code blocks/tree listings render correctly
+  % when compiled with XeLaTeX/LuaLaTeX.
+  \setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{babel}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{lscape}
+\usepackage{subcaption}
+\usepackage{imakeidx}
+\usepackage{tocbibind}
+\usepackage[hidelinks]{hyperref}
+
+\usepackage{xcolor}
+\usepackage{listings}
+\lstset{%
+	basicstyle=\footnotesize\ttfamily\linespread{1}\selectfont,%
+	numbers=left,%
+	backgroundcolor=\color{lightgray},%
+	showstringspaces=false,%
+	breaklines=true%
+}
+\usepackage[newfloat]{minted}
+\SetupFloatingEnvironment{listing}{}
+\usemintedstyle{emacs}
+\setminted{linenos, breaklines, tabsize=4, bgcolor=lightgray}
+
+\usepackage{csquotes}
+\usepackage[normalem]{ulem}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\setlength\parindent{1cm}
+\onehalfspacing
+
+\begin{document}
+
+\begin{titlepage}
+    \vspace*{5cm}
+    \begin{center}
+        \Huge \textbf{Orthogonal Transformations}
+    \end{center}
+    \vfill
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\subsection*{Introduction}
+\addcontentsline{toc}{subsection}{Introduction}
+
+Orthogonal transformations are one of the fundamental tools used throughout TurboQuant.
+
+They allow vectors to be rotated in high-dimensional spaces without altering their intrinsic geometric properties.
+
+In particular, orthogonal transformations preserve:
+
+\begin{itemize}
+    \item Euclidean norms
+    \item Inner products
+    \item Distances
+    \item Angles
+    \item Cosine similarity
+\end{itemize}
+
+Because of these properties, random orthogonal rotations can redistribute information across coordinates while preserving the original geometry of the embedding space.
+
+The purpose of this document is to summarize the theoretical foundations of orthogonal transformations and explain their role in high-dimensional vector processing.
+
+\subsection*{Notation}
+\addcontentsline{toc}{subsection}{Notation}
+
+Let
+
+\[
+x \in \mathbb{R}^{d}
+\]
+
+be a vector in a (d)-dimensional Euclidean space.
+
+Let
+
+\[
+R \in O(d)
+\]
+
+be an orthogonal matrix satisfying
+
+\[
+R^T R = I.
+\]
+
+The transformed vector is
+
+\[
+y = Rx.
+\]
+
+\subsection*{Proposition 1: Definition of an Orthogonal Transformation}
+\addcontentsline{toc}{subsection}{Proposition 1: Definition of an Orthogonal Transformation}
+
+A linear transformation
+
+\[
+T : \mathbb{R}^{d}
+\rightarrow
+\mathbb{R}^{d}
+\]
+
+is orthogonal if its matrix representation satisfies
+
+\[
+R^TR = I.
+\]
+
+Equivalently,
+
+\[
+R^{-1}=R^T.
+\]
+
+Therefore, the inverse transformation is simply the transpose of the matrix.
+
+\subsubsection*{Implication}
+\addcontentsline{toc}{subsubsection}{Implication}
+
+Orthogonal transformations are numerically stable and computationally efficient because matrix inversion reduces to transposition.
+
+\subsection*{Proposition 2: Norm Preservation}
+\addcontentsline{toc}{subsection}{Proposition 2: Norm Preservation}
+
+Orthogonal transformations preserve Euclidean norms.
+
+For any vector
+
+\[
+x \in \mathbb{R}^{d},
+\]
+
+we have
+
+\[
+\|Rx\|_2^2 = (Rx)^T(Rx) = x^TR^TRx = x^TIx = \|x\|_2^2
+\]
+
+Therefore,
+
+\[
+|Rx|_2
+=
+|x|_2.
+\]
+
+\subsubsection*{Implication}
+\addcontentsline{toc}{subsubsection}{Implication}
+
+The total energy of the vector remains unchanged after transformation.
+
+No information is amplified or attenuated.
+
+\subsection*{Proposition 3: Inner Product Preservation}
+\addcontentsline{toc}{subsection}{Proposition 3: Inner Product Preservation}
+
+Let
+
+\[
+x,y \in \mathbb{R}^{d}.
+\]
+
+The inner product between transformed vectors satisfies
+
+\[
+(Rx)^T(Ry)
+= x^TR^TRy = x^TIy = x^Ty.
+\]
+
+Therefore,
+
+\[
+\langle Rx,Ry\rangle
+=
+\langle x,y\rangle.
+\]
+
+\subsubsection*{Implication}
+\addcontentsline{toc}{subsubsection}{Implication}
+
+Orthogonal transformations preserve all pairwise geometric relationships between vectors.
+
+\subsection*{Proposition 4: Distance Preservation}
+\addcontentsline{toc}{subsection}{Proposition 4: Distance Preservation}
+
+Let
+
+\[
+x,y \in \mathbb{R}^{d}.
+\]
+
+The Euclidean distance between transformed vectors is
+
+\[
+|Rx-Ry|_2.
+\]
+
+Using linearity,
+
+\[
+|Rx-Ry|_2
+=
+|R(x-y)|_2.
+\]
+
+Applying norm preservation,
+
+\[
+|R(x-y)|_2
+=
+|x-y|_2.
+\]
+
+Thus,
+
+\[
+|Rx-Ry|_2
+=
+|x-y|_2.
+\]
+
+\subsubsection*{Implication}
+\addcontentsline{toc}{subsubsection}{Implication}
+
+Nearest-neighbor relationships remain exactly unchanged after transformation.
+
+This property is essential for similarity search systems.
+
+\subsection*{Proposition 5: Angle Preservation}
+\addcontentsline{toc}{subsection}{Proposition 5: Angle Preservation}
+
+The angle between two vectors is defined by
+
+\[
+\cos\theta
+=
+\frac{x^Ty}
+{|x|_2|y|_2}.
+\]
+
+Using inner-product preservation and norm preservation,
+
+\[
+\cos(Rx,Ry)
+=
+\frac{(Rx)^T(Ry)}
+{|Rx|_2|Ry|_2}
+=
+\frac{x^Ty}
+{|x|_2|y|_2}.
+\]
+
+Therefore,
+
+\[
+\cos(Rx,Ry)
+=
+\cos(x,y).
+\]
+
+\subsubsection*{Implication}
+\addcontentsline{toc}{subsubsection}{Implication}
+
+Cosine similarity is invariant under orthogonal transformations.
+
+Embedding systems based on cosine distance therefore preserve their geometry exactly.
+
+\subsection*{Proposition 6: Determinant and Geometric Interpretation}
+\addcontentsline{toc}{subsection}{Proposition 6: Determinant and Geometric Interpretation}
+
+For any orthogonal matrix,
+
+\[
+\det(R)
+=
+\pm 1.
+\]
+
+If
+
+\[
+\det(R)=1,
+\]
+
+the transformation represents a rotation.
+
+If
+
+\[
+\det(R)=-1,
+\]
+
+the transformation represents a reflection combined with a rotation.
+
+\subsubsection*{Implication}
+\addcontentsline{toc}{subsubsection}{Implication}
+
+Orthogonal transformations correspond to rigid motions of Euclidean space.
+
+They change coordinates without changing geometry.
+
+\subsection*{Proposition 7: Random Orthogonal Rotations}
+\addcontentsline{toc}{subsection}{Proposition 7: Random Orthogonal Rotations}
+
+\(\mathrm{Haar}(O(d))\)
+Refers to the Haar probability measure defined on the orthogonal group O(d). It essentially represents for picking a uniformly random rotation and/or reflection in d-dimensional space.
+
+Let
+
+\[
+R
+\sim
+\mathrm{Haar}(O(d))
+\]
+
+be sampled uniformly from the orthogonal group. 
+
+For a fixed unit vector
+
+\[
+u \in S^{d-1},
+\]
+
+define
+
+\[
+z = Ru.
+\]
+
+Because the Haar measure is rotationally invariant,
+
+\[
+z
+\sim
+\mathrm{Uniform}(S^{d-1}).
+\]
+
+Therefore, random orthogonal rotations map any fixed unit vector to a uniformly distributed point on the hypersphere.
+
+\subsubsection*{Implication}
+\addcontentsline{toc}{subsubsection}{Implication}
+
+The information originally concentrated in specific coordinates becomes evenly distributed across all dimensions.
+
+This property is fundamental for efficient quantization.
+
+\subsection*{Proposition 8: Coordinate Distribution in High Dimensions}
+\addcontentsline{toc}{subsection}{Proposition 8: Coordinate Distribution in High Dimensions}
+
+Let
+
+\[
+z = Ru
+\]
+
+where
+
+\[
+u \in S^{d-1}
+\]
+
+and
+
+\[
+R
+\sim
+\mathrm{Haar}(O(d)).
+\]
+
+As
+
+\[
+d \rightarrow \infty,
+\]
+
+each coordinate satisfies
+
+\[
+z_i
+\overset{d}{\longrightarrow}
+\mathcal N
+\left(
+0,
+\frac{1}{d}
+\right).
+\]
+
+The theoretical variance is
+
+\[
+\operatorname{Var}(z_i)
+=
+\frac{1}{d}.
+\]
+
+Therefore,
+
+\[
+\sigma
+=
+\frac{1}{\sqrt d}.
+\]
+
+\subsubsection*{Implication}
+\addcontentsline{toc}{subsubsection}{Implication}
+
+High-dimensional random rotations produce highly predictable coordinate distributions.
+
+This phenomenon is one of the key theoretical foundations behind TurboQuant.
+
+\subsection*{Proposition 9: Reversibility}
+\addcontentsline{toc}{subsection}{Proposition 9: Reversibility}
+
+Given
+
+\[
+y = Rx,
+\]
+
+the original vector can be recovered exactly using
+
+\[
+x
+=
+R^T y.
+\]
+
+This follows directly from
+
+\[
+R^{-1}=R^T.
+\]
+
+Substituting,
+
+\[
+R^Ty
+=
+R^TRx
+=
+Ix
+=
+x.
+\]
+
+\subsubsection*{Implication}
+\addcontentsline{toc}{subsubsection}{Implication}
+
+Orthogonal transformations are lossless.
+
+Any information loss in a compression pipeline originates from subsequent quantization rather than from the rotation itself.
+
+\subsection*{References}
+\addcontentsline{toc}{subsection}{References}
+
+\subsubsection*{Linear Algebra}
+\addcontentsline{toc}{subsubsection}{Linear Algebra}
+
+\begin{enumerate}
+    \item \textit{Introduction to Linear Algebra.} Strang, G. (2016). Wellesley-Cambridge Press.
+\end{enumerate}
+
+\begin{enumerate}
+    \item \textit{Matrix Analysis.} Horn, R. A., \& Johnson, C. R. (2012). Cambridge University Press.
+\end{enumerate}
+
+\subsubsection*{High-Dimensional Geometry}
+\addcontentsline{toc}{subsubsection}{High-Dimensional Geometry}
+
+\begin{enumerate}
+    \item \textit{High-Dimensional Probability: An Introduction with Applications in Data Science.} Vershynin, R. (2018). Cambridge University Press.
+\end{enumerate}
+
+\begin{enumerate}
+    \item \textit{The Concentration of Measure Phenomenon.} Ledoux, M. (2001). American Mathematical Society.
+\end{enumerate}
+
+\subsubsection*{Random Matrix Theory}
+\addcontentsline{toc}{subsubsection}{Random Matrix Theory}
+
+\begin{enumerate}
+    \item \textit{How to Generate Random Matrices from the Classical Compact Groups.} Mezzadri, F. (2007). Notices of the American Mathematical Society.
+\end{enumerate}
+
+\begin{enumerate}
+    \item \textit{The Subgroup Algorithm for Generating Uniform Random Variables.} Diaconis, P., \& Shahshahani, M. (1987). Probability in the Engineering and Informational Sciences.
+\end{enumerate}
+
+
+\end{document}
