@@ -235,6 +235,9 @@ uv run experiments/06_rotation_ablation.py
 uv run experiments/07_codebook_utilization.py
 ```
 
+[Conclusion Gaussianity](results/turboquant_minimal/phase_05_gaussianity_analysis/conclusion.md)
+[Conclusion Rotation Ablation](results/turboquant_minimal/phase_05_rotation_ablation/conclusion.md)
+
 ### Phase 6. Physical Compression
 
 Move from logical quantization to bit-packed storage.
