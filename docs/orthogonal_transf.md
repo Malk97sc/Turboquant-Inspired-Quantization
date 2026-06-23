@@ -248,8 +248,7 @@ They change coordinates without changing geometry.
 
 ## Proposition 7: Random Orthogonal Rotations
 
-$$\mathrm{Haar}(O(d))$$
-Refers to the Haar probability measure defined on the orthogonal group O(d). It essentially represents for picking a uniformly random rotation and/or reflection in d-dimensional space.
+The notation $\mathrm{Haar}(O(d))$ refers to the Haar probability measure defined on the orthogonal group $O(d)$. It represents a uniformly random rotation and/or reflection in $d$-dimensional space.
 
 Let
 

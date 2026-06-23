@@ -2,13 +2,13 @@
 
 ## Introduction
 
-TurboQuant relies on a central assumption: after applying a random orthogonal rotation to a normalized vector, the rotated coordinates behave approximately like samples from a Gaussian distribution with variance \(1/d\), where \(d\) is the vector dimension.
+TurboQuant relies on a central assumption: after applying a random orthogonal rotation to a normalized vector, the rotated coordinates behave approximately like samples from a Gaussian distribution with variance $1/d$, where $d$ is the vector dimension.
 
 If that assumption holds, the standard deviation of the rotated coordinates should scale as:
 
-\[
+$$
 \text{Std}(X_i) = 1 / \sqrt{d}
-\]
+$$
 
 This experiment tests that scaling law directly across multiple dimensions and evaluates whether the rotated coordinates become more Gaussian-like as dimension increases.
 
@@ -16,19 +16,19 @@ This experiment tests that scaling law directly across multiple dimensions and e
 
 ### Concentration of Measure
 
-For a random vector uniformly distributed on the unit sphere \(S^{d-1}\), any one-dimensional coordinate projection converges in distribution to \(N(0, 1/d)\) as \(d\) grows. This is a standard consequence of concentration of measure in high-dimensional spaces.
+For a random vector uniformly distributed on the unit sphere $S^{d-1}$, any one-dimensional coordinate projection converges in distribution to $N(0, 1/d)$ as $d$ grows. This is a standard consequence of concentration of measure in high-dimensional spaces.
 
 ### Random Rotation
 
-An orthogonal matrix \(R\) applied to a normalized vector \(x\) maps it to another point on the unit sphere. Because the spherical measure is rotation-invariant, the marginal statistics of the rotated coordinates remain centered and scale with dimension. In this implementation, \(R\) is approximated with a QR decomposition of a Gaussian matrix.
+An orthogonal matrix $R$ applied to a normalized vector $x$ maps it to another point on the unit sphere. Because the spherical measure is rotation-invariant, the marginal statistics of the rotated coordinates remain centered and scale with dimension. In this implementation, $R$ is approximated with a QR decomposition of a Gaussian matrix.
 
 ### Quantization Implications
 
-If the rotated coordinates are approximately \(N(0, 1/d)\), then a scalar quantizer with range \([-4/\sqrt{d}, 4/\sqrt{d}]\) captures essentially all of the probability mass under the 4-sigma rule. This justifies the dimension-scaled quantizer range used by TurboQuant.
+If the rotated coordinates are approximately $N(0, 1/d)$, then a scalar quantizer with range $[-4/\sqrt{d}, 4/\sqrt{d}]$ captures essentially all of the probability mass under the 4-sigma rule. This justifies the dimension-scaled quantizer range used by TurboQuant.
 
 ### Higher-Order Moments
 
-For a true Gaussian distribution, skewness \(\gamma_1 = 0\) and excess kurtosis \(\gamma_2 = 0\). As dimension increases and the Berry-Esseen-like convergence takes effect, both moments should approach zero, confirming that the Gaussian approximation becomes more accurate at higher dimensions.
+For a true Gaussian distribution, skewness $\gamma_1 = 0$ and excess kurtosis $\gamma_2 = 0$. As dimension increases and the Berry-Esseen-like convergence takes effect, both moments should approach zero, confirming that the Gaussian approximation becomes more accurate at higher dimensions.
 
 ## Experimental Setup
 
@@ -43,8 +43,8 @@ For a true Gaussian distribution, skewness \(\gamma_1 = 0\) and excess kurtosis 
 
 For each experiment:
 
-1. Generate a random vector \(x \sim N(0, I_d)\).
-2. Normalize it to unit length: \(x = x / \|x\|\).
+1. Generate a random vector $x \sim N(0, I_d)$.
+2. Normalize it to unit length: $x = x / \|x\|$.
 3. Apply a random orthogonal rotation via QR decomposition.
 4. Quantize at 4 bits with the dimension-scaled range.
 5. Decode and compute reconstruction metrics.
@@ -61,20 +61,20 @@ Reconstruction:
 Codebook:
 
 - Unique codes
-- Code utilization (unique codes / \(2^{n_{\text{bits}}}\))
+- Code utilization (unique codes / $2^{n_{\text{bits}}}$)
 
 Gaussianity:
 
 - Rotated coordinate mean
 - Rotated coordinate standard deviation
-- Theoretical standard deviation: \(1 / \sqrt{d}\)
-- Standard deviation error: \(|\text{empirical} - \text{theoretical}|\)
+- Theoretical standard deviation: $1 / \sqrt{d}$
+- Standard deviation error: $|\text{empirical} - \text{theoretical}|$
 - Skewness (scipy.stats.skew)
 - Excess kurtosis (scipy.stats.kurtosis, fisher=True)
 
 ### Expected Outcomes
 
-**Hypothesis 1: Standard Deviation Scaling.** The empirical standard deviation of the rotated coordinates should closely follow \(1 / \sqrt{d}\) across all dimensions. Any deviation should be small and attributable to finite-sample effects.
+**Hypothesis 1: Standard Deviation Scaling.** The empirical standard deviation of the rotated coordinates should closely follow $1 / \sqrt{d}$ across all dimensions. Any deviation should be small and attributable to finite-sample effects.
 
 **Hypothesis 2: Gaussian Approximation Improves with Dimension.** Skewness should remain near zero and excess kurtosis should remain near zero, with both metrics converging more tightly as dimension increases. This would support the claim that the rotated coordinate distribution becomes increasingly Gaussian-like.
 
@@ -112,7 +112,7 @@ Gaussianity:
 
 ### Standard Deviation Scaling: Core Validation
 
-The most important result is the near-perfect match between the empirical rotated standard deviation and the theoretical \(1/\sqrt{d}\) law. The std error is below \(3 \times 10^{-4}\) at all dimensions and drops to \(2.9 \times 10^{-6}\) at d=3072. This validates the core concentration-of-measure argument that underlies the entire TurboQuant quantizer design: the dimension-scaled range is theoretically justified and empirically confirmed.
+The most important result is the near-perfect match between the empirical rotated standard deviation and the theoretical $1/\sqrt{d}$ law. The std error is below $3 \times 10^{-4}$ at all dimensions and drops to $2.9 \times 10^{-6}$ at d=3072. This validates the core concentration-of-measure argument that underlies the entire TurboQuant quantizer design: the dimension-scaled range is theoretically justified and empirically confirmed.
 
 ### Why Cosine Similarity Is Dimension-Invariant
 
@@ -132,7 +132,7 @@ Excess kurtosis follows the same pattern: from -0.039 (std 0.40) at d=128 to -0.
 
 ## Key Findings
 
-- The empirical standard deviation follows \(1/\sqrt{d}\) across the full tested range (128-3072) with sub-1% relative error.
+- The empirical standard deviation follows $1/\sqrt{d}$ across the full tested range (128-3072) with sub-1% relative error.
 - Cosine similarity is dimension-invariant at fixed 4-bit quantization (0.956 +/- 0.001 across all dimensions).
 - Code utilization improves steadily with dimension, from 65.5% to 88.2%.
 - Skewness and kurtosis converge toward zero, supporting the Gaussian approximation.

@@ -14,15 +14,15 @@ The experiment validates three things:
 
 ### Random Orthogonal Rotations
 
-An orthogonal matrix satisfies \(R^T R = I\). Applied to a unit vector \(x\), the transformation preserves the norm: \(\|Rx\| = \|x\| = 1\). The key property exploited by TurboQuant is that for a random orthogonal matrix (sampled from the Haar measure on \(O(d)\)), the coordinates of \(Rx\) become approximately independent and Gaussian-like, with variance \(1/d\).
+An orthogonal matrix satisfies $R^T R = I$. Applied to a unit vector $x$, the transformation preserves the norm: $\|Rx\| = \|x\| = 1$. The key property exploited by TurboQuant is that for a random orthogonal matrix (sampled from the Haar measure on $O(d)$), the coordinates of $Rx$ become approximately independent and Gaussian-like, with variance $1/d$.
 
 ### Concentration of Measure
 
-For a random vector uniformly distributed on the unit sphere \(S^{d-1}\), any one-dimensional coordinate projection converges in distribution to \(N(0, 1/d)\) as \(d\) grows. This is a direct consequence of the concentration of measure phenomenon in high-dimensional spaces. The result means that after a random rotation, the coordinates of any fixed vector behave statistically like draws from a Gaussian distribution -- regardless of the original vector's structure.
+For a random vector uniformly distributed on the unit sphere $S^{d-1}$, any one-dimensional coordinate projection converges in distribution to $N(0, 1/d)$ as $d$ grows. This is a direct consequence of the concentration of measure phenomenon in high-dimensional spaces. The result means that after a random rotation, the coordinates of any fixed vector behave statistically like draws from a Gaussian distribution -- regardless of the original vector's structure.
 
 ### Uniform Scalar Quantization
 
-A uniform quantizer maps each coordinate to one of \(2^{b}\) discrete levels evenly spaced over a range \([-R, R]\). For 4-bit quantization, there are 16 levels. The range is scaled by \(\sqrt{d}\) to match the expected standard deviation of the rotated coordinates, ensuring that most values fall within the quantization grid.
+A uniform quantizer maps each coordinate to one of $2^{b}$ discrete levels evenly spaced over a range $[-R, R]$. For 4-bit quantization, there are 16 levels. The range is scaled by $\sqrt{d}$ to match the expected standard deviation of the rotated coordinates, ensuring that most values fall within the quantization grid.
 
 ### Pipeline
 
@@ -63,7 +63,7 @@ Reconstructed vector
 
 ### Protocol
 
-1. Generate a random vector \(x \sim N(0, I_d)\) and normalize to unit length.
+1. Generate a random vector $x \sim N(0, I_d)$ and normalize to unit length.
 2. Apply a random orthogonal rotation via QR decomposition of a Gaussian matrix.
 3. Quantize each rotated coordinate with the 4-bit uniform quantizer.
 4. Decode by mapping codes back to centroid values and applying the inverse rotation.
@@ -74,7 +74,7 @@ Reconstructed vector
 
 - **Cosine similarity** between the original and reconstructed normalized vectors
 - **Mean squared error (MSE)** between the original and reconstructed normalized vectors
-- **Unique codes** used out of \(2^{4} = 16\) available levels
+- **Unique codes** used out of $2^{4} = 16$ available levels
 - **Code utilization** = unique codes / 16
 
 ## Results

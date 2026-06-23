@@ -1,13 +1,5 @@
 # Future Work
 
-## Phase 3: Dimension Scaling
-
-Evaluate how reconstruction quality, code utilization, and distortion trends change as the embedding dimension increases. This phase should test whether the observed rate-distortion behavior remains stable under larger-dimensional inputs.
-
-## Phase 4: Lloyd-Max Quantization
-
-Completed. See the phase report at [results/turboquant_minimal/phase_04_quantizer_comparison/conclusion.md](../results/turboquant_minimal/phase_04_quantizer_comparison/conclusion.md).
-
 ## Phase 5: Gaussianity Analysis
 
 Measure how closely the rotated coordinates follow a Gaussian distribution across dimensions and datasets. This analysis should connect the empirical concentration behavior to the assumptions underlying classical quantization theory.
