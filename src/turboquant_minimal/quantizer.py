@@ -1,4 +1,6 @@
-import torch 
+from __future__ import annotations
+
+import torch
 
 class UniformQuantizer:
     def __init__(self, bits = 8, min_val = -0.1, max_val = 0.1):
@@ -22,3 +24,21 @@ class UniformQuantizer:
         codes = codes.float()
         x = codes / (self.levels - 1) * (self.max_val - self.min_val) + self.min_val
         return x
+
+    def reconstruction_levels(self):
+        codes = torch.arange(self.levels, dtype=torch.float32)
+        return self.decode(codes)
+
+    def decision_boundaries(self):
+        return torch.linspace(self.min_val, self.max_val, self.levels + 1)
+
+    def to_dict(self):
+        return {
+            "type": "uniform",
+            "bits": self.bits,
+            "levels": self.levels,
+            "min_val": float(self.min_val),
+            "max_val": float(self.max_val),
+            "reconstruction_levels": self.reconstruction_levels().tolist(),
+            "decision_boundaries": self.decision_boundaries().tolist(),
+        }
