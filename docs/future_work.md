@@ -6,7 +6,7 @@ Evaluate how reconstruction quality, code utilization, and distortion trends cha
 
 ## Phase 4: Lloyd-Max Quantization
 
-Replace uniform quantization with Lloyd-Max optimized bins and compare the resulting distortion, utilization, and compression behavior. This will quantify the gain from non-uniform scalar quantization.
+Completed. See the phase report at [results/turboquant_minimal/phase_04_quantizer_comparison/conclusion.md](../results/turboquant_minimal/phase_04_quantizer_comparison/conclusion.md).
 
 ## Phase 5: Gaussianity Analysis
 
