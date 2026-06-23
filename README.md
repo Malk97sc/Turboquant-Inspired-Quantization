@@ -223,6 +223,8 @@ Compare uniform quantization with Lloyd-Max quantization.
 uv run experiments/04_quantizer_comparison.py
 ```
 
+[Conclusion](results/turboquant_minimal/phase_04_quantizer_comparison/conclusion.md)
+
 ### Phase 5. Theory Validation
 
 Validate the Gaussianity and ablation assumptions behind the TurboQuant pipeline.

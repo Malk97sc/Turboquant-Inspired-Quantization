@@ -6,16 +6,28 @@ from .quantizer import UniformQuantizer
 import math
 
 class MinTurboQuant:
-    def __init__(self, dim = 512, n_bits = 4, seed = None, show_stats = False):
+    def __init__(
+        self,
+        dim = 512,
+        n_bits = 4,
+        seed = None,
+        show_stats = False,
+        quantizer = None,
+    ):
         self.rotation = RandomRotation(dim, seed)
 
         sigma = 1.0 / math.sqrt(dim)
 
-        min_val = -4 * sigma
-        max_val =  4 * sigma
+        if quantizer is None:
+            min_val = -4 * sigma
+            max_val = 4 * sigma
+            self.quantizer = UniformQuantizer(n_bits, min_val, max_val)
+        else:
+            self.quantizer = quantizer
 
-        self.quantizer = UniformQuantizer(n_bits, min_val, max_val)
         self.show_stats = show_stats
+        self.n_bits = getattr(self.quantizer, "bits", n_bits)
+        self.dim = dim
 
     def encode(self, x):
         unit = x / torch.norm(x)
