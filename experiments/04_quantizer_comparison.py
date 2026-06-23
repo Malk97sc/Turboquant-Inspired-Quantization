@@ -15,7 +15,6 @@ from turboquant_minimal.codec import MinTurboQuant
 from turboquant_minimal.rotation import RandomRotation
 from turboquant_paper.lloyd_max import LloydMaxQuantizer
 
-
 BITWIDTHS = [2, 3, 4, 5, 6, 8]
 METHODS = ["uniform", "lloyd_max_gaussian", "lloyd_max_learned"]
 
@@ -183,39 +182,13 @@ def _print_summary(stats):
         print(f"\nMethod: {method.replace('_', ' ')}")
         for bits in stats["bitwidths"]:
             bit_stats = stats["methods_stats"][method][str(bits)]
+            cosine = bit_stats["cosine_sim"]
             print(
                 f"  {bits} bits | "
-                f"cos={bit_stats['cosine_sim']['mean']:.6f} +/- {bit_stats['cosine_sim']['std']:.6f} | "
+                f"cos={cosine['mean']:.6f} +/- {cosine['std']:.6f} | "
                 f"mse={bit_stats['mse']['mean']:.2e} | "
                 f"util={bit_stats['code_utilization']['mean']:.4f}"
             )
-
-
-def _write_conclusion(stats, output_path: Path):
-    uniform_4 = stats["methods_stats"]["uniform"]["4"]
-    gaussian_4 = stats["methods_stats"]["lloyd_max_gaussian"]["4"]
-    learned_4 = stats["methods_stats"]["lloyd_max_learned"]["4"]
-
-    lines = [
-        "# Phase 4: Quantizer Comparison",
-        "",
-        "## Conclusion",
-        "",
-        "The Lloyd-Max quantizers improve reconstruction quality over the uniform baseline at the same bitrate.",
-        "",
-        "| Method | 4-bit Cosine Similarity | 4-bit MSE | 4-bit Code Utilization |",
-        "| --- | ---: | ---: | ---: |",
-        f"| Uniform | {uniform_4['cosine_sim']['mean']:.6f} | {uniform_4['mse']['mean']:.6e} | {uniform_4['code_utilization']['mean']:.4f} |",
-        f"| Lloyd-Max (Gaussian) | {gaussian_4['cosine_sim']['mean']:.6f} | {gaussian_4['mse']['mean']:.6e} | {gaussian_4['code_utilization']['mean']:.4f} |",
-        f"| Lloyd-Max (Learned) | {learned_4['cosine_sim']['mean']:.6f} | {learned_4['mse']['mean']:.6e} | {learned_4['code_utilization']['mean']:.4f} |",
-        "",
-        "The learned variant is expected to be the strongest when the calibration distribution matches the evaluation distribution, while the Gaussian assumption remains fully deterministic and close to the theoretical source model used by TurboQuant.",
-        "",
-        f"*Generated on {datetime.now().isoformat()}. Reproducible via `uv run experiments/04_quantizer_comparison.py`.*",
-        "",
-    ]
-
-    (output_path / "conclusion.md").write_text("\n".join(lines), encoding="utf-8")
 
 
 def run_experiment(
@@ -287,7 +260,6 @@ def run_experiment(
     print(f"Figures saved to: {output_path / 'figures'}")
 
     _print_summary(stats)
-    _write_conclusion(stats, output_path)
 
     return stats, results_by_method, output_path
 
