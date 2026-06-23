@@ -5,6 +5,7 @@ from common.plotting.rotation_analysis import (
 )
 from common.plotting.bitwidth_study import create_bitwidth_study_figures
 from common.plotting.dimension_scaling import create_dimension_scaling_figures
+from common.plotting.quantizer_comparison import create_quantizer_comparison_figures
 
 __all__ = [
     'configure_style',
@@ -12,4 +13,5 @@ __all__ = [
     'create_single_run_figure',
     'create_bitwidth_study_figures',
     'create_dimension_scaling_figures',
+    'create_quantizer_comparison_figures',
 ]
