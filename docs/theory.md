@@ -10,7 +10,7 @@ The purpose of this document is to summarize the theoretical foundations used th
 
 ## Notation
 
-Let $$ x \in \mathbb{R}^{d} $$ be an embedding vector.
+Let $x \in \mathbb{R}^{d}$ be an embedding vector.
 
 We define the normalized vector as:
 
@@ -82,7 +82,7 @@ No coordinate becomes inherently more important than another.
 
 ## Proposition 2: Coordinate Distribution After Random Rotation
 
-Let $$u \in S^{d-1}$$ be a unit vector on the hypersphere.
+Let $u \in S^{d-1}$ be a unit vector on the hypersphere.
 
 If
 

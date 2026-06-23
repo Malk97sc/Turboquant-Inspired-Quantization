@@ -8,23 +8,23 @@ Rate-distortion analysis is the central tool for evaluating lossy compression. I
 
 ### Rate-Distortion Tradeoff
 
-In lossy compression, the rate \(R\) (bits per symbol) and distortion \(D\) (reconstruction error) are fundamentally linked by Shannon's rate-distortion theory. For a Gaussian source with variance \(\sigma^2\), the optimal scalar quantizer achieves:
+In lossy compression, the rate $R$ (bits per symbol) and distortion $D$ (reconstruction error) are fundamentally linked by Shannon's rate-distortion theory. For a Gaussian source with variance $\sigma^2$, the optimal scalar quantizer achieves:
 
-\[D(R) \approx \frac{\pi\sqrt{3}}{2} \sigma^2 2^{-2R}\]
+$$D(R) \approx \frac{\pi\sqrt{3}}{2} \sigma^2 2^{-2R}$$
 
 This exponential decay of distortion with bitrate is the classical high-rate approximation for scalar quantization. Each additional bit reduces MSE by approximately a factor of 4.
 
 ### High-Rate Approximation for Scalar Quantization
 
-For a uniform scalar quantizer with step size \(\Delta\) applied to a smooth density \(p(x)\), the distortion is:
+For a uniform scalar quantizer with step size $\Delta$ applied to a smooth density $p(x)$, the distortion is:
 
-\[D = \frac{\Delta^2}{12} \int p(x) dx = \frac{\Delta^2}{12}\]
+$$D = \frac{\Delta^2}{12} \int p(x) dx = \frac{\Delta^2}{12}$$
 
-when the quantization range covers most of the probability mass. Since \(\Delta = 2R / 2^b\) for a fixed range \(R\) and \(b\) bits, doubling the number of bits halves \(\Delta\) and reduces MSE by a factor of 4.
+when the quantization range covers most of the probability mass. Since $\Delta = 2R / 2^b$ for a fixed range $R$ and $b$ bits, doubling the number of bits halves $\Delta$ and reduces MSE by a factor of 4.
 
 ### Expected Behavior Under TurboQuant
 
-After random rotation, the coordinates of a normalized vector are approximately \(N(0, 1/d)\). The quantizer range is scaled to \([-4/\sqrt{d}, 4/\sqrt{d}]\), capturing essentially all probability mass under the 4-sigma rule. Under this setup:
+After random rotation, the coordinates of a normalized vector are approximately $N(0, 1/d)$. The quantizer range is scaled to $[-4/\sqrt{d}, 4/\sqrt{d}]$, capturing essentially all probability mass under the 4-sigma rule. Under this setup:
 
 - At very low bitwidths (2 bits), the quantizer has only 4 levels and reconstruction is coarse.
 - At moderate bitwidths (4-5 bits), most of the fidelity gain is captured.
@@ -32,7 +32,7 @@ After random rotation, the coordinates of a normalized vector are approximately 
 
 ### Code Utilization
 
-Code utilization measures how many of the available \(2^b\) quantization levels are actually used by the rotated coordinates. Under a Gaussian-like distribution with the chosen range, central bins are heavily populated while outer bins are rarely used. This effect becomes more pronounced at higher bitwidths, where the outer bins are narrower and capture even less probability mass.
+Code utilization measures how many of the available $2^b$ quantization levels are actually used by the rotated coordinates. Under a Gaussian-like distribution with the chosen range, central bins are heavily populated while outer bins are rarely used. This effect becomes more pronounced at higher bitwidths, where the outer bins are narrower and capture even less probability mass.
 
 ## Experimental Setup
 
