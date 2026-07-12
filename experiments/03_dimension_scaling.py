@@ -138,7 +138,7 @@ def run_experiment(dims=DIMENSIONS, n_experiments=1000, n_bits=N_BITS, output_di
     summary["n_experiments"] = n_experiments
     summary["n_bits"] = n_bits
 
-    output_path = Path(output_dir) / "turboquant_minimal" / "dimension_scaling"
+    output_path = Path(output_dir) / "turboquant_minimal" / "phase_03_dimension_scaling"
 
     results_file, stats_file = save_experiment_results(
         output_path,
