@@ -209,15 +209,19 @@ uv run experiments/02_bitwidth_study.py
 
 Study how the observed rate-distortion behavior changes with vector dimension.
 
+Status: completed.
+
 ```bash
 uv run experiments/03_dimension_scaling.py
 ```
 
-[Conclusion](results/turboquant_minimal/dimension_scaling/conclusion.md)
+[Conclusion](results/turboquant_minimal/phase_03_dimension_scaling/conclusion.md)
 
 ### Phase 4. Quantizer Research
 
 Compare uniform quantization with Lloyd-Max quantization.
+
+Status: completed.
 
 ```bash
 uv run experiments/04_quantizer_comparison.py
