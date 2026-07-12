@@ -233,13 +233,17 @@ uv run experiments/04_quantizer_comparison.py
 
 Validate the Gaussianity and ablation assumptions behind the TurboQuant pipeline.
 
+Status: completed.
+
 ```bash
 uv run experiments/05_gaussianity_analysis.py
 uv run experiments/06_rotation_ablation.py
+uv run experiments/07_codebook_utilization.py
 ```
 
 [Conclusion Gaussianity](results/turboquant_minimal/phase_05_gaussianity_analysis/conclusion.md)
 [Conclusion Rotation Ablation](results/turboquant_minimal/phase_05_rotation_ablation/conclusion.md)
+[Conclusion Codebook Utilization](results/turboquant_minimal/phase_05_codebook_utilization/conclusion.md)
 
 ### Phase 6. Physical Compression
 

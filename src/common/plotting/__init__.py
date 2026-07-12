@@ -1,4 +1,5 @@
 from common.plotting.bitwidth_study import create_bitwidth_study_figures
+from common.plotting.codebook_utilization import create_codebook_utilization_figures
 from common.plotting.dimension_scaling import create_dimension_scaling_figures
 from common.plotting.gaussianity_analysis import create_gaussianity_analysis_figures
 from common.plotting.publication_style import configure_style
@@ -14,6 +15,7 @@ __all__ = [
     'create_rotation_analysis_figures',
     'create_single_run_figure',
     'create_bitwidth_study_figures',
+    'create_codebook_utilization_figures',
     'create_dimension_scaling_figures',
     'create_gaussianity_analysis_figures',
     'create_quantizer_comparison_figures',

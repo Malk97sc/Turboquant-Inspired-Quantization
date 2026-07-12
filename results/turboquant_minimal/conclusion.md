@@ -35,6 +35,16 @@ Artifacts:
 - [Detailed results](phase_03_dimension_scaling/detailed_results.json)
 - [Figures](phase_03_dimension_scaling/figures/)
 
+## Phase 5: Theory Validation
+
+Phase 5 validates the source-model assumptions behind TurboQuant Minimal and isolates the role of random rotation. The Gaussianity analysis confirms the $N(0, 1/d)$ coordinate law, the rotation ablation shows that rotation improves reconstruction for sparse structured inputs, and the codebook utilization study shows that sparse inputs only approach balanced code usage after rotation.
+
+Artifacts:
+
+- [Gaussianity Conclusion](phase_05_gaussianity_analysis/conclusion.md)
+- [Rotation Ablation Conclusion](phase_05_rotation_ablation/conclusion.md)
+- [Codebook Utilization Conclusion](phase_05_codebook_utilization/conclusion.md)
+
 ## Next Steps
 
-Planned follow-up work includes Lloyd-Max quantization, Gaussianity analysis, bit packing, TurboQuant reproduction, FAISS evaluation, and paper reproduction.
+Planned follow-up work includes bit packing, TurboQuant reproduction, FAISS evaluation, and paper reproduction.

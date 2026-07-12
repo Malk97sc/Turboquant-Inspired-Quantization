@@ -1,8 +1,8 @@
 # Future Work
 
-## Phase 5: Gaussianity Analysis
+## Phase 5: Theory Validation
 
-Measure how closely the rotated coordinates follow a Gaussian distribution across dimensions and datasets. This analysis should connect the empirical concentration behavior to the assumptions underlying classical quantization theory.
+Completed. Gaussianity, rotation ablation, and codebook utilization are documented in the phase 5 reports and results directories.
 
 ## Phase 6: Bit Packing
 
