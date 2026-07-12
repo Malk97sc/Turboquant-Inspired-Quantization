@@ -1,3 +1,4 @@
+from common.plotting.bit_packing import create_bit_packing_figures
 from common.plotting.bitwidth_study import create_bitwidth_study_figures
 from common.plotting.codebook_utilization import create_codebook_utilization_figures
 from common.plotting.dimension_scaling import create_dimension_scaling_figures
@@ -14,6 +15,7 @@ __all__ = [
     'configure_style',
     'create_rotation_analysis_figures',
     'create_single_run_figure',
+    'create_bit_packing_figures',
     'create_bitwidth_study_figures',
     'create_codebook_utilization_figures',
     'create_dimension_scaling_figures',

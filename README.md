@@ -249,9 +249,13 @@ uv run experiments/07_codebook_utilization.py
 
 Move from logical quantization to bit-packed storage.
 
+Status: completed.
+
 ```bash
-uv run experiments/07_bit_packing.py
+uv run experiments/08_bit_packing.py
 ```
+
+[Conclusion Bit Packing](results/turboquant_minimal/phase_06_bit_packing/conclusion.md)
 
 ### Phase 7. TurboQuant Reproduction
 

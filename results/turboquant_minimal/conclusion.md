@@ -45,6 +45,14 @@ Artifacts:
 - [Rotation Ablation Conclusion](phase_05_rotation_ablation/conclusion.md)
 - [Codebook Utilization Conclusion](phase_05_codebook_utilization/conclusion.md)
 
+## Phase 6: Physical Compression
+
+Phase 6 measures the practical storage cost of packing quantized codes into compact byte streams. The bit packing study shows that 2-bit and 4-bit packing deliver the expected reductions against `uint8` storage, 8-bit packing is neutral, and padding overhead only appears when dimensions are not aligned with the packing boundary.
+
+Artifacts:
+
+- [Bit Packing Conclusion](phase_06_bit_packing/conclusion.md)
+
 ## Next Steps
 
-Planned follow-up work includes bit packing, TurboQuant reproduction, FAISS evaluation, and paper reproduction.
+Planned follow-up work includes TurboQuant reproduction, FAISS evaluation, and paper reproduction.

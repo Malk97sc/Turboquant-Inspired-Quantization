@@ -6,7 +6,7 @@ Completed. Gaussianity, rotation ablation, and codebook utilization are document
 
 ## Phase 6: Bit Packing
 
-Implement compact bit-level packing for quantized codes and measure the practical storage overhead. This phase should separate theoretical compression ratio from realized serialization efficiency.
+Completed. Bit packing is documented in the phase 6 report and results directory, including byte-level savings, padding overhead, and pack/unpack latency.
 
 ## Phase 7: TurboQuant Reproduction
 
