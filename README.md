@@ -82,18 +82,23 @@ turboquant/
 │   │
 │   ├── turboquant_paper/
 │   │   ├── beta_distribution.py
-│   │   ├── rotation.py
 │   │   ├── calibration.py
+│   │   ├── codec.py
+│   │   ├── faiss_index.py
+│   │   ├── index.py
 │   │   ├── lloyd_max.py
 │   │   ├── quantizer.py
 │   │   ├── renorm.py
-│   │   ├── codec.py
-│   │   └── index.py
+│   │   └── rotation.py
 │   │
 │   └── common/
+│       ├── bit_packing.py
 │       ├── datasets.py
 │       ├── distances.py
+│       ├── faiss_evaluation.py
+│       ├── io.py
 │       ├── metrics.py
+│       ├── statistics.py
 │       └── utils.py
 │
 ├── experiments/
