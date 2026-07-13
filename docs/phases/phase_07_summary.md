@@ -72,3 +72,10 @@ this repository. The theory-driven quantizer and the Gaussian Lloyd-Max
 baseline converge to nearly the same reconstruction quality, and the
 TurboQuant+ calibration step mainly improves scale alignment on structured
 inputs.
+
+## Artifacts
+
+- [Conclusion](../../results/turboquant_minimal/phase_07_turboquant_reproduction/conclusion.md)
+- [Statistics](../../results/turboquant_minimal/phase_07_turboquant_reproduction/statistics_summary.json)
+- [Compressed detailed results](../../results/turboquant_minimal/phase_07_turboquant_reproduction/detailed_results.json.gz)
+- [Figures](../../results/turboquant_minimal/phase_07_turboquant_reproduction/figures/)

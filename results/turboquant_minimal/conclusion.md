@@ -60,6 +60,9 @@ Phase 7 reproduces the full TurboQuant quantization pipeline using a uniform bas
 Artifacts:
 
 - [TurboQuant Reproduction Conclusion](phase_07_turboquant_reproduction/conclusion.md)
+- [Statistics](phase_07_turboquant_reproduction/statistics_summary.json)
+- [Compressed detailed results](phase_07_turboquant_reproduction/detailed_results.json.gz)
+- [Figures](phase_07_turboquant_reproduction/figures/)
 
 ## Phase 8: FAISS Evaluation
 

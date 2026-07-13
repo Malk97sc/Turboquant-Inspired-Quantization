@@ -382,7 +382,12 @@ def run_experiment(
     }
 
     output_path = Path(output_dir) / "turboquant_minimal" / "phase_07_turboquant_reproduction"
-    results_file, stats_file = save_experiment_results(output_path, raw_results, stats)
+    results_file, stats_file = save_experiment_results(
+        output_path,
+        raw_results,
+        stats,
+        compress_detailed=True,
+    )
 
     print(f"\nResults saved to: {output_path}")
     print(f"  {results_file.name}")
