@@ -55,7 +55,7 @@ Artifacts:
 
 ## Phase 7: TurboQuant Reproduction
 
-Phase 7 reproduces the full TurboQuant quantization pipeline using a uniform baseline, a Gaussian Lloyd-Max baseline, a theory-driven TurboQuant quantizer, and a calibrated TurboQuant+ variant. The main result is that the sparse source benefits most from the calibrated scale correction, while the Gaussian source is already well matched to the quantizers.
+Phase 7 reproduces the full TurboQuant quantization pipeline using a uniform baseline, a Gaussian Lloyd-Max baseline, a theory-driven TurboQuant quantizer, and a calibrated TurboQuant+ variant. The dominant gain comes from source-matched non-uniform quantization: Lloyd-Max and TurboQuant substantially outperform the uniform baseline and remain nearly equivalent to each other, while the global TurboQuant+ scale produces only a fine MSE and norm adjustment.
 
 Artifacts:
 

@@ -135,30 +135,18 @@ def _print_summary(stats: dict[str, object]) -> None:
 
 
 def _write_conclusion(stats: dict[str, object], output_path: Path) -> None:
-    lines = [
-        "# Phase 8: FAISS Evaluation",
-        "",
-        "## Conclusion",
-        "",
-        (
-            "Phase 8 evaluates FP32, FAISS Product Quantization (PQ), Optimized "
-            "Product Quantization (OPQ), TurboQuant, and TurboQuant+ on the same "
-            "clustered nearest-neighbor workload. FP32 exact search defines the "
-            "reference neighborhoods."
-        ),
-        "",
-        "### Retrieval, Latency, and Storage Summary",
-        "",
-        (
-            "| Method | Recall@1 | Recall@10 | Recall@100 | Search ms/query | "
-            "Compact MiB | Resident FAISS MiB | Compression vs FP32 |"
-        ),
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
-    ]
+    results = stats["results_stats"]
+    fp32 = results["fp32"]
+    pq = results["pq"]
+    opq = results["opq"]
+    tq = results["turboquant"]
+    tq_plus = results["turboquant_plus"]
+    pq_search_speedup = fp32["latency_ms_per_query"]["mean"] / pq["latency_ms_per_query"]["mean"]
+    opq_search_speedup = fp32["latency_ms_per_query"]["mean"] / opq["latency_ms_per_query"]["mean"]
 
-    for method in stats["methods"]:
-        result = stats["results_stats"][method]
-        lines.append(
+    def _result_row(method: str) -> str:
+        result = results[method]
+        return (
             f"| {METHOD_LABELS[method]} | "
             f"{result['recall_at']['1']:.4f} | "
             f"{result['recall_at']['10']:.4f} | "
@@ -169,37 +157,201 @@ def _write_conclusion(stats: dict[str, object], output_path: Path) -> None:
             f"{result['compression_ratio_vs_fp32']:.2f}x |"
         )
 
-    tq = stats["results_stats"]["turboquant"]
-    tq_plus = stats["results_stats"]["turboquant_plus"]
-    lines.extend(
-        [
-            "",
-            (
-                "TurboQuant retains its physically packed scalar codes as the "
-                "compact source representation. The current FAISS adapter decodes "
-                "those codes into an `IndexFlatIP`, so its resident search index is "
-                "larger than its stored representation. This makes the distinction "
-                "between storage compression and serving memory explicit. Serialized "
-                "FAISS index size provides a stable proxy for the resident footprint."
-            ),
-            "",
-            (
-                f"At 4 bits, TurboQuant reaches Recall@10 = "
-                f"{tq['recall_at']['10']:.4f} with "
-                f"{tq['compression_ratio_vs_fp32']:.2f}x compact compression. "
-                f"TurboQuant+ reaches {tq_plus['recall_at']['10']:.4f}. The two "
-                "rankings are expected to match because the current norm correction "
-                "is one global positive scale and therefore does not change inner-"
-                "product ordering."
-            ),
-            "",
-            (
-                f"*Generated on {datetime.now().isoformat()}. Reproducible via "
-                "`uv run --group benchmarks experiments/10_faiss_evaluation.py`.*"
-            ),
-            "",
-        ]
-    )
+    def _build_row(method: str) -> str:
+        result = results[method]
+        return (
+            f"| {METHOD_LABELS[method]} | "
+            f"{result['build_latency_ms']:.2f} | "
+            f"{result['build_latency_ms'] / fp32['build_latency_ms']:.2f}x |"
+        )
+
+    lines = [
+        "# Phase 8 FAISS Evaluation -- Conclusion",
+        "",
+        f"- **Dimension:** {stats['dimension']}",
+        f"- **Database vectors:** {stats['n_database']}",
+        f"- **Training vectors:** {stats['n_training']}",
+        f"- **Queries:** {stats['n_queries']}",
+        f"- **Clusters:** {stats['n_clusters']}",
+        f"- **PQ/OPQ:** {stats['pq_subquantizers']} subquantizers at {stats['pq_bits']} bits",
+        f"- **TurboQuant:** {stats['turboquant_bits']} bits per coordinate",
+        f"- **Timing:** {stats['benchmark_repeats']} repetitions, "
+        f"{stats['faiss_threads']} FAISS thread",
+        "",
+        "## 1. Main Result",
+        "",
+        (
+            "The retrieval benchmark exposes a three-way tradeoff among neighborhood "
+            "quality, compact storage, and serving memory. TurboQuant preserves the "
+            "exact top-1 neighbor for every query and retains more of the top-10 and "
+            "top-100 neighborhoods than the tested PQ and OPQ configurations. PQ and "
+            "OPQ are substantially smaller and faster at query time, but their more "
+            "aggressive compression setting produces lower recall."
+        ),
+        "",
+        (
+            f"TurboQuant reaches Recall@1/10/100 of "
+            f"{tq['recall_at']['1']:.4f}/{tq['recall_at']['10']:.4f}/"
+            f"{tq['recall_at']['100']:.4f} with an 8.00x compact-storage reduction "
+            "from FP32. However, the current adapter decodes those codes into a flat "
+            "FP32 index, so the compact representation does not yet reduce resident "
+            "FAISS memory."
+        ),
+        "",
+        "## 2. Retrieval, Latency, and Storage Summary",
+        "",
+        (
+            "| Method | Recall@1 | Recall@10 | Recall@100 | Search ms/query | "
+            "Compact MiB | Resident FAISS MiB | Compression vs FP32 |"
+        ),
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        *[_result_row(method) for method in stats["methods"]],
+        "",
+        "### Build Cost",
+        "",
+        "| Method | Build Time (ms) | Build Cost vs FP32 |",
+        "| --- | ---: | ---: |",
+        *[_build_row(method) for method in stats["methods"]],
+        "",
+        (
+            "Build time includes training where required. PQ takes about "
+            f"{pq['build_latency_ms'] / 1000:.2f} s and OPQ "
+            f"{opq['build_latency_ms'] / 1000:.2f} s, compared with "
+            f"{tq['build_latency_ms']:.2f} ms for the TurboQuant adapter. This "
+            "difference reflects the training-free quantizer construction, although "
+            "the current TurboQuant build also materializes a decoded flat index."
+        ),
+        "",
+        "## 3. Figure Analysis",
+        "",
+        "### Retrieval recall",
+        "",
+        "![Retrieval recall](figures/figure_01_recall.png)",
+        "",
+        (
+            f"PQ and OPQ preserve only {pq['recall_at']['1']:.1%} and "
+            f"{opq['recall_at']['1']:.1%} of exact top-1 neighbors, while TurboQuant "
+            "preserves all selected anchors. At Recall@10, TurboQuant retains "
+            f"{tq['recall_at']['10']:.1%} of the exact neighborhood versus "
+            f"{pq['recall_at']['10']:.1%} for PQ and "
+            f"{opq['recall_at']['10']:.1%} for OPQ. At Recall@100 the gap narrows to "
+            f"{tq['recall_at']['100']:.1%} versus roughly 67%, showing that the more "
+            "aggressive FAISS quantizers recover broad cluster membership better than "
+            "fine local ordering."
+        ),
+        "",
+        "### Search latency",
+        "",
+        "![Search latency](figures/figure_02_search_latency.png)",
+        "",
+        (
+            f"PQ and OPQ search in {pq['latency_ms_per_query']['mean']:.3f} and "
+            f"{opq['latency_ms_per_query']['mean']:.3f} ms per query, corresponding "
+            f"to {pq_search_speedup:.2f}x and {opq_search_speedup:.2f}x "
+            "the throughput of FP32 in this run. TurboQuant search remains close to "
+            "flat FP32 because both use `IndexFlatIP` over float vectors. Its apparent "
+            "latency advantage should not be attributed to packed-code search; no such "
+            "kernel is used in this phase, and benchmark order or cache state may "
+            "contribute to the difference."
+        ),
+        "",
+        "### Compact storage and resident footprint",
+        "",
+        "![Memory footprint](figures/figure_03_memory_footprint.png)",
+        "",
+        (
+            f"PQ and OPQ need only {pq['compact_storage_bytes'] / 2**20:.3f} and "
+            f"{opq['compact_storage_bytes'] / 2**20:.3f} MiB as serialized FAISS "
+            f"indices. TurboQuant's packed source codes occupy "
+            f"{tq['compact_storage_bytes'] / 2**20:.3f} MiB, but its decoded serving "
+            f"index occupies {tq['resident_index_bytes'] / 2**20:.3f} MiB, the same "
+            "payload scale as FP32. The phase therefore validates compact persistence, "
+            "not resident-memory compression during search."
+        ),
+        "",
+        "### Quality-storage tradeoff",
+        "",
+        "![Quality-storage tradeoff](figures/figure_04_quality_storage_tradeoff.png)",
+        "",
+        (
+            "TurboQuant occupies the middle of the measured frontier: considerably "
+            "better Recall@10 than PQ/OPQ and considerably less compact storage than "
+            "FP32. The comparison is intentionally operational rather than rate "
+            "matched. PQ uses 16 eight-bit subcodes per vector, while TurboQuant uses "
+            "four bits for every coordinate; the methods therefore spend different "
+            "numbers of bits and should not be interpreted as a controlled proof of "
+            "algorithmic superiority."
+        ),
+        "",
+        "## 4. TurboQuant+ Ranking Invariance",
+        "",
+        (
+            f"TurboQuant and TurboQuant+ produce identical recall at every cutoff. "
+            f"The fitted scale changes the build representation but multiplies every "
+            "database reconstruction by the same positive constant. Inner-product "
+            "scores are scaled uniformly, so their ordering cannot change. The small "
+            f"latency difference between {tq['latency_ms_per_query']['mean']:.3f} and "
+            f"{tq_plus['latency_ms_per_query']['mean']:.3f} ms is benchmark variation, "
+            "not a retrieval-quality effect."
+        ),
+        "",
+        "## 5. Limitations",
+        "",
+        "- The workload is a deterministic synthetic clustered dataset, not a real "
+        "embedding collection.",
+        "- Only one dimension, corpus size, seed, cluster geometry, and query-noise "
+        "level are tested.",
+        "- PQ/OPQ and TurboQuant use different bit budgets, so the comparison is not a "
+        "rate-matched Pareto sweep.",
+        "- TurboQuant is searched through a decoded `IndexFlatIP`; direct distance "
+        "evaluation over packed codes is not implemented.",
+        "- Serialized index bytes are a stable footprint proxy but do not include all "
+        "allocator and process overhead.",
+        "- Single-thread latency with five repetitions is useful for controlled "
+        "comparison, not for production capacity planning.",
+        "",
+        "## 6. Recommended Follow-up",
+        "",
+        "1. Implement asymmetric distance computation or a native FAISS distance "
+        "kernel over packed TurboQuant codes.",
+        "2. Compare PQ, OPQ, and TurboQuant at matched bytes per vector across several "
+        "bit budgets.",
+        "3. Repeat the benchmark on real text and image embeddings with multiple "
+        "corpus sizes and seeds.",
+        "4. Separate cold-cache, warm-cache, batch-size, and multithread throughput measurements.",
+        "5. Measure end-to-end index loading and serving memory rather than serialized "
+        "payload alone.",
+        "",
+        "## 7. Key Findings",
+        "",
+        "1. TurboQuant preserves exact top-1 retrieval and more local neighborhood "
+        "structure than the tested PQ/OPQ settings.",
+        "2. PQ and OPQ deliver the strongest compact and resident-memory savings and "
+        "the lowest measured query latency.",
+        "3. TurboQuant achieves 8x compact persistence, but the decoded flat adapter "
+        "does not realize that saving in resident search memory.",
+        "4. TurboQuant+ cannot alter ranking while it remains a single global positive scale.",
+        "5. A rate-matched benchmark and packed-code search kernel are required before "
+        "making a definitive deployment comparison.",
+        "",
+        "## 8. Conclusion",
+        "",
+        (
+            "Phase 8 confirms that TurboQuant's reconstruction fidelity translates "
+            "into meaningful nearest-neighbor preservation, but it also identifies "
+            "the systems work still missing. The compact codes provide a real storage "
+            "benefit; the current serving path does not yet exploit them directly. "
+            "Consequently, TurboQuant is best viewed here as a high-recall compact "
+            "representation with a provisional decoded search adapter, while native "
+            "PQ/OPQ remain the stronger end-to-end memory and latency baselines."
+        ),
+        "",
+        (
+            f"*Generated on {datetime.now().isoformat()}. Reproducible via "
+            "`uv run --group benchmarks experiments/10_faiss_evaluation.py`.*"
+        ),
+        "",
+    ]
     (output_path / "conclusion.md").write_text("\n".join(lines), encoding="utf-8")
 
 

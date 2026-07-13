@@ -47,14 +47,14 @@ than the minimal educational implementation.
 
 | Source | Method | MSE | Cosine Similarity | Relative L2 | Reconstruction Norm | Norm Scale |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Gaussian | Uniform | 2.625e-04 | 0.9558 | 0.3079 | 1.0461 | 1.0000 |
-| Gaussian | Lloyd-Max | 2.604e-05 | 0.9953 | 0.0972 | 0.9965 | 1.0000 |
-| Gaussian | TurboQuant | 2.603e-05 | 0.9953 | 0.0972 | 0.9963 | 1.0000 |
-| Gaussian | TurboQuant+ | 2.602e-05 | 0.9953 | 0.0972 | 0.9952 | 0.9988 |
-| Sparse | Uniform | 2.625e-04 | 0.9558 | 0.3079 | 1.0464 | 1.0000 |
-| Sparse | Lloyd-Max | 2.616e-05 | 0.9953 | 0.0972 | 0.9965 | 1.0000 |
-| Sparse | TurboQuant | 2.615e-05 | 0.9953 | 0.0972 | 0.9964 | 1.0000 |
-| Sparse | TurboQuant+ | 2.614e-05 | 0.9953 | 0.0972 | 0.9953 | 0.9989 |
+| Gaussian | Uniform | 6.173e-05 | 0.9557 | 0.3079 | 1.0464 | 1.0000 |
+| Gaussian | Lloyd-Max | 6.220e-06 | 0.9952 | 0.0977 | 0.9962 | 1.0000 |
+| Gaussian | TurboQuant | 6.219e-06 | 0.9952 | 0.0977 | 0.9962 | 1.0000 |
+| Gaussian | TurboQuant+ | 6.219e-06 | 0.9952 | 0.0977 | 0.9950 | 0.9988 |
+| Sparse | Uniform | 6.178e-05 | 0.9557 | 0.3080 | 1.0465 | 1.0000 |
+| Sparse | Lloyd-Max | 6.199e-06 | 0.9952 | 0.0975 | 0.9965 | 1.0000 |
+| Sparse | TurboQuant | 6.198e-06 | 0.9952 | 0.0975 | 0.9964 | 1.0000 |
+| Sparse | TurboQuant+ | 6.197e-06 | 0.9952 | 0.0975 | 0.9953 | 0.9989 |
 
 ## Key Observations
 
@@ -62,16 +62,18 @@ than the minimal educational implementation.
   low bitwidths.
 - Lloyd-Max and TurboQuant are nearly identical on the normalized sources in
   this reproduction.
-- TurboQuant+ produces a small but measurable reconstruction-scale correction.
-- The sparse source benefits most from the calibrated scale.
+- TurboQuant+ produces a small reconstruction-scale correction without changing
+  cosine similarity.
+- At d = 1536 and 4 bits, the calibrated scale changes MSE by less than 0.02%
+  for either synthetic source.
 
 ## Conclusion
 
 Phase 7 confirms that the paper-oriented TurboQuant pipeline is reproducible in
 this repository. The theory-driven quantizer and the Gaussian Lloyd-Max
 baseline converge to nearly the same reconstruction quality, and the
-TurboQuant+ calibration step mainly improves scale alignment on structured
-inputs.
+TurboQuant+ calibration step acts as a fine scale adjustment rather than a
+separate rate-distortion gain.
 
 ## Artifacts
 

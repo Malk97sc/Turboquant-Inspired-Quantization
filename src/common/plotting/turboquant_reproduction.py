@@ -37,14 +37,14 @@ def create_turboquant_reproduction_figures(stats, output_dir):
 
 
 def _finish_figure(fig, figures_dir: Path, filename: str) -> None:
-    fig.tight_layout(rect=[0, 0, 1, 0.94])
+    fig.tight_layout(rect=[0, 0, 1, 0.88])
     fig.savefig(str(figures_dir / filename))
     plt.close(fig)
 
 
 def _subplots_for_models(title: str):
     fig, axes = plt.subplots(1, 2, figsize=(14, 5.2), sharey=False)
-    fig.suptitle(title, fontweight="bold")
+    fig.suptitle(title, y=0.99, fontweight="bold")
     return fig, axes
 
 
@@ -55,7 +55,6 @@ def _plot_metric(ax, bitwidths, model_stats, methods, metric_key, ylabel):
     ax.set_xticks(bitwidths)
     ax.set_xlabel("Bitwidth")
     ax.set_ylabel(ylabel)
-    ax.legend(frameon=False)
 
 
 def _figure_01_mse(bitwidths, data_models, methods, results_stats, figures_dir: Path):
@@ -68,7 +67,14 @@ def _figure_01_mse(bitwidths, data_models, methods, results_stats, figures_dir: 
         ax.grid(True, alpha=0.3)
 
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=4, frameon=False)
+    fig.legend(
+        handles,
+        labels,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.94),
+        ncol=4,
+        frameon=False,
+    )
     _finish_figure(fig, figures_dir, "figure_01_mse.png")
 
 
@@ -89,7 +95,14 @@ def _figure_02_cosine_similarity(bitwidths, data_models, methods, results_stats,
         ax.grid(True, alpha=0.3)
 
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=4, frameon=False)
+    fig.legend(
+        handles,
+        labels,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.94),
+        ncol=4,
+        frameon=False,
+    )
     _finish_figure(fig, figures_dir, "figure_02_cosine_similarity.png")
 
 
@@ -111,7 +124,14 @@ def _figure_03_mse_gain(bitwidths, data_models, methods, results_stats, figures_
         ax.grid(True, alpha=0.3)
 
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=4, frameon=False)
+    fig.legend(
+        handles,
+        labels,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.94),
+        ncol=4,
+        frameon=False,
+    )
     _finish_figure(fig, figures_dir, "figure_03_mse_gain.png")
 
 
@@ -131,9 +151,21 @@ def _figure_04_reconstruction_norm(
         )
         ax.set_title(DATA_MODEL_LABELS[model])
         ax.axhline(1.0, color="#d62728", linestyle="--", label="Target norm")
-        ax.set_ylim(0, 1.25)
+        max_norm = max(
+            results_stats[model][method][str(bits)]["reconstruction_norm"]["mean"]
+            for method in methods
+            for bits in bitwidths
+        )
+        ax.set_ylim(0, max(1.25, max_norm * 1.05))
         ax.grid(True, alpha=0.3)
 
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=4, frameon=False)
+    fig.legend(
+        handles,
+        labels,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.94),
+        ncol=5,
+        frameon=False,
+    )
     _finish_figure(fig, figures_dir, "figure_04_reconstruction_norm.png")

@@ -42,7 +42,7 @@ def create_codebook_utilization_figures(stats, output_dir):
 
 def _subplots_for_models(title: str):
     fig, axes = plt.subplots(1, 2, figsize=(14, 5.2), sharey=False)
-    fig.suptitle(title, fontweight="bold")
+    fig.suptitle(title, y=0.99, fontweight="bold")
     return fig, axes
 
 
@@ -54,11 +54,10 @@ def _plot_model_lines(ax, bitwidths, model_stats, methods, metric_key, ylabel):
     ax.set_xticks(bitwidths)
     ax.set_xlabel("Bitwidth")
     ax.set_ylabel(ylabel)
-    ax.legend(frameon=False)
 
 
 def _finish_figure(fig, figures_dir: Path, filename: str) -> None:
-    fig.tight_layout(rect=[0, 0, 1, 0.94])
+    fig.tight_layout(rect=[0, 0, 1, 0.88])
     fig.savefig(str(figures_dir / filename))
     plt.close(fig)
 
@@ -87,7 +86,14 @@ def _figure_01_entropy(bitwidths, data_models, methods, results_stats, figures_d
         ax.grid(True, alpha=0.3)
 
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=3, frameon=False)
+    fig.legend(
+        handles,
+        labels,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.94),
+        ncol=3,
+        frameon=False,
+    )
     _finish_figure(fig, figures_dir, "figure_01_code_entropy.png")
 
 
@@ -110,7 +116,14 @@ def _figure_02_effective_utilization(
         ax.grid(True, alpha=0.3)
 
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=2, frameon=False)
+    fig.legend(
+        handles,
+        labels,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.94),
+        ncol=2,
+        frameon=False,
+    )
     _finish_figure(fig, figures_dir, "figure_02_effective_utilization.png")
 
 
@@ -133,7 +146,14 @@ def _figure_03_mean_code_utilization(
         ax.grid(True, alpha=0.3)
 
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=2, frameon=False)
+    fig.legend(
+        handles,
+        labels,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.94),
+        ncol=2,
+        frameon=False,
+    )
     _finish_figure(fig, figures_dir, "figure_03_mean_code_utilization.png")
 
 
@@ -156,5 +176,12 @@ def _figure_04_quantization_efficiency(
         ax.grid(True, alpha=0.3)
 
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=2, frameon=False)
+    fig.legend(
+        handles,
+        labels,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.94),
+        ncol=2,
+        frameon=False,
+    )
     _finish_figure(fig, figures_dir, "figure_04_quantization_efficiency.png")

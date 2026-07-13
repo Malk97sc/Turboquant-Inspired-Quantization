@@ -73,7 +73,21 @@ The formal normality tests should be interpreted carefully. With hundreds of tho
 - QQ plots and KS statistics support the Gaussian approximation.
 - The result validates the dimension-scaled source model used by TurboQuant Minimal.
 
-## 6. Conclusion
+## 6. Relationship to Quantizer Design
+
+The five figures support one coherent design argument. The histogram and QQ plots establish the shape of the marginal distribution; the standard-deviation plot establishes its dimension-dependent scale; and the skewness and kurtosis plots show that the remaining departures from Gaussianity shrink rather than grow with dimension. Together, these results justify both parts of the quantizer prior: a symmetric source model and a range proportional to $1/\sqrt d$.
+
+The experiment does not imply that uniform reconstruction levels are optimal. A Gaussian source concentrates probability near zero, so equal-width bins still allocate too much resolution to low-probability tails. That distinction explains the Phase 4 result: the Gaussian model is accurate, and Lloyd-Max benefits from that accuracy by moving reconstruction levels toward the high-density region.
+
+## 7. Limitations
+
+- The input vectors are normalized Gaussian samples, which are rotationally invariant before the explicit rotation. This experiment validates the spherical coordinate law, not the benefit of rotation for structured data.
+- Coordinates from the same normalized vector are not statistically independent even when their marginal distributions are close to Gaussian.
+- Millions of aggregated coordinates make formal hypothesis tests sensitive to negligible deviations; effect sizes and graphical agreement are more informative than p-values alone.
+- Only one random seed and synthetic source family are used. Real embeddings may exhibit anisotropy, correlated subspaces, heavier tails, or non-unit norms.
+- The analysis validates a scalar marginal model and does not by itself establish reconstruction quality or nearest-neighbor recall.
+
+## 8. Conclusion
 
 Phase 5 Gaussianity Analysis confirms the central statistical assumption behind the current TurboQuant Minimal pipeline. Random rotation of normalized high-dimensional vectors produces coordinates that are well modeled by $N(0, 1/d)$ for scalar quantizer design.
 
