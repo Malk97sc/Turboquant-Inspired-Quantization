@@ -302,13 +302,17 @@ Goal:
 
 Implement the mechanisms described in the paper.
 
+Status:
+
+* [x] Completed
+
 ### Components
 
-* [ ] Beta distribution modeling
-* [ ] Learned quantization intervals
-* [ ] TQ calibration
-* [ ] TQ+ calibration
-* [ ] Norm correction
+* [x] Beta distribution modeling
+* [x] Learned quantization intervals
+* [x] TQ calibration
+* [x] TQ+ calibration
+* [x] Norm correction
 
 ### Experiment 09
 
@@ -325,9 +329,9 @@ TurboQuant+
 
 Metrics:
 
-* MSE
-* Cosine similarity
-* Compression ratio
+* [x] MSE
+* [x] Cosine similarity
+* [x] Compression ratio
 
 Deliverables:
 

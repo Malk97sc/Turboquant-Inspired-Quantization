@@ -10,7 +10,7 @@ Completed. Bit packing is documented in the phase 6 report and results directory
 
 ## Phase 7: TurboQuant Reproduction
 
-Reproduce the full TurboQuant pipeline under the same evaluation protocol and compare the minimal implementation against the original design. The focus should be on fidelity, efficiency, and parameter sensitivity.
+Completed. The TurboQuant reproduction study compares the minimal implementation, Lloyd-Max, TurboQuant, and TurboQuant+ across Gaussian and sparse sources, and documents the calibrated norm-correction effect.
 
 ## Phase 8: FAISS Evaluation
 

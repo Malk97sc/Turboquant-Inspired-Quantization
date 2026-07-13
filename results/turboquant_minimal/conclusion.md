@@ -53,6 +53,14 @@ Artifacts:
 
 - [Bit Packing Conclusion](phase_06_bit_packing/conclusion.md)
 
+## Phase 7: TurboQuant Reproduction
+
+Phase 7 reproduces the full TurboQuant quantization pipeline using a uniform baseline, a Gaussian Lloyd-Max baseline, a theory-driven TurboQuant quantizer, and a calibrated TurboQuant+ variant. The main result is that the sparse source benefits most from the calibrated scale correction, while the Gaussian source is already well matched to the quantizers.
+
+Artifacts:
+
+- [TurboQuant Reproduction Conclusion](phase_07_turboquant_reproduction/conclusion.md)
+
 ## Next Steps
 
-Planned follow-up work includes TurboQuant reproduction, FAISS evaluation, and paper reproduction.
+Planned follow-up work includes FAISS evaluation and paper reproduction.

@@ -10,6 +10,7 @@ from common.plotting.rotation_analysis import (
     create_rotation_analysis_figures,
     create_single_run_figure,
 )
+from common.plotting.turboquant_reproduction import create_turboquant_reproduction_figures
 
 __all__ = [
     'configure_style',
@@ -22,4 +23,5 @@ __all__ = [
     'create_gaussianity_analysis_figures',
     'create_quantizer_comparison_figures',
     'create_rotation_ablation_figures',
+    'create_turboquant_reproduction_figures',
 ]
