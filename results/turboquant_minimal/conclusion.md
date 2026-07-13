@@ -35,6 +35,32 @@ Artifacts:
 - [Detailed results](phase_03_dimension_scaling/detailed_results.json)
 - [Figures](phase_03_dimension_scaling/figures/)
 
+## Phase 5: Theory Validation
+
+Phase 5 validates the source-model assumptions behind TurboQuant Minimal and isolates the role of random rotation. The Gaussianity analysis confirms the $N(0, 1/d)$ coordinate law, the rotation ablation shows that rotation improves reconstruction for sparse structured inputs, and the codebook utilization study shows that sparse inputs only approach balanced code usage after rotation.
+
+Artifacts:
+
+- [Gaussianity Conclusion](phase_05_gaussianity_analysis/conclusion.md)
+- [Rotation Ablation Conclusion](phase_05_rotation_ablation/conclusion.md)
+- [Codebook Utilization Conclusion](phase_05_codebook_utilization/conclusion.md)
+
+## Phase 6: Physical Compression
+
+Phase 6 measures the practical storage cost of packing quantized codes into compact byte streams. The bit packing study shows that 2-bit and 4-bit packing deliver the expected reductions against `uint8` storage, 8-bit packing is neutral, and padding overhead only appears when dimensions are not aligned with the packing boundary.
+
+Artifacts:
+
+- [Bit Packing Conclusion](phase_06_bit_packing/conclusion.md)
+
+## Phase 7: TurboQuant Reproduction
+
+Phase 7 reproduces the full TurboQuant quantization pipeline using a uniform baseline, a Gaussian Lloyd-Max baseline, a theory-driven TurboQuant quantizer, and a calibrated TurboQuant+ variant. The main result is that the sparse source benefits most from the calibrated scale correction, while the Gaussian source is already well matched to the quantizers.
+
+Artifacts:
+
+- [TurboQuant Reproduction Conclusion](phase_07_turboquant_reproduction/conclusion.md)
+
 ## Next Steps
 
-Planned follow-up work includes Lloyd-Max quantization, Gaussianity analysis, bit packing, TurboQuant reproduction, FAISS evaluation, and paper reproduction.
+Planned follow-up work includes FAISS evaluation and paper reproduction.

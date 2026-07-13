@@ -233,36 +233,48 @@ uv run experiments/04_quantizer_comparison.py
 
 Validate the Gaussianity and ablation assumptions behind the TurboQuant pipeline.
 
+Status: completed.
+
 ```bash
 uv run experiments/05_gaussianity_analysis.py
 uv run experiments/06_rotation_ablation.py
+uv run experiments/07_codebook_utilization.py
 ```
 
 [Conclusion Gaussianity](results/turboquant_minimal/phase_05_gaussianity_analysis/conclusion.md)
 [Conclusion Rotation Ablation](results/turboquant_minimal/phase_05_rotation_ablation/conclusion.md)
+[Conclusion Codebook Utilization](results/turboquant_minimal/phase_05_codebook_utilization/conclusion.md)
 
 ### Phase 6. Physical Compression
 
 Move from logical quantization to bit-packed storage.
 
+Status: completed.
+
 ```bash
-uv run experiments/07_bit_packing.py
+uv run experiments/08_bit_packing.py
 ```
+
+[Conclusion Bit Packing](results/turboquant_minimal/phase_06_bit_packing/conclusion.md)
 
 ### Phase 7. TurboQuant Reproduction
 
 Reproduce the full TurboQuant pipeline from the paper.
 
+Status: completed.
+
 ```bash
-uv run experiments/08_turboquant_reproduction.py
+uv run experiments/09_turboquant_reproduction.py
 ```
+
+[Conclusion TurboQuant Reproduction](results/turboquant_minimal/phase_07_turboquant_reproduction/conclusion.md)
 
 ### Phase 8. FAISS Evaluation
 
 Measure retrieval quality and speed on a FAISS-backed ANN workflow.
 
 ```bash
-uv run experiments/09_faiss_evaluation.py
+uv run experiments/10_faiss_evaluation.py
 ```
 
 ### Phase 9. Paper Reproduction
@@ -270,7 +282,7 @@ uv run experiments/09_faiss_evaluation.py
 Recreate the main experimental claims from the TurboQuant paper under controlled conditions.
 
 ```bash
-uv run experiments/10_paper_reproduction.py
+uv run experiments/11_paper_reproduction.py
 ```
 
 ## References

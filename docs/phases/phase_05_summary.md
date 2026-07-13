@@ -12,8 +12,8 @@ The Gaussianity experiment measures whether rotated coordinates match
 $N(0, 1/d)$. The rotation ablation measures whether the rotation step improves
 quantization quality when the original coordinate distribution is structured.
 
-This phase is intentionally research-oriented. It does not introduce TQ+, norm
-correction, learned quantizers, or deployment-specific compression
+This phase is intentionally research-oriented. It does not introduce TQ+,
+norm correction, learned quantizers, or deployment-specific compression
 optimizations.
 
 ## Theoretical Background
@@ -99,6 +99,13 @@ Rotation ablation:
 4. Evaluate both methods at each bitwidth and dimension.
 5. Compare reconstruction quality and code utilization.
 
+Codebook utilization:
+
+1. Generate normalized Gaussian and sparse vectors at the reference dimension.
+2. Measure code histograms for the uniform quantizer with and without rotation.
+3. Compute entropy, effective utilization, and quantization efficiency.
+4. Compare how source structure changes the distribution of codes.
+
 ### Metrics
 
 Gaussianity metrics:
@@ -118,6 +125,14 @@ Reconstruction metrics:
 - Code utilization
 - Compression ratio
 
+Code distribution metrics:
+
+- Shannon entropy
+- Mean unique codes
+- Mean utilization
+- Effective code utilization
+- Quantization efficiency
+
 ### Outputs
 
 The experiments write:
@@ -127,6 +142,7 @@ results/
   turboquant_minimal/
     phase_05_gaussianity_analysis/
     phase_05_rotation_ablation/
+    phase_05_codebook_utilization/
 ```
 
 Each directory contains detailed JSON results, summary statistics, a conclusion
@@ -156,6 +172,15 @@ report, and publication-style figures.
 | 5 | 2.162809e-04 | 1.446108e-05 | 14.96x | 0.887584 | 0.989084 |
 | 6 | 2.081444e-04 | 3.499240e-06 | 59.48x | 0.907185 | 0.997325 |
 | 8 | 2.057036e-04 | 2.169701e-07 | 948.07x | 0.913313 | 0.999834 |
+
+### Codebook Utilization Summary at d = 1536
+
+| Source | Method | Entropy (bits) | Mean Unique Codes | Mean Utilization | Effective Utilization | Quantization Efficiency |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Gaussian | No rotation | 2.971 | 13.49 | 0.843 | 0.490 | 0.743 |
+| Gaussian | Rotation | 2.971 | 13.49 | 0.843 | 0.490 | 0.743 |
+| Sparse | No rotation | 0.243 | 12.35 | 0.772 | 0.074 | 0.061 |
+| Sparse | Rotation | 2.971 | 13.46 | 0.842 | 0.490 | 0.743 |
 
 ### Key Observations from the Data
 
@@ -214,8 +239,9 @@ coordinate distribution to provide clear MSE improvements.
 Phase 3 showed that Gaussian-like behavior improves with dimension inside the
 full codec pipeline. Phase 4 showed that a quantizer matched to the Gaussian
 source can substantially improve rate-distortion behavior. Phase 5 strengthens
-the foundation for both results by directly validating the source model and
-separating rotation from quantization.
+the foundation for both results by directly validating the source model,
+separating rotation from quantization, and quantifying how code usage changes
+as the source becomes structured or Gaussian-like.
 
 ## Limitations
 
@@ -245,8 +271,10 @@ deviations.
 
 Phase 5 confirms that TurboQuant Minimal's random-rotation assumption is
 statistically well supported. Rotated coordinates match the expected Gaussian
-scale, higher-order moments are close to Gaussian values, and structured-input
-ablations show that rotation contributes meaningful reconstruction quality.
+scale, higher-order moments are close to Gaussian values, structured-input
+ablations show that rotation contributes meaningful reconstruction quality, and
+the codebook utilization study shows that sparse inputs move toward balanced
+code usage only after rotation.
 
 The practical implication is that random rotation is not merely a cosmetic
 preprocessing step. It is the operation that makes scalar quantization compatible
