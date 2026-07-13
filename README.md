@@ -273,9 +273,13 @@ uv run experiments/09_turboquant_reproduction.py
 
 Measure retrieval quality and speed on a FAISS-backed ANN workflow.
 
+Status: completed.
+
 ```bash
-uv run experiments/10_faiss_evaluation.py
+uv run --group benchmarks experiments/10_faiss_evaluation.py
 ```
+
+[Conclusion FAISS Evaluation](results/turboquant_minimal/phase_08_faiss_evaluation/conclusion.md)
 
 ### Phase 9. Paper Reproduction
 

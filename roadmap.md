@@ -347,11 +347,15 @@ Goal:
 
 Evaluate usefulness for vector databases.
 
+Status:
+
+* [x] Completed
+
 ### Integration
 
-* [ ] FAISS
-* [ ] Compressed storage
-* [ ] Fast decoding
+* [x] FAISS
+* [x] Compressed storage
+* [x] Fast decoding
 
 ### Experiment 10
 
@@ -359,11 +363,11 @@ ANN Evaluation
 
 Metrics:
 
-* Recall@1
-* Recall@10
-* Recall@100
-* Query latency
-* Memory footprint
+* [x] Recall@1
+* [x] Recall@10
+* [x] Recall@100
+* [x] Query latency
+* [x] Memory footprint
 
 Compare:
 

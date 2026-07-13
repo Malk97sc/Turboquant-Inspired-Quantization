@@ -14,7 +14,7 @@ Completed. The TurboQuant reproduction study compares the minimal implementation
 
 ## Phase 8: FAISS Evaluation
 
-Integrate the quantized representation with FAISS-based nearest-neighbor search and evaluate retrieval quality, latency, and memory tradeoffs. This phase should test downstream utility rather than reconstruction alone.
+Completed. The FAISS evaluation compares FP32, PQ, OPQ, TurboQuant, and TurboQuant+ on a controlled clustered retrieval workload. It documents Recall@1/10/100, query latency, compact storage, resident index memory, and the current decoded-index serving tradeoff.
 
 ## Phase 9: Paper Reproduction
 
