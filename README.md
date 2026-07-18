@@ -186,6 +186,50 @@ Then synchronize the local configuration with:
 uv sync --frozen
 ```
 
+## Docker
+
+Docker Engine with Compose v2 can provide an isolated Python 3.13 environment for development,
+tests, experiments, and FAISS benchmarks. All images install dependencies from `uv.lock`, which
+resolves the official CPU build of PyTorch for the current CPU-based evaluation workflow.
+
+Build the images:
+
+```bash
+docker compose build
+```
+
+Run the test suite in its immutable image:
+
+```bash
+docker compose run --rm tests
+```
+
+Open a development shell with the source tree mounted from the host:
+
+```bash
+docker compose run --rm shell
+```
+
+Run the default experiment or select a different experiment by overriding the command:
+
+```bash
+docker compose run --rm experiment
+docker compose run --rm experiment python experiments/09_turboquant_reproduction.py
+```
+
+Run the FAISS evaluation with the benchmark dependencies:
+
+```bash
+docker compose run --rm benchmark
+```
+
+The experiment and benchmark services mount `data/` and `results/`, so generated artifacts remain
+available on the host. The production library image can be built independently with:
+
+```bash
+docker build --target runtime -t turboquant:runtime .
+```
+
 ## Experiments
 
 The repository includes reproducible experiments organized by roadmap phase.

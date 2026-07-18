@@ -10,7 +10,3 @@ wheels/
 .venv
 
 roadmap.md
-.dockerignore
-Dockerfile
-Dockerfile.benchmarks
-docker-compose.yml
