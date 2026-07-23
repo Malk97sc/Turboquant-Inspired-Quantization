@@ -82,18 +82,23 @@ turboquant/
 │   │
 │   ├── turboquant_paper/
 │   │   ├── beta_distribution.py
-│   │   ├── rotation.py
 │   │   ├── calibration.py
+│   │   ├── codec.py
+│   │   ├── faiss_index.py
+│   │   ├── index.py
 │   │   ├── lloyd_max.py
 │   │   ├── quantizer.py
 │   │   ├── renorm.py
-│   │   ├── codec.py
-│   │   └── index.py
+│   │   └── rotation.py
 │   │
 │   └── common/
+│       ├── bit_packing.py
 │       ├── datasets.py
 │       ├── distances.py
+│       ├── faiss_evaluation.py
+│       ├── io.py
 │       ├── metrics.py
+│       ├── statistics.py
 │       └── utils.py
 │
 ├── experiments/
@@ -181,6 +186,50 @@ Then synchronize the local configuration with:
 uv sync --frozen
 ```
 
+## Docker
+
+Docker Engine with Compose v2 can provide an isolated Python 3.13 environment for development,
+tests, experiments, and FAISS benchmarks. All images install dependencies from `uv.lock`, which
+resolves the official CPU build of PyTorch for the current CPU-based evaluation workflow.
+
+Build the images:
+
+```bash
+docker compose build
+```
+
+Run the test suite in its immutable image:
+
+```bash
+docker compose run --rm tests
+```
+
+Open a development shell with the source tree mounted from the host:
+
+```bash
+docker compose run --rm shell
+```
+
+Run the default experiment or select a different experiment by overriding the command:
+
+```bash
+docker compose run --rm experiment
+docker compose run --rm experiment python experiments/09_turboquant_reproduction.py
+```
+
+Run the FAISS evaluation with the benchmark dependencies:
+
+```bash
+docker compose run --rm benchmark
+```
+
+The experiment and benchmark services mount `data/` and `results/`, so generated artifacts remain
+available on the host. The production library image can be built independently with:
+
+```bash
+docker build --target runtime -t turboquant:runtime .
+```
+
 ## Experiments
 
 The repository includes reproducible experiments organized by roadmap phase.
@@ -209,15 +258,19 @@ uv run experiments/02_bitwidth_study.py
 
 Study how the observed rate-distortion behavior changes with vector dimension.
 
+Status: completed.
+
 ```bash
 uv run experiments/03_dimension_scaling.py
 ```
 
-[Conclusion](results/turboquant_minimal/dimension_scaling/conclusion.md)
+[Conclusion](results/turboquant_minimal/phase_03_dimension_scaling/conclusion.md)
 
 ### Phase 4. Quantizer Research
 
 Compare uniform quantization with Lloyd-Max quantization.
+
+Status: completed.
 
 ```bash
 uv run experiments/04_quantizer_comparison.py
@@ -229,44 +282,60 @@ uv run experiments/04_quantizer_comparison.py
 
 Validate the Gaussianity and ablation assumptions behind the TurboQuant pipeline.
 
+Status: completed.
+
 ```bash
 uv run experiments/05_gaussianity_analysis.py
 uv run experiments/06_rotation_ablation.py
+uv run experiments/07_codebook_utilization.py
 ```
 
 [Conclusion Gaussianity](results/turboquant_minimal/phase_05_gaussianity_analysis/conclusion.md)
 [Conclusion Rotation Ablation](results/turboquant_minimal/phase_05_rotation_ablation/conclusion.md)
+[Conclusion Codebook Utilization](results/turboquant_minimal/phase_05_codebook_utilization/conclusion.md)
 
 ### Phase 6. Physical Compression
 
 Move from logical quantization to bit-packed storage.
 
+Status: completed.
+
 ```bash
-uv run experiments/07_bit_packing.py
+uv run experiments/08_bit_packing.py
 ```
+
+[Conclusion Bit Packing](results/turboquant_minimal/phase_06_bit_packing/conclusion.md)
 
 ### Phase 7. TurboQuant Reproduction
 
 Reproduce the full TurboQuant pipeline from the paper.
 
+Status: completed.
+
 ```bash
-uv run experiments/08_turboquant_reproduction.py
+uv run experiments/09_turboquant_reproduction.py
 ```
+
+[Conclusion TurboQuant Reproduction](results/turboquant_minimal/phase_07_turboquant_reproduction/conclusion.md)
 
 ### Phase 8. FAISS Evaluation
 
 Measure retrieval quality and speed on a FAISS-backed ANN workflow.
 
+Status: completed.
+
 ```bash
-uv run experiments/09_faiss_evaluation.py
+uv run --group benchmarks experiments/10_faiss_evaluation.py
 ```
+
+[Conclusion FAISS Evaluation](results/turboquant_minimal/phase_08_faiss_evaluation/conclusion.md)
 
 ### Phase 9. Paper Reproduction
 
 Recreate the main experimental claims from the TurboQuant paper under controlled conditions.
 
 ```bash
-uv run experiments/10_paper_reproduction.py
+uv run experiments/11_paper_reproduction.py
 ```
 
 ## References

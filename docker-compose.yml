@@ -1,0 +1,42 @@
+name: turboquant
+
+services:
+  shell:
+    build:
+      context: .
+      target: development
+    image: turboquant:development
+    init: true
+    volumes:
+      - ./src:/app/src
+      - ./experiments:/app/experiments
+      - ./tests:/app/tests
+      - ./data:/app/data
+      - ./results:/app/results
+    stdin_open: true
+    tty: true
+
+  tests:
+    build:
+      context: .
+      target: test
+    image: turboquant:test
+    init: true
+
+  experiment:
+    image: turboquant:development
+    init: true
+    volumes:
+      - ./data:/app/data
+      - ./results:/app/results
+    command: ["python", "experiments/01_rotation_analysis.py"]
+
+  benchmark:
+    build:
+      context: .
+      dockerfile: Dockerfile.benchmarks
+    image: turboquant:benchmarks
+    init: true
+    volumes:
+      - ./data:/app/data
+      - ./results:/app/results

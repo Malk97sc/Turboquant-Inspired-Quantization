@@ -1,0 +1,2407 @@
+{
+  "experiments": {
+    "gaussian": {
+      "no_rotation": {
+        "2": [
+          {
+            "entropy_bits": 0.869366922717173,
+            "max_entropy_bits": 2.0,
+            "quantization_efficiency": 0.4346834613585865,
+            "occupied_codes": 4,
+            "code_occupancy": 1.0,
+            "effective_codes": 1.826861069163199,
+            "effective_code_utilization": 0.45671526729079975,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 3.057,
+              "std": 0.2318426190328258,
+              "min": 3,
+              "max": 4
+            },
+            "vector_code_utilization": {
+              "mean": 0.76425,
+              "std": 0.05796065475820645,
+              "min": 0.75,
+              "max": 1.0,
+              "median": 0.75,
+              "q25": 0.75,
+              "q75": 0.75
+            },
+            "compression_ratio": 16.0
+          }
+        ],
+        "3": [
+          {
+            "entropy_bits": 1.9284292579521223,
+            "max_entropy_bits": 3.0,
+            "quantization_efficiency": 0.6428097526507074,
+            "occupied_codes": 8,
+            "code_occupancy": 1.0,
+            "effective_codes": 3.806405490706517,
+            "effective_code_utilization": 0.4758006863383146,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 6.982,
+              "std": 0.34882087093521225,
+              "min": 6,
+              "max": 8
+            },
+            "vector_code_utilization": {
+              "mean": 0.87275,
+              "std": 0.04360260886690153,
+              "min": 0.75,
+              "max": 1.0,
+              "median": 0.875,
+              "q25": 0.875,
+              "q75": 0.875
+            },
+            "compression_ratio": 10.666666666666666
+          }
+        ],
+        "4": [
+          {
+            "entropy_bits": 2.971005919452584,
+            "max_entropy_bits": 4.0,
+            "quantization_efficiency": 0.742751479863146,
+            "occupied_codes": 16,
+            "code_occupancy": 1.0,
+            "effective_codes": 7.84082749399087,
+            "effective_code_utilization": 0.4900517183744294,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 13.488,
+              "std": 0.7911106117351732,
+              "min": 11,
+              "max": 16
+            },
+            "vector_code_utilization": {
+              "mean": 0.843,
+              "std": 0.04944441323344832,
+              "min": 0.6875,
+              "max": 1.0,
+              "median": 0.8125,
+              "q25": 0.8125,
+              "q75": 0.875
+            },
+            "compression_ratio": 8.0
+          }
+        ],
+        "5": [
+          {
+            "entropy_bits": 4.0050653102840705,
+            "max_entropy_bits": 5.0,
+            "quantization_efficiency": 0.8010130620568141,
+            "occupied_codes": 32,
+            "code_occupancy": 1.0,
+            "effective_codes": 16.056274821469017,
+            "effective_code_utilization": 0.5017585881709068,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 25.98,
+              "std": 1.1694443124834975,
+              "min": 22,
+              "max": 30
+            },
+            "vector_code_utilization": {
+              "mean": 0.811875,
+              "std": 0.036545134765109295,
+              "min": 0.6875,
+              "max": 0.9375,
+              "median": 0.8125,
+              "q25": 0.78125,
+              "q75": 0.84375
+            },
+            "compression_ratio": 6.4
+          }
+        ],
+        "6": [
+          {
+            "entropy_bits": 5.025016780058496,
+            "max_entropy_bits": 6.0,
+            "quantization_efficiency": 0.837502796676416,
+            "occupied_codes": 64,
+            "code_occupancy": 1.0,
+            "effective_codes": 32.55972884892552,
+            "effective_code_utilization": 0.5087457632644613,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 49.135,
+              "std": 1.6990512058204723,
+              "min": 43,
+              "max": 55
+            },
+            "vector_code_utilization": {
+              "mean": 0.767734375,
+              "std": 0.02654767509094488,
+              "min": 0.671875,
+              "max": 0.859375,
+              "median": 0.765625,
+              "q25": 0.75,
+              "q75": 0.78125
+            },
+            "compression_ratio": 5.333333333333333
+          }
+        ],
+        "8": [
+          {
+            "entropy_bits": 7.041021688253506,
+            "max_entropy_bits": 8.0,
+            "quantization_efficiency": 0.8801277110316883,
+            "occupied_codes": 256,
+            "code_occupancy": 1.0,
+            "effective_codes": 131.69179833828804,
+            "effective_code_utilization": 0.5144210872589376,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 166.837,
+              "std": 3.1026490294585365,
+              "min": 157,
+              "max": 176
+            },
+            "vector_code_utilization": {
+              "mean": 0.65170703125,
+              "std": 0.012119722771322408,
+              "min": 0.61328125,
+              "max": 0.6875,
+              "median": 0.65234375,
+              "q25": 0.64453125,
+              "q75": 0.66015625
+            },
+            "compression_ratio": 4.0
+          }
+        ]
+      },
+      "random_rotation": {
+        "2": [
+          {
+            "entropy_bits": 0.8684722553462936,
+            "max_entropy_bits": 2.0,
+            "quantization_efficiency": 0.4342361276731468,
+            "occupied_codes": 4,
+            "code_occupancy": 1.0,
+            "effective_codes": 1.8257285177489084,
+            "effective_code_utilization": 0.4564321294372271,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 3.048,
+              "std": 0.21376622745419818,
+              "min": 3,
+              "max": 4
+            },
+            "vector_code_utilization": {
+              "mean": 0.762,
+              "std": 0.053441556863549546,
+              "min": 0.75,
+              "max": 1.0,
+              "median": 0.75,
+              "q25": 0.75,
+              "q75": 0.75
+            },
+            "compression_ratio": 16.0
+          }
+        ],
+        "3": [
+          {
+            "entropy_bits": 1.9282563695581487,
+            "max_entropy_bits": 3.0,
+            "quantization_efficiency": 0.6427521231860496,
+            "occupied_codes": 8,
+            "code_occupancy": 1.0,
+            "effective_codes": 3.8059493694309703,
+            "effective_code_utilization": 0.4757436711788713,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 6.974,
+              "std": 0.34543306153291115,
+              "min": 5,
+              "max": 8
+            },
+            "vector_code_utilization": {
+              "mean": 0.87175,
+              "std": 0.04317913269161389,
+              "min": 0.625,
+              "max": 1.0,
+              "median": 0.875,
+              "q25": 0.875,
+              "q75": 0.875
+            },
+            "compression_ratio": 10.666666666666666
+          }
+        ],
+        "4": [
+          {
+            "entropy_bits": 2.970538958691624,
+            "max_entropy_bits": 4.0,
+            "quantization_efficiency": 0.742634739672906,
+            "occupied_codes": 16,
+            "code_occupancy": 1.0,
+            "effective_codes": 7.838290044153806,
+            "effective_code_utilization": 0.48989312775961286,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 13.49,
+              "std": 0.8330066026148891,
+              "min": 11,
+              "max": 16
+            },
+            "vector_code_utilization": {
+              "mean": 0.843125,
+              "std": 0.05206291266343057,
+              "min": 0.6875,
+              "max": 1.0,
+              "median": 0.8125,
+              "q25": 0.8125,
+              "q75": 0.875
+            },
+            "compression_ratio": 8.0
+          }
+        ],
+        "5": [
+          {
+            "entropy_bits": 4.005098431758522,
+            "max_entropy_bits": 5.0,
+            "quantization_efficiency": 0.8010196863517043,
+            "occupied_codes": 32,
+            "code_occupancy": 1.0,
+            "effective_codes": 16.056643446567104,
+            "effective_code_utilization": 0.501770107705222,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 25.98,
+              "std": 1.2270289320142374,
+              "min": 23,
+              "max": 30
+            },
+            "vector_code_utilization": {
+              "mean": 0.811875,
+              "std": 0.03834465412544492,
+              "min": 0.71875,
+              "max": 0.9375,
+              "median": 0.8125,
+              "q25": 0.78125,
+              "q75": 0.84375
+            },
+            "compression_ratio": 6.4
+          }
+        ],
+        "6": [
+          {
+            "entropy_bits": 5.025156096637234,
+            "max_entropy_bits": 6.0,
+            "quantization_efficiency": 0.8375260161062057,
+            "occupied_codes": 64,
+            "code_occupancy": 1.0,
+            "effective_codes": 32.56287319261937,
+            "effective_code_utilization": 0.5087948936346777,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 49.152,
+              "std": 1.6705974979030707,
+              "min": 44,
+              "max": 55
+            },
+            "vector_code_utilization": {
+              "mean": 0.768,
+              "std": 0.02610308590473548,
+              "min": 0.6875,
+              "max": 0.859375,
+              "median": 0.765625,
+              "q25": 0.75,
+              "q75": 0.78125
+            },
+            "compression_ratio": 5.333333333333333
+          }
+        ],
+        "8": [
+          {
+            "entropy_bits": 7.0411147037235695,
+            "max_entropy_bits": 8.0,
+            "quantization_efficiency": 0.8801393379654462,
+            "occupied_codes": 256,
+            "code_occupancy": 1.0,
+            "effective_codes": 131.7002892314198,
+            "effective_code_utilization": 0.5144542548102335,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 166.964,
+              "std": 3.1582754788016825,
+              "min": 157,
+              "max": 177
+            },
+            "vector_code_utilization": {
+              "mean": 0.652203125,
+              "std": 0.012337013589069072,
+              "min": 0.61328125,
+              "max": 0.69140625,
+              "median": 0.65234375,
+              "q25": 0.64453125,
+              "q75": 0.66015625
+            },
+            "compression_ratio": 4.0
+          }
+        ]
+      }
+    },
+    "sparse": {
+      "no_rotation": {
+        "2": [
+          {
+            "entropy_bits": 0.17977508281024657,
+            "max_entropy_bits": 2.0,
+            "quantization_efficiency": 0.08988754140512328,
+            "occupied_codes": 4,
+            "code_occupancy": 1.0,
+            "effective_codes": 1.1327072816536823,
+            "effective_code_utilization": 0.28317682041342057,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 3.998,
+              "std": 0.044676615807377355,
+              "min": 3,
+              "max": 4
+            },
+            "vector_code_utilization": {
+              "mean": 0.9995,
+              "std": 0.011169153951844339,
+              "min": 0.75,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "compression_ratio": 16.0
+          }
+        ],
+        "3": [
+          {
+            "entropy_bits": 0.2183473871702137,
+            "max_entropy_bits": 3.0,
+            "quantization_efficiency": 0.07278246239007123,
+            "occupied_codes": 8,
+            "code_occupancy": 1.0,
+            "effective_codes": 1.163400143453209,
+            "effective_code_utilization": 0.14542501793165113,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 7.707,
+              "std": 0.5283474235765706,
+              "min": 5,
+              "max": 8
+            },
+            "vector_code_utilization": {
+              "mean": 0.963375,
+              "std": 0.06604342794707133,
+              "min": 0.625,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 0.875,
+              "q75": 1.0
+            },
+            "compression_ratio": 10.666666666666666
+          }
+        ],
+        "4": [
+          {
+            "entropy_bits": 0.24290872017870832,
+            "max_entropy_bits": 4.0,
+            "quantization_efficiency": 0.06072718004467708,
+            "occupied_codes": 16,
+            "code_occupancy": 1.0,
+            "effective_codes": 1.183376146760014,
+            "effective_code_utilization": 0.07396100917250087,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 12.348,
+              "std": 1.3931604358436251,
+              "min": 7,
+              "max": 16
+            },
+            "vector_code_utilization": {
+              "mean": 0.77175,
+              "std": 0.08707252724022657,
+              "min": 0.4375,
+              "max": 1.0,
+              "median": 0.75,
+              "q25": 0.6875,
+              "q75": 0.8125
+            },
+            "compression_ratio": 8.0
+          }
+        ],
+        "5": [
+          {
+            "entropy_bits": 0.26118555243888786,
+            "max_entropy_bits": 5.0,
+            "quantization_efficiency": 0.05223711048777757,
+            "occupied_codes": 32,
+            "code_occupancy": 1.0,
+            "effective_codes": 1.1984631519453313,
+            "effective_code_utilization": 0.0374519734982916,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 16.096,
+              "std": 2.0036925911925714,
+              "min": 9,
+              "max": 22
+            },
+            "vector_code_utilization": {
+              "mean": 0.503,
+              "std": 0.06261539347476786,
+              "min": 0.28125,
+              "max": 0.6875,
+              "median": 0.5,
+              "q25": 0.46875,
+              "q75": 0.53125
+            },
+            "compression_ratio": 6.4
+          }
+        ],
+        "6": [
+          {
+            "entropy_bits": 0.27657318698650035,
+            "max_entropy_bits": 6.0,
+            "quantization_efficiency": 0.046095531164416725,
+            "occupied_codes": 64,
+            "code_occupancy": 1.0,
+            "effective_codes": 1.2113142470764815,
+            "effective_code_utilization": 0.018926785110570023,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 18.449,
+              "std": 2.3163330934906576,
+              "min": 10,
+              "max": 26
+            },
+            "vector_code_utilization": {
+              "mean": 0.288265625,
+              "std": 0.036192704585791526,
+              "min": 0.15625,
+              "max": 0.40625,
+              "median": 0.28125,
+              "q25": 0.265625,
+              "q75": 0.3125
+            },
+            "compression_ratio": 5.333333333333333
+          }
+        ],
+        "8": [
+          {
+            "entropy_bits": 0.30327686667514175,
+            "max_entropy_bits": 8.0,
+            "quantization_efficiency": 0.03790960833439272,
+            "occupied_codes": 256,
+            "code_occupancy": 1.0,
+            "effective_codes": 1.233943952476719,
+            "effective_code_utilization": 0.004820093564362184,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 20.496,
+              "std": 2.4215664351819877,
+              "min": 11,
+              "max": 29
+            },
+            "vector_code_utilization": {
+              "mean": 0.0800625,
+              "std": 0.00945924388742964,
+              "min": 0.04296875,
+              "max": 0.11328125,
+              "median": 0.080078125,
+              "q25": 0.07421875,
+              "q75": 0.0859375
+            },
+            "compression_ratio": 4.0
+          }
+        ]
+      },
+      "random_rotation": {
+        "2": [
+          {
+            "entropy_bits": 0.8682325570495946,
+            "max_entropy_bits": 2.0,
+            "quantization_efficiency": 0.4341162785247973,
+            "occupied_codes": 4,
+            "code_occupancy": 1.0,
+            "effective_codes": 1.8254252050939348,
+            "effective_code_utilization": 0.4563563012734837,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 3.042,
+              "std": 0.20058913230780973,
+              "min": 3,
+              "max": 4
+            },
+            "vector_code_utilization": {
+              "mean": 0.7605,
+              "std": 0.05014728307695243,
+              "min": 0.75,
+              "max": 1.0,
+              "median": 0.75,
+              "q25": 0.75,
+              "q75": 0.75
+            },
+            "compression_ratio": 16.0
+          }
+        ],
+        "3": [
+          {
+            "entropy_bits": 1.9295145068601156,
+            "max_entropy_bits": 3.0,
+            "quantization_efficiency": 0.6431715022867052,
+            "occupied_codes": 8,
+            "code_occupancy": 1.0,
+            "effective_codes": 3.8092698878120013,
+            "effective_code_utilization": 0.47615873597650016,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 6.972,
+              "std": 0.3334906295535153,
+              "min": 6,
+              "max": 8
+            },
+            "vector_code_utilization": {
+              "mean": 0.8715,
+              "std": 0.041686328694189416,
+              "min": 0.75,
+              "max": 1.0,
+              "median": 0.875,
+              "q25": 0.875,
+              "q75": 0.875
+            },
+            "compression_ratio": 10.666666666666666
+          }
+        ],
+        "4": [
+          {
+            "entropy_bits": 2.9707665141305686,
+            "max_entropy_bits": 4.0,
+            "quantization_efficiency": 0.7426916285326421,
+            "occupied_codes": 16,
+            "code_occupancy": 1.0,
+            "effective_codes": 7.839526470532972,
+            "effective_code_utilization": 0.48997040440831074,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 13.464,
+              "std": 0.8116058156519087,
+              "min": 11,
+              "max": 16
+            },
+            "vector_code_utilization": {
+              "mean": 0.8415,
+              "std": 0.050725363478244294,
+              "min": 0.6875,
+              "max": 1.0,
+              "median": 0.8125,
+              "q25": 0.8125,
+              "q75": 0.875
+            },
+            "compression_ratio": 8.0
+          }
+        ],
+        "5": [
+          {
+            "entropy_bits": 4.005210247806699,
+            "max_entropy_bits": 5.0,
+            "quantization_efficiency": 0.8010420495613397,
+            "occupied_codes": 32,
+            "code_occupancy": 1.0,
+            "effective_codes": 16.05788796460033,
+            "effective_code_utilization": 0.5018089988937603,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 25.943,
+              "std": 1.2352129371084162,
+              "min": 22,
+              "max": 30
+            },
+            "vector_code_utilization": {
+              "mean": 0.81071875,
+              "std": 0.038600404284638005,
+              "min": 0.6875,
+              "max": 0.9375,
+              "median": 0.8125,
+              "q25": 0.78125,
+              "q75": 0.84375
+            },
+            "compression_ratio": 6.4
+          }
+        ],
+        "6": [
+          {
+            "entropy_bits": 5.025171899537929,
+            "max_entropy_bits": 6.0,
+            "quantization_efficiency": 0.8375286499229881,
+            "occupied_codes": 64,
+            "code_occupancy": 1.0,
+            "effective_codes": 32.563229879691235,
+            "effective_code_utilization": 0.5088004668701755,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 49.115,
+              "std": 1.7515064944213026,
+              "min": 44,
+              "max": 55
+            },
+            "vector_code_utilization": {
+              "mean": 0.767421875,
+              "std": 0.027367288975332853,
+              "min": 0.6875,
+              "max": 0.859375,
+              "median": 0.765625,
+              "q25": 0.75,
+              "q75": 0.78125
+            },
+            "compression_ratio": 5.333333333333333
+          }
+        ],
+        "8": [
+          {
+            "entropy_bits": 7.041152642790399,
+            "max_entropy_bits": 8.0,
+            "quantization_efficiency": 0.8801440803487999,
+            "occupied_codes": 256,
+            "code_occupancy": 1.0,
+            "effective_codes": 131.70375264650895,
+            "effective_code_utilization": 0.5144677837754256,
+            "total_codes": 1536000,
+            "vector_unique_codes": {
+              "mean": 166.903,
+              "std": 3.107988256091069,
+              "min": 158,
+              "max": 176
+            },
+            "vector_code_utilization": {
+              "mean": 0.65196484375,
+              "std": 0.012140579125355738,
+              "min": 0.6171875,
+              "max": 0.6875,
+              "median": 0.65234375,
+              "q25": 0.64453125,
+              "q75": 0.66015625
+            },
+            "compression_ratio": 4.0
+          }
+        ]
+      }
+    }
+  },
+  "statistics": {
+    "dimensions": [
+      1536
+    ],
+    "reference_dimension": 1536,
+    "bitwidths": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      8
+    ],
+    "data_models": [
+      "gaussian",
+      "sparse"
+    ],
+    "methods": [
+      "no_rotation",
+      "random_rotation"
+    ],
+    "n_vectors": 1000,
+    "rotation_seed": 42,
+    "results_stats": {
+      "gaussian": {
+        "no_rotation": {
+          "2": {
+            "vector_unique_codes": {
+              "mean": 3.057,
+              "std": 0.2318426190328258,
+              "min": 3,
+              "max": 4
+            },
+            "vector_code_utilization": {
+              "mean": 0.76425,
+              "std": 0.05796065475820645,
+              "min": 0.75,
+              "max": 1.0,
+              "median": 0.75,
+              "q25": 0.75,
+              "q75": 0.75
+            },
+            "occupied_codes": {
+              "mean": 4.0,
+              "std": 0.0,
+              "min": 4,
+              "max": 4
+            },
+            "entropy_bits": {
+              "mean": 0.869366922717173,
+              "std": 0.0,
+              "min": 0.869366922717173,
+              "max": 0.869366922717173,
+              "median": 0.869366922717173,
+              "q25": 0.869366922717173,
+              "q75": 0.869366922717173
+            },
+            "effective_codes": {
+              "mean": 1.826861069163199,
+              "std": 0.0,
+              "min": 1.826861069163199,
+              "max": 1.826861069163199,
+              "median": 1.826861069163199,
+              "q25": 1.826861069163199,
+              "q75": 1.826861069163199
+            },
+            "effective_code_utilization": {
+              "mean": 0.45671526729079975,
+              "std": 0.0,
+              "min": 0.45671526729079975,
+              "max": 0.45671526729079975,
+              "median": 0.45671526729079975,
+              "q25": 0.45671526729079975,
+              "q75": 0.45671526729079975
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.4346834613585865,
+              "std": 0.0,
+              "min": 0.4346834613585865,
+              "max": 0.4346834613585865,
+              "median": 0.4346834613585865,
+              "q25": 0.4346834613585865,
+              "q75": 0.4346834613585865
+            },
+            "compression_ratio": 16.0,
+            "n_experiments": 1
+          },
+          "3": {
+            "vector_unique_codes": {
+              "mean": 6.982,
+              "std": 0.34882087093521225,
+              "min": 6,
+              "max": 8
+            },
+            "vector_code_utilization": {
+              "mean": 0.87275,
+              "std": 0.04360260886690153,
+              "min": 0.75,
+              "max": 1.0,
+              "median": 0.875,
+              "q25": 0.875,
+              "q75": 0.875
+            },
+            "occupied_codes": {
+              "mean": 8.0,
+              "std": 0.0,
+              "min": 8,
+              "max": 8
+            },
+            "entropy_bits": {
+              "mean": 1.9284292579521223,
+              "std": 0.0,
+              "min": 1.9284292579521223,
+              "max": 1.9284292579521223,
+              "median": 1.9284292579521223,
+              "q25": 1.9284292579521223,
+              "q75": 1.9284292579521223
+            },
+            "effective_codes": {
+              "mean": 3.806405490706517,
+              "std": 0.0,
+              "min": 3.806405490706517,
+              "max": 3.806405490706517,
+              "median": 3.806405490706517,
+              "q25": 3.806405490706517,
+              "q75": 3.806405490706517
+            },
+            "effective_code_utilization": {
+              "mean": 0.4758006863383146,
+              "std": 0.0,
+              "min": 0.4758006863383146,
+              "max": 0.4758006863383146,
+              "median": 0.4758006863383146,
+              "q25": 0.4758006863383146,
+              "q75": 0.4758006863383146
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.6428097526507074,
+              "std": 0.0,
+              "min": 0.6428097526507074,
+              "max": 0.6428097526507074,
+              "median": 0.6428097526507074,
+              "q25": 0.6428097526507074,
+              "q75": 0.6428097526507074
+            },
+            "compression_ratio": 10.666666666666666,
+            "n_experiments": 1
+          },
+          "4": {
+            "vector_unique_codes": {
+              "mean": 13.488,
+              "std": 0.7911106117351732,
+              "min": 11,
+              "max": 16
+            },
+            "vector_code_utilization": {
+              "mean": 0.843,
+              "std": 0.04944441323344832,
+              "min": 0.6875,
+              "max": 1.0,
+              "median": 0.8125,
+              "q25": 0.8125,
+              "q75": 0.875
+            },
+            "occupied_codes": {
+              "mean": 16.0,
+              "std": 0.0,
+              "min": 16,
+              "max": 16
+            },
+            "entropy_bits": {
+              "mean": 2.971005919452584,
+              "std": 0.0,
+              "min": 2.971005919452584,
+              "max": 2.971005919452584,
+              "median": 2.971005919452584,
+              "q25": 2.971005919452584,
+              "q75": 2.971005919452584
+            },
+            "effective_codes": {
+              "mean": 7.84082749399087,
+              "std": 0.0,
+              "min": 7.84082749399087,
+              "max": 7.84082749399087,
+              "median": 7.84082749399087,
+              "q25": 7.84082749399087,
+              "q75": 7.84082749399087
+            },
+            "effective_code_utilization": {
+              "mean": 0.4900517183744294,
+              "std": 0.0,
+              "min": 0.4900517183744294,
+              "max": 0.4900517183744294,
+              "median": 0.4900517183744294,
+              "q25": 0.4900517183744294,
+              "q75": 0.4900517183744294
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.742751479863146,
+              "std": 0.0,
+              "min": 0.742751479863146,
+              "max": 0.742751479863146,
+              "median": 0.742751479863146,
+              "q25": 0.742751479863146,
+              "q75": 0.742751479863146
+            },
+            "compression_ratio": 8.0,
+            "n_experiments": 1
+          },
+          "5": {
+            "vector_unique_codes": {
+              "mean": 25.98,
+              "std": 1.1694443124834975,
+              "min": 22,
+              "max": 30
+            },
+            "vector_code_utilization": {
+              "mean": 0.811875,
+              "std": 0.036545134765109295,
+              "min": 0.6875,
+              "max": 0.9375,
+              "median": 0.8125,
+              "q25": 0.78125,
+              "q75": 0.84375
+            },
+            "occupied_codes": {
+              "mean": 32.0,
+              "std": 0.0,
+              "min": 32,
+              "max": 32
+            },
+            "entropy_bits": {
+              "mean": 4.0050653102840705,
+              "std": 0.0,
+              "min": 4.0050653102840705,
+              "max": 4.0050653102840705,
+              "median": 4.0050653102840705,
+              "q25": 4.0050653102840705,
+              "q75": 4.0050653102840705
+            },
+            "effective_codes": {
+              "mean": 16.056274821469017,
+              "std": 0.0,
+              "min": 16.056274821469017,
+              "max": 16.056274821469017,
+              "median": 16.056274821469017,
+              "q25": 16.056274821469017,
+              "q75": 16.056274821469017
+            },
+            "effective_code_utilization": {
+              "mean": 0.5017585881709068,
+              "std": 0.0,
+              "min": 0.5017585881709068,
+              "max": 0.5017585881709068,
+              "median": 0.5017585881709068,
+              "q25": 0.5017585881709068,
+              "q75": 0.5017585881709068
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.8010130620568141,
+              "std": 0.0,
+              "min": 0.8010130620568141,
+              "max": 0.8010130620568141,
+              "median": 0.8010130620568141,
+              "q25": 0.8010130620568141,
+              "q75": 0.8010130620568141
+            },
+            "compression_ratio": 6.4,
+            "n_experiments": 1
+          },
+          "6": {
+            "vector_unique_codes": {
+              "mean": 49.135,
+              "std": 1.6990512058204723,
+              "min": 43,
+              "max": 55
+            },
+            "vector_code_utilization": {
+              "mean": 0.767734375,
+              "std": 0.02654767509094488,
+              "min": 0.671875,
+              "max": 0.859375,
+              "median": 0.765625,
+              "q25": 0.75,
+              "q75": 0.78125
+            },
+            "occupied_codes": {
+              "mean": 64.0,
+              "std": 0.0,
+              "min": 64,
+              "max": 64
+            },
+            "entropy_bits": {
+              "mean": 5.025016780058496,
+              "std": 0.0,
+              "min": 5.025016780058496,
+              "max": 5.025016780058496,
+              "median": 5.025016780058496,
+              "q25": 5.025016780058496,
+              "q75": 5.025016780058496
+            },
+            "effective_codes": {
+              "mean": 32.55972884892552,
+              "std": 0.0,
+              "min": 32.55972884892552,
+              "max": 32.55972884892552,
+              "median": 32.55972884892552,
+              "q25": 32.55972884892552,
+              "q75": 32.55972884892552
+            },
+            "effective_code_utilization": {
+              "mean": 0.5087457632644613,
+              "std": 0.0,
+              "min": 0.5087457632644613,
+              "max": 0.5087457632644613,
+              "median": 0.5087457632644613,
+              "q25": 0.5087457632644613,
+              "q75": 0.5087457632644613
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.837502796676416,
+              "std": 0.0,
+              "min": 0.837502796676416,
+              "max": 0.837502796676416,
+              "median": 0.837502796676416,
+              "q25": 0.837502796676416,
+              "q75": 0.837502796676416
+            },
+            "compression_ratio": 5.333333333333333,
+            "n_experiments": 1
+          },
+          "8": {
+            "vector_unique_codes": {
+              "mean": 166.837,
+              "std": 3.1026490294585365,
+              "min": 157,
+              "max": 176
+            },
+            "vector_code_utilization": {
+              "mean": 0.65170703125,
+              "std": 0.012119722771322408,
+              "min": 0.61328125,
+              "max": 0.6875,
+              "median": 0.65234375,
+              "q25": 0.64453125,
+              "q75": 0.66015625
+            },
+            "occupied_codes": {
+              "mean": 256.0,
+              "std": 0.0,
+              "min": 256,
+              "max": 256
+            },
+            "entropy_bits": {
+              "mean": 7.041021688253506,
+              "std": 0.0,
+              "min": 7.041021688253506,
+              "max": 7.041021688253506,
+              "median": 7.041021688253506,
+              "q25": 7.041021688253506,
+              "q75": 7.041021688253506
+            },
+            "effective_codes": {
+              "mean": 131.69179833828804,
+              "std": 0.0,
+              "min": 131.69179833828804,
+              "max": 131.69179833828804,
+              "median": 131.69179833828804,
+              "q25": 131.69179833828804,
+              "q75": 131.69179833828804
+            },
+            "effective_code_utilization": {
+              "mean": 0.5144210872589376,
+              "std": 0.0,
+              "min": 0.5144210872589376,
+              "max": 0.5144210872589376,
+              "median": 0.5144210872589376,
+              "q25": 0.5144210872589376,
+              "q75": 0.5144210872589376
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.8801277110316883,
+              "std": 0.0,
+              "min": 0.8801277110316883,
+              "max": 0.8801277110316883,
+              "median": 0.8801277110316883,
+              "q25": 0.8801277110316883,
+              "q75": 0.8801277110316883
+            },
+            "compression_ratio": 4.0,
+            "n_experiments": 1
+          }
+        },
+        "random_rotation": {
+          "2": {
+            "vector_unique_codes": {
+              "mean": 3.048,
+              "std": 0.21376622745419818,
+              "min": 3,
+              "max": 4
+            },
+            "vector_code_utilization": {
+              "mean": 0.762,
+              "std": 0.053441556863549546,
+              "min": 0.75,
+              "max": 1.0,
+              "median": 0.75,
+              "q25": 0.75,
+              "q75": 0.75
+            },
+            "occupied_codes": {
+              "mean": 4.0,
+              "std": 0.0,
+              "min": 4,
+              "max": 4
+            },
+            "entropy_bits": {
+              "mean": 0.8684722553462936,
+              "std": 0.0,
+              "min": 0.8684722553462936,
+              "max": 0.8684722553462936,
+              "median": 0.8684722553462936,
+              "q25": 0.8684722553462936,
+              "q75": 0.8684722553462936
+            },
+            "effective_codes": {
+              "mean": 1.8257285177489084,
+              "std": 0.0,
+              "min": 1.8257285177489084,
+              "max": 1.8257285177489084,
+              "median": 1.8257285177489084,
+              "q25": 1.8257285177489084,
+              "q75": 1.8257285177489084
+            },
+            "effective_code_utilization": {
+              "mean": 0.4564321294372271,
+              "std": 0.0,
+              "min": 0.4564321294372271,
+              "max": 0.4564321294372271,
+              "median": 0.4564321294372271,
+              "q25": 0.4564321294372271,
+              "q75": 0.4564321294372271
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.4342361276731468,
+              "std": 0.0,
+              "min": 0.4342361276731468,
+              "max": 0.4342361276731468,
+              "median": 0.4342361276731468,
+              "q25": 0.4342361276731468,
+              "q75": 0.4342361276731468
+            },
+            "compression_ratio": 16.0,
+            "n_experiments": 1
+          },
+          "3": {
+            "vector_unique_codes": {
+              "mean": 6.974,
+              "std": 0.34543306153291115,
+              "min": 5,
+              "max": 8
+            },
+            "vector_code_utilization": {
+              "mean": 0.87175,
+              "std": 0.04317913269161389,
+              "min": 0.625,
+              "max": 1.0,
+              "median": 0.875,
+              "q25": 0.875,
+              "q75": 0.875
+            },
+            "occupied_codes": {
+              "mean": 8.0,
+              "std": 0.0,
+              "min": 8,
+              "max": 8
+            },
+            "entropy_bits": {
+              "mean": 1.9282563695581487,
+              "std": 0.0,
+              "min": 1.9282563695581487,
+              "max": 1.9282563695581487,
+              "median": 1.9282563695581487,
+              "q25": 1.9282563695581487,
+              "q75": 1.9282563695581487
+            },
+            "effective_codes": {
+              "mean": 3.8059493694309703,
+              "std": 0.0,
+              "min": 3.8059493694309703,
+              "max": 3.8059493694309703,
+              "median": 3.8059493694309703,
+              "q25": 3.8059493694309703,
+              "q75": 3.8059493694309703
+            },
+            "effective_code_utilization": {
+              "mean": 0.4757436711788713,
+              "std": 0.0,
+              "min": 0.4757436711788713,
+              "max": 0.4757436711788713,
+              "median": 0.4757436711788713,
+              "q25": 0.4757436711788713,
+              "q75": 0.4757436711788713
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.6427521231860496,
+              "std": 0.0,
+              "min": 0.6427521231860496,
+              "max": 0.6427521231860496,
+              "median": 0.6427521231860496,
+              "q25": 0.6427521231860496,
+              "q75": 0.6427521231860496
+            },
+            "compression_ratio": 10.666666666666666,
+            "n_experiments": 1
+          },
+          "4": {
+            "vector_unique_codes": {
+              "mean": 13.49,
+              "std": 0.8330066026148891,
+              "min": 11,
+              "max": 16
+            },
+            "vector_code_utilization": {
+              "mean": 0.843125,
+              "std": 0.05206291266343057,
+              "min": 0.6875,
+              "max": 1.0,
+              "median": 0.8125,
+              "q25": 0.8125,
+              "q75": 0.875
+            },
+            "occupied_codes": {
+              "mean": 16.0,
+              "std": 0.0,
+              "min": 16,
+              "max": 16
+            },
+            "entropy_bits": {
+              "mean": 2.970538958691624,
+              "std": 0.0,
+              "min": 2.970538958691624,
+              "max": 2.970538958691624,
+              "median": 2.970538958691624,
+              "q25": 2.970538958691624,
+              "q75": 2.970538958691624
+            },
+            "effective_codes": {
+              "mean": 7.838290044153806,
+              "std": 0.0,
+              "min": 7.838290044153806,
+              "max": 7.838290044153806,
+              "median": 7.838290044153806,
+              "q25": 7.838290044153806,
+              "q75": 7.838290044153806
+            },
+            "effective_code_utilization": {
+              "mean": 0.48989312775961286,
+              "std": 0.0,
+              "min": 0.48989312775961286,
+              "max": 0.48989312775961286,
+              "median": 0.48989312775961286,
+              "q25": 0.48989312775961286,
+              "q75": 0.48989312775961286
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.742634739672906,
+              "std": 0.0,
+              "min": 0.742634739672906,
+              "max": 0.742634739672906,
+              "median": 0.742634739672906,
+              "q25": 0.742634739672906,
+              "q75": 0.742634739672906
+            },
+            "compression_ratio": 8.0,
+            "n_experiments": 1
+          },
+          "5": {
+            "vector_unique_codes": {
+              "mean": 25.98,
+              "std": 1.2270289320142374,
+              "min": 23,
+              "max": 30
+            },
+            "vector_code_utilization": {
+              "mean": 0.811875,
+              "std": 0.03834465412544492,
+              "min": 0.71875,
+              "max": 0.9375,
+              "median": 0.8125,
+              "q25": 0.78125,
+              "q75": 0.84375
+            },
+            "occupied_codes": {
+              "mean": 32.0,
+              "std": 0.0,
+              "min": 32,
+              "max": 32
+            },
+            "entropy_bits": {
+              "mean": 4.005098431758522,
+              "std": 0.0,
+              "min": 4.005098431758522,
+              "max": 4.005098431758522,
+              "median": 4.005098431758522,
+              "q25": 4.005098431758522,
+              "q75": 4.005098431758522
+            },
+            "effective_codes": {
+              "mean": 16.056643446567104,
+              "std": 0.0,
+              "min": 16.056643446567104,
+              "max": 16.056643446567104,
+              "median": 16.056643446567104,
+              "q25": 16.056643446567104,
+              "q75": 16.056643446567104
+            },
+            "effective_code_utilization": {
+              "mean": 0.501770107705222,
+              "std": 0.0,
+              "min": 0.501770107705222,
+              "max": 0.501770107705222,
+              "median": 0.501770107705222,
+              "q25": 0.501770107705222,
+              "q75": 0.501770107705222
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.8010196863517043,
+              "std": 0.0,
+              "min": 0.8010196863517043,
+              "max": 0.8010196863517043,
+              "median": 0.8010196863517043,
+              "q25": 0.8010196863517043,
+              "q75": 0.8010196863517043
+            },
+            "compression_ratio": 6.4,
+            "n_experiments": 1
+          },
+          "6": {
+            "vector_unique_codes": {
+              "mean": 49.152,
+              "std": 1.6705974979030707,
+              "min": 44,
+              "max": 55
+            },
+            "vector_code_utilization": {
+              "mean": 0.768,
+              "std": 0.02610308590473548,
+              "min": 0.6875,
+              "max": 0.859375,
+              "median": 0.765625,
+              "q25": 0.75,
+              "q75": 0.78125
+            },
+            "occupied_codes": {
+              "mean": 64.0,
+              "std": 0.0,
+              "min": 64,
+              "max": 64
+            },
+            "entropy_bits": {
+              "mean": 5.025156096637234,
+              "std": 0.0,
+              "min": 5.025156096637234,
+              "max": 5.025156096637234,
+              "median": 5.025156096637234,
+              "q25": 5.025156096637234,
+              "q75": 5.025156096637234
+            },
+            "effective_codes": {
+              "mean": 32.56287319261937,
+              "std": 0.0,
+              "min": 32.56287319261937,
+              "max": 32.56287319261937,
+              "median": 32.56287319261937,
+              "q25": 32.56287319261937,
+              "q75": 32.56287319261937
+            },
+            "effective_code_utilization": {
+              "mean": 0.5087948936346777,
+              "std": 0.0,
+              "min": 0.5087948936346777,
+              "max": 0.5087948936346777,
+              "median": 0.5087948936346777,
+              "q25": 0.5087948936346777,
+              "q75": 0.5087948936346777
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.8375260161062057,
+              "std": 0.0,
+              "min": 0.8375260161062057,
+              "max": 0.8375260161062057,
+              "median": 0.8375260161062057,
+              "q25": 0.8375260161062057,
+              "q75": 0.8375260161062057
+            },
+            "compression_ratio": 5.333333333333333,
+            "n_experiments": 1
+          },
+          "8": {
+            "vector_unique_codes": {
+              "mean": 166.964,
+              "std": 3.1582754788016825,
+              "min": 157,
+              "max": 177
+            },
+            "vector_code_utilization": {
+              "mean": 0.652203125,
+              "std": 0.012337013589069072,
+              "min": 0.61328125,
+              "max": 0.69140625,
+              "median": 0.65234375,
+              "q25": 0.64453125,
+              "q75": 0.66015625
+            },
+            "occupied_codes": {
+              "mean": 256.0,
+              "std": 0.0,
+              "min": 256,
+              "max": 256
+            },
+            "entropy_bits": {
+              "mean": 7.0411147037235695,
+              "std": 0.0,
+              "min": 7.0411147037235695,
+              "max": 7.0411147037235695,
+              "median": 7.0411147037235695,
+              "q25": 7.0411147037235695,
+              "q75": 7.0411147037235695
+            },
+            "effective_codes": {
+              "mean": 131.7002892314198,
+              "std": 0.0,
+              "min": 131.7002892314198,
+              "max": 131.7002892314198,
+              "median": 131.7002892314198,
+              "q25": 131.7002892314198,
+              "q75": 131.7002892314198
+            },
+            "effective_code_utilization": {
+              "mean": 0.5144542548102335,
+              "std": 0.0,
+              "min": 0.5144542548102335,
+              "max": 0.5144542548102335,
+              "median": 0.5144542548102335,
+              "q25": 0.5144542548102335,
+              "q75": 0.5144542548102335
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.8801393379654462,
+              "std": 0.0,
+              "min": 0.8801393379654462,
+              "max": 0.8801393379654462,
+              "median": 0.8801393379654462,
+              "q25": 0.8801393379654462,
+              "q75": 0.8801393379654462
+            },
+            "compression_ratio": 4.0,
+            "n_experiments": 1
+          }
+        }
+      },
+      "sparse": {
+        "no_rotation": {
+          "2": {
+            "vector_unique_codes": {
+              "mean": 3.998,
+              "std": 0.044676615807377355,
+              "min": 3,
+              "max": 4
+            },
+            "vector_code_utilization": {
+              "mean": 0.9995,
+              "std": 0.011169153951844339,
+              "min": 0.75,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "occupied_codes": {
+              "mean": 4.0,
+              "std": 0.0,
+              "min": 4,
+              "max": 4
+            },
+            "entropy_bits": {
+              "mean": 0.17977508281024657,
+              "std": 0.0,
+              "min": 0.17977508281024657,
+              "max": 0.17977508281024657,
+              "median": 0.17977508281024657,
+              "q25": 0.17977508281024657,
+              "q75": 0.17977508281024657
+            },
+            "effective_codes": {
+              "mean": 1.1327072816536823,
+              "std": 0.0,
+              "min": 1.1327072816536823,
+              "max": 1.1327072816536823,
+              "median": 1.1327072816536823,
+              "q25": 1.1327072816536823,
+              "q75": 1.1327072816536823
+            },
+            "effective_code_utilization": {
+              "mean": 0.28317682041342057,
+              "std": 0.0,
+              "min": 0.28317682041342057,
+              "max": 0.28317682041342057,
+              "median": 0.28317682041342057,
+              "q25": 0.28317682041342057,
+              "q75": 0.28317682041342057
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.08988754140512328,
+              "std": 0.0,
+              "min": 0.08988754140512328,
+              "max": 0.08988754140512328,
+              "median": 0.08988754140512328,
+              "q25": 0.08988754140512328,
+              "q75": 0.08988754140512328
+            },
+            "compression_ratio": 16.0,
+            "n_experiments": 1
+          },
+          "3": {
+            "vector_unique_codes": {
+              "mean": 7.707,
+              "std": 0.5283474235765706,
+              "min": 5,
+              "max": 8
+            },
+            "vector_code_utilization": {
+              "mean": 0.963375,
+              "std": 0.06604342794707133,
+              "min": 0.625,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 0.875,
+              "q75": 1.0
+            },
+            "occupied_codes": {
+              "mean": 8.0,
+              "std": 0.0,
+              "min": 8,
+              "max": 8
+            },
+            "entropy_bits": {
+              "mean": 0.2183473871702137,
+              "std": 0.0,
+              "min": 0.2183473871702137,
+              "max": 0.2183473871702137,
+              "median": 0.2183473871702137,
+              "q25": 0.2183473871702137,
+              "q75": 0.2183473871702137
+            },
+            "effective_codes": {
+              "mean": 1.163400143453209,
+              "std": 0.0,
+              "min": 1.163400143453209,
+              "max": 1.163400143453209,
+              "median": 1.163400143453209,
+              "q25": 1.163400143453209,
+              "q75": 1.163400143453209
+            },
+            "effective_code_utilization": {
+              "mean": 0.14542501793165113,
+              "std": 0.0,
+              "min": 0.14542501793165113,
+              "max": 0.14542501793165113,
+              "median": 0.14542501793165113,
+              "q25": 0.14542501793165113,
+              "q75": 0.14542501793165113
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.07278246239007123,
+              "std": 0.0,
+              "min": 0.07278246239007123,
+              "max": 0.07278246239007123,
+              "median": 0.07278246239007123,
+              "q25": 0.07278246239007123,
+              "q75": 0.07278246239007123
+            },
+            "compression_ratio": 10.666666666666666,
+            "n_experiments": 1
+          },
+          "4": {
+            "vector_unique_codes": {
+              "mean": 12.348,
+              "std": 1.3931604358436251,
+              "min": 7,
+              "max": 16
+            },
+            "vector_code_utilization": {
+              "mean": 0.77175,
+              "std": 0.08707252724022657,
+              "min": 0.4375,
+              "max": 1.0,
+              "median": 0.75,
+              "q25": 0.6875,
+              "q75": 0.8125
+            },
+            "occupied_codes": {
+              "mean": 16.0,
+              "std": 0.0,
+              "min": 16,
+              "max": 16
+            },
+            "entropy_bits": {
+              "mean": 0.24290872017870832,
+              "std": 0.0,
+              "min": 0.24290872017870832,
+              "max": 0.24290872017870832,
+              "median": 0.24290872017870832,
+              "q25": 0.24290872017870832,
+              "q75": 0.24290872017870832
+            },
+            "effective_codes": {
+              "mean": 1.183376146760014,
+              "std": 0.0,
+              "min": 1.183376146760014,
+              "max": 1.183376146760014,
+              "median": 1.183376146760014,
+              "q25": 1.183376146760014,
+              "q75": 1.183376146760014
+            },
+            "effective_code_utilization": {
+              "mean": 0.07396100917250087,
+              "std": 0.0,
+              "min": 0.07396100917250087,
+              "max": 0.07396100917250087,
+              "median": 0.07396100917250087,
+              "q25": 0.07396100917250087,
+              "q75": 0.07396100917250087
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.06072718004467708,
+              "std": 0.0,
+              "min": 0.06072718004467708,
+              "max": 0.06072718004467708,
+              "median": 0.06072718004467708,
+              "q25": 0.06072718004467708,
+              "q75": 0.06072718004467708
+            },
+            "compression_ratio": 8.0,
+            "n_experiments": 1
+          },
+          "5": {
+            "vector_unique_codes": {
+              "mean": 16.096,
+              "std": 2.0036925911925714,
+              "min": 9,
+              "max": 22
+            },
+            "vector_code_utilization": {
+              "mean": 0.503,
+              "std": 0.06261539347476786,
+              "min": 0.28125,
+              "max": 0.6875,
+              "median": 0.5,
+              "q25": 0.46875,
+              "q75": 0.53125
+            },
+            "occupied_codes": {
+              "mean": 32.0,
+              "std": 0.0,
+              "min": 32,
+              "max": 32
+            },
+            "entropy_bits": {
+              "mean": 0.26118555243888786,
+              "std": 0.0,
+              "min": 0.26118555243888786,
+              "max": 0.26118555243888786,
+              "median": 0.26118555243888786,
+              "q25": 0.26118555243888786,
+              "q75": 0.26118555243888786
+            },
+            "effective_codes": {
+              "mean": 1.1984631519453313,
+              "std": 0.0,
+              "min": 1.1984631519453313,
+              "max": 1.1984631519453313,
+              "median": 1.1984631519453313,
+              "q25": 1.1984631519453313,
+              "q75": 1.1984631519453313
+            },
+            "effective_code_utilization": {
+              "mean": 0.0374519734982916,
+              "std": 0.0,
+              "min": 0.0374519734982916,
+              "max": 0.0374519734982916,
+              "median": 0.0374519734982916,
+              "q25": 0.0374519734982916,
+              "q75": 0.0374519734982916
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.05223711048777757,
+              "std": 0.0,
+              "min": 0.05223711048777757,
+              "max": 0.05223711048777757,
+              "median": 0.05223711048777757,
+              "q25": 0.05223711048777757,
+              "q75": 0.05223711048777757
+            },
+            "compression_ratio": 6.4,
+            "n_experiments": 1
+          },
+          "6": {
+            "vector_unique_codes": {
+              "mean": 18.449,
+              "std": 2.3163330934906576,
+              "min": 10,
+              "max": 26
+            },
+            "vector_code_utilization": {
+              "mean": 0.288265625,
+              "std": 0.036192704585791526,
+              "min": 0.15625,
+              "max": 0.40625,
+              "median": 0.28125,
+              "q25": 0.265625,
+              "q75": 0.3125
+            },
+            "occupied_codes": {
+              "mean": 64.0,
+              "std": 0.0,
+              "min": 64,
+              "max": 64
+            },
+            "entropy_bits": {
+              "mean": 0.27657318698650035,
+              "std": 0.0,
+              "min": 0.27657318698650035,
+              "max": 0.27657318698650035,
+              "median": 0.27657318698650035,
+              "q25": 0.27657318698650035,
+              "q75": 0.27657318698650035
+            },
+            "effective_codes": {
+              "mean": 1.2113142470764815,
+              "std": 0.0,
+              "min": 1.2113142470764815,
+              "max": 1.2113142470764815,
+              "median": 1.2113142470764815,
+              "q25": 1.2113142470764815,
+              "q75": 1.2113142470764815
+            },
+            "effective_code_utilization": {
+              "mean": 0.018926785110570023,
+              "std": 0.0,
+              "min": 0.018926785110570023,
+              "max": 0.018926785110570023,
+              "median": 0.018926785110570023,
+              "q25": 0.018926785110570023,
+              "q75": 0.018926785110570023
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.046095531164416725,
+              "std": 0.0,
+              "min": 0.046095531164416725,
+              "max": 0.046095531164416725,
+              "median": 0.046095531164416725,
+              "q25": 0.046095531164416725,
+              "q75": 0.046095531164416725
+            },
+            "compression_ratio": 5.333333333333333,
+            "n_experiments": 1
+          },
+          "8": {
+            "vector_unique_codes": {
+              "mean": 20.496,
+              "std": 2.4215664351819877,
+              "min": 11,
+              "max": 29
+            },
+            "vector_code_utilization": {
+              "mean": 0.0800625,
+              "std": 0.00945924388742964,
+              "min": 0.04296875,
+              "max": 0.11328125,
+              "median": 0.080078125,
+              "q25": 0.07421875,
+              "q75": 0.0859375
+            },
+            "occupied_codes": {
+              "mean": 256.0,
+              "std": 0.0,
+              "min": 256,
+              "max": 256
+            },
+            "entropy_bits": {
+              "mean": 0.30327686667514175,
+              "std": 0.0,
+              "min": 0.30327686667514175,
+              "max": 0.30327686667514175,
+              "median": 0.30327686667514175,
+              "q25": 0.30327686667514175,
+              "q75": 0.30327686667514175
+            },
+            "effective_codes": {
+              "mean": 1.233943952476719,
+              "std": 0.0,
+              "min": 1.233943952476719,
+              "max": 1.233943952476719,
+              "median": 1.233943952476719,
+              "q25": 1.233943952476719,
+              "q75": 1.233943952476719
+            },
+            "effective_code_utilization": {
+              "mean": 0.004820093564362184,
+              "std": 0.0,
+              "min": 0.004820093564362184,
+              "max": 0.004820093564362184,
+              "median": 0.004820093564362184,
+              "q25": 0.004820093564362184,
+              "q75": 0.004820093564362184
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.03790960833439272,
+              "std": 0.0,
+              "min": 0.03790960833439272,
+              "max": 0.03790960833439272,
+              "median": 0.03790960833439272,
+              "q25": 0.03790960833439272,
+              "q75": 0.03790960833439272
+            },
+            "compression_ratio": 4.0,
+            "n_experiments": 1
+          }
+        },
+        "random_rotation": {
+          "2": {
+            "vector_unique_codes": {
+              "mean": 3.042,
+              "std": 0.20058913230780973,
+              "min": 3,
+              "max": 4
+            },
+            "vector_code_utilization": {
+              "mean": 0.7605,
+              "std": 0.05014728307695243,
+              "min": 0.75,
+              "max": 1.0,
+              "median": 0.75,
+              "q25": 0.75,
+              "q75": 0.75
+            },
+            "occupied_codes": {
+              "mean": 4.0,
+              "std": 0.0,
+              "min": 4,
+              "max": 4
+            },
+            "entropy_bits": {
+              "mean": 0.8682325570495946,
+              "std": 0.0,
+              "min": 0.8682325570495946,
+              "max": 0.8682325570495946,
+              "median": 0.8682325570495946,
+              "q25": 0.8682325570495946,
+              "q75": 0.8682325570495946
+            },
+            "effective_codes": {
+              "mean": 1.8254252050939348,
+              "std": 0.0,
+              "min": 1.8254252050939348,
+              "max": 1.8254252050939348,
+              "median": 1.8254252050939348,
+              "q25": 1.8254252050939348,
+              "q75": 1.8254252050939348
+            },
+            "effective_code_utilization": {
+              "mean": 0.4563563012734837,
+              "std": 0.0,
+              "min": 0.4563563012734837,
+              "max": 0.4563563012734837,
+              "median": 0.4563563012734837,
+              "q25": 0.4563563012734837,
+              "q75": 0.4563563012734837
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.4341162785247973,
+              "std": 0.0,
+              "min": 0.4341162785247973,
+              "max": 0.4341162785247973,
+              "median": 0.4341162785247973,
+              "q25": 0.4341162785247973,
+              "q75": 0.4341162785247973
+            },
+            "compression_ratio": 16.0,
+            "n_experiments": 1
+          },
+          "3": {
+            "vector_unique_codes": {
+              "mean": 6.972,
+              "std": 0.3334906295535153,
+              "min": 6,
+              "max": 8
+            },
+            "vector_code_utilization": {
+              "mean": 0.8715,
+              "std": 0.041686328694189416,
+              "min": 0.75,
+              "max": 1.0,
+              "median": 0.875,
+              "q25": 0.875,
+              "q75": 0.875
+            },
+            "occupied_codes": {
+              "mean": 8.0,
+              "std": 0.0,
+              "min": 8,
+              "max": 8
+            },
+            "entropy_bits": {
+              "mean": 1.9295145068601156,
+              "std": 0.0,
+              "min": 1.9295145068601156,
+              "max": 1.9295145068601156,
+              "median": 1.9295145068601156,
+              "q25": 1.9295145068601156,
+              "q75": 1.9295145068601156
+            },
+            "effective_codes": {
+              "mean": 3.8092698878120013,
+              "std": 0.0,
+              "min": 3.8092698878120013,
+              "max": 3.8092698878120013,
+              "median": 3.8092698878120013,
+              "q25": 3.8092698878120013,
+              "q75": 3.8092698878120013
+            },
+            "effective_code_utilization": {
+              "mean": 0.47615873597650016,
+              "std": 0.0,
+              "min": 0.47615873597650016,
+              "max": 0.47615873597650016,
+              "median": 0.47615873597650016,
+              "q25": 0.47615873597650016,
+              "q75": 0.47615873597650016
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.6431715022867052,
+              "std": 0.0,
+              "min": 0.6431715022867052,
+              "max": 0.6431715022867052,
+              "median": 0.6431715022867052,
+              "q25": 0.6431715022867052,
+              "q75": 0.6431715022867052
+            },
+            "compression_ratio": 10.666666666666666,
+            "n_experiments": 1
+          },
+          "4": {
+            "vector_unique_codes": {
+              "mean": 13.464,
+              "std": 0.8116058156519087,
+              "min": 11,
+              "max": 16
+            },
+            "vector_code_utilization": {
+              "mean": 0.8415,
+              "std": 0.050725363478244294,
+              "min": 0.6875,
+              "max": 1.0,
+              "median": 0.8125,
+              "q25": 0.8125,
+              "q75": 0.875
+            },
+            "occupied_codes": {
+              "mean": 16.0,
+              "std": 0.0,
+              "min": 16,
+              "max": 16
+            },
+            "entropy_bits": {
+              "mean": 2.9707665141305686,
+              "std": 0.0,
+              "min": 2.9707665141305686,
+              "max": 2.9707665141305686,
+              "median": 2.9707665141305686,
+              "q25": 2.9707665141305686,
+              "q75": 2.9707665141305686
+            },
+            "effective_codes": {
+              "mean": 7.839526470532972,
+              "std": 0.0,
+              "min": 7.839526470532972,
+              "max": 7.839526470532972,
+              "median": 7.839526470532972,
+              "q25": 7.839526470532972,
+              "q75": 7.839526470532972
+            },
+            "effective_code_utilization": {
+              "mean": 0.48997040440831074,
+              "std": 0.0,
+              "min": 0.48997040440831074,
+              "max": 0.48997040440831074,
+              "median": 0.48997040440831074,
+              "q25": 0.48997040440831074,
+              "q75": 0.48997040440831074
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.7426916285326421,
+              "std": 0.0,
+              "min": 0.7426916285326421,
+              "max": 0.7426916285326421,
+              "median": 0.7426916285326421,
+              "q25": 0.7426916285326421,
+              "q75": 0.7426916285326421
+            },
+            "compression_ratio": 8.0,
+            "n_experiments": 1
+          },
+          "5": {
+            "vector_unique_codes": {
+              "mean": 25.943,
+              "std": 1.2352129371084162,
+              "min": 22,
+              "max": 30
+            },
+            "vector_code_utilization": {
+              "mean": 0.81071875,
+              "std": 0.038600404284638005,
+              "min": 0.6875,
+              "max": 0.9375,
+              "median": 0.8125,
+              "q25": 0.78125,
+              "q75": 0.84375
+            },
+            "occupied_codes": {
+              "mean": 32.0,
+              "std": 0.0,
+              "min": 32,
+              "max": 32
+            },
+            "entropy_bits": {
+              "mean": 4.005210247806699,
+              "std": 0.0,
+              "min": 4.005210247806699,
+              "max": 4.005210247806699,
+              "median": 4.005210247806699,
+              "q25": 4.005210247806699,
+              "q75": 4.005210247806699
+            },
+            "effective_codes": {
+              "mean": 16.05788796460033,
+              "std": 0.0,
+              "min": 16.05788796460033,
+              "max": 16.05788796460033,
+              "median": 16.05788796460033,
+              "q25": 16.05788796460033,
+              "q75": 16.05788796460033
+            },
+            "effective_code_utilization": {
+              "mean": 0.5018089988937603,
+              "std": 0.0,
+              "min": 0.5018089988937603,
+              "max": 0.5018089988937603,
+              "median": 0.5018089988937603,
+              "q25": 0.5018089988937603,
+              "q75": 0.5018089988937603
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.8010420495613397,
+              "std": 0.0,
+              "min": 0.8010420495613397,
+              "max": 0.8010420495613397,
+              "median": 0.8010420495613397,
+              "q25": 0.8010420495613397,
+              "q75": 0.8010420495613397
+            },
+            "compression_ratio": 6.4,
+            "n_experiments": 1
+          },
+          "6": {
+            "vector_unique_codes": {
+              "mean": 49.115,
+              "std": 1.7515064944213026,
+              "min": 44,
+              "max": 55
+            },
+            "vector_code_utilization": {
+              "mean": 0.767421875,
+              "std": 0.027367288975332853,
+              "min": 0.6875,
+              "max": 0.859375,
+              "median": 0.765625,
+              "q25": 0.75,
+              "q75": 0.78125
+            },
+            "occupied_codes": {
+              "mean": 64.0,
+              "std": 0.0,
+              "min": 64,
+              "max": 64
+            },
+            "entropy_bits": {
+              "mean": 5.025171899537929,
+              "std": 0.0,
+              "min": 5.025171899537929,
+              "max": 5.025171899537929,
+              "median": 5.025171899537929,
+              "q25": 5.025171899537929,
+              "q75": 5.025171899537929
+            },
+            "effective_codes": {
+              "mean": 32.563229879691235,
+              "std": 0.0,
+              "min": 32.563229879691235,
+              "max": 32.563229879691235,
+              "median": 32.563229879691235,
+              "q25": 32.563229879691235,
+              "q75": 32.563229879691235
+            },
+            "effective_code_utilization": {
+              "mean": 0.5088004668701755,
+              "std": 0.0,
+              "min": 0.5088004668701755,
+              "max": 0.5088004668701755,
+              "median": 0.5088004668701755,
+              "q25": 0.5088004668701755,
+              "q75": 0.5088004668701755
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.8375286499229881,
+              "std": 0.0,
+              "min": 0.8375286499229881,
+              "max": 0.8375286499229881,
+              "median": 0.8375286499229881,
+              "q25": 0.8375286499229881,
+              "q75": 0.8375286499229881
+            },
+            "compression_ratio": 5.333333333333333,
+            "n_experiments": 1
+          },
+          "8": {
+            "vector_unique_codes": {
+              "mean": 166.903,
+              "std": 3.107988256091069,
+              "min": 158,
+              "max": 176
+            },
+            "vector_code_utilization": {
+              "mean": 0.65196484375,
+              "std": 0.012140579125355738,
+              "min": 0.6171875,
+              "max": 0.6875,
+              "median": 0.65234375,
+              "q25": 0.64453125,
+              "q75": 0.66015625
+            },
+            "occupied_codes": {
+              "mean": 256.0,
+              "std": 0.0,
+              "min": 256,
+              "max": 256
+            },
+            "entropy_bits": {
+              "mean": 7.041152642790399,
+              "std": 0.0,
+              "min": 7.041152642790399,
+              "max": 7.041152642790399,
+              "median": 7.041152642790399,
+              "q25": 7.041152642790399,
+              "q75": 7.041152642790399
+            },
+            "effective_codes": {
+              "mean": 131.70375264650895,
+              "std": 0.0,
+              "min": 131.70375264650895,
+              "max": 131.70375264650895,
+              "median": 131.70375264650895,
+              "q25": 131.70375264650895,
+              "q75": 131.70375264650895
+            },
+            "effective_code_utilization": {
+              "mean": 0.5144677837754256,
+              "std": 0.0,
+              "min": 0.5144677837754256,
+              "max": 0.5144677837754256,
+              "median": 0.5144677837754256,
+              "q25": 0.5144677837754256,
+              "q75": 0.5144677837754256
+            },
+            "code_occupancy": {
+              "mean": 1.0,
+              "std": 0.0,
+              "min": 1.0,
+              "max": 1.0,
+              "median": 1.0,
+              "q25": 1.0,
+              "q75": 1.0
+            },
+            "quantization_efficiency": {
+              "mean": 0.8801440803487999,
+              "std": 0.0,
+              "min": 0.8801440803487999,
+              "max": 0.8801440803487999,
+              "median": 0.8801440803487999,
+              "q25": 0.8801440803487999,
+              "q75": 0.8801440803487999
+            },
+            "compression_ratio": 4.0,
+            "n_experiments": 1
+          }
+        }
+      }
+    },
+    "timestamp": "2026-07-12T18:26:03.545044"
+  }
+}

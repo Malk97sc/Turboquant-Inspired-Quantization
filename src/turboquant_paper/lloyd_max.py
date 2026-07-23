@@ -51,7 +51,7 @@ class LloydMaxQuantizer:
         grid_size: int = 8192,
         max_iter: int = 100,
         tol: float = 1e-6,
-    ) -> "LloydMaxQuantizer":
+    ) -> LloydMaxQuantizer:
         min_val = float(-4.0 * sigma if min_val is None else min_val)
         max_val = float(4.0 * sigma if max_val is None else max_val)
         quantizer = cls(bits, min_val, max_val, source="gaussian")
@@ -74,7 +74,7 @@ class LloydMaxQuantizer:
         max_iter: int = 100,
         tol: float = 1e-6,
         sample_weights: torch.Tensor | None = None,
-    ) -> "LloydMaxQuantizer":
+    ) -> LloydMaxQuantizer:
         quantizer = cls(bits, min_val, max_val, source="learned")
         quantizer.fit_from_samples(
             samples,
@@ -155,7 +155,7 @@ class LloydMaxQuantizer:
         centroids = self.centroids.clone()
         converged = False
 
-        for iteration in range(1, max_iter + 1):
+        for _iteration in range(1, max_iter + 1):
             boundaries = self._centroids_to_boundaries(centroids)
             assignments = torch.bucketize(values, boundaries[1:-1], right=False)
 
@@ -182,7 +182,7 @@ class LloydMaxQuantizer:
         self.fit_state = LloydMaxFitState(
             centroids=centroids.clone(),
             boundaries=boundaries.clone(),
-            iterations=iteration,
+            iterations=_iteration,
             converged=converged,
         )
         return self.fit_state

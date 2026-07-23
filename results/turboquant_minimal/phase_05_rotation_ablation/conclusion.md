@@ -81,7 +81,23 @@ The 2-bit result is scientifically useful because it shows the limit of the mech
 - The largest MSE reductions appear at higher bitwidths because the quantizer has enough resolution to exploit the rotated source.
 - The 2-bit setting exposes a coarse-grid tradeoff: better direction, but worse MSE.
 
-## 6. Conclusion
+## 6. Metric Tradeoff and Practical Interpretation
+
+The figures show why cosine similarity and MSE must be reported together. At 2 bits and d = 1536, rotation raises cosine similarity from 0.3333 to 0.4994, a large directional improvement, while MSE worsens from $1.35\times10^{-3}$ to $1.51\times10^{-3}$. The rotated reconstruction points in a better direction but has a less accurate coordinate-wise scale. From 3 bits onward, the quantizer has enough levels for both metrics to improve simultaneously.
+
+The dimension trend is equally important. At 4 bits, the no-rotation cosine similarity deteriorates from 0.9252 at d = 128 to 0.8156 at d = 1536, whereas the rotated pipeline remains stable near 0.956. Rotation therefore removes a dimension-dependent failure mode of direct sparse quantization rather than providing only a fixed additive improvement.
+
+Operationally, the result supports rotation whenever inputs may be sparse or strongly structured and the bitwidth is at least 3 in this setup. It does not support treating rotation as universally beneficial under every metric at extremely low precision.
+
+## 7. Limitations
+
+- The sparse vectors are synthetic and contain approximately $\sqrt d$ active coordinates. Other sparsity levels and heavy-tailed dense sources may move the crossover point.
+- The quantizer range is fixed from the Gaussian source model. A separately calibrated no-rotation quantizer could reduce part of the measured gap, although it would sacrifice the training-free shared design.
+- The experiment uses one random rotation seed and does not measure seed variance.
+- Reconstruction metrics do not directly determine retrieval recall; downstream search is evaluated separately in Phase 8.
+- Rotation cost is excluded, so the ablation quantifies quality contribution rather than end-to-end latency.
+
+## 8. Conclusion
 
 Phase 5 Rotation Ablation confirms that random rotation is a meaningful part of the TurboQuant Minimal reconstruction mechanism for structured inputs. The rotation step transforms a sparse, non-Gaussian coordinate distribution into a representation that is better matched to the scalar quantizer.
 
