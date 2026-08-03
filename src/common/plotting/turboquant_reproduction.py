@@ -1,8 +1,13 @@
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 import matplotlib.pyplot as plt
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
+from numpy.typing import NDArray
 
 from common.plotting.publication_style import configure_style
 
@@ -19,7 +24,9 @@ DATA_MODEL_LABELS = {
 }
 
 
-def create_turboquant_reproduction_figures(stats, output_dir):
+def create_turboquant_reproduction_figures(
+    stats: Mapping[str, Any], output_dir: str | Path
+) -> None:
     configure_style()
 
     figures_dir = Path(output_dir) / "figures"
@@ -36,19 +43,26 @@ def create_turboquant_reproduction_figures(stats, output_dir):
     _figure_04_reconstruction_norm(bitwidths, data_models, methods, results_stats, figures_dir)
 
 
-def _finish_figure(fig, figures_dir: Path, filename: str) -> None:
-    fig.tight_layout(rect=[0, 0, 1, 0.88])
+def _finish_figure(fig: Figure, figures_dir: Path, filename: str) -> None:
+    fig.tight_layout(rect=(0, 0, 1, 0.88))
     fig.savefig(str(figures_dir / filename))
     plt.close(fig)
 
 
-def _subplots_for_models(title: str):
+def _subplots_for_models(title: str) -> tuple[Figure, NDArray[Any]]:
     fig, axes = plt.subplots(1, 2, figsize=(14, 5.2), sharey=False)
     fig.suptitle(title, y=0.99, fontweight="bold")
     return fig, axes
 
 
-def _plot_metric(ax, bitwidths, model_stats, methods, metric_key, ylabel):
+def _plot_metric(
+    ax: Axes,
+    bitwidths: Sequence[int],
+    model_stats: Mapping[str, Any],
+    methods: Sequence[str],
+    metric_key: str,
+    ylabel: str,
+) -> None:
     for method in methods:
         values = [model_stats[method][str(bits)][metric_key]["mean"] for bits in bitwidths]
         ax.plot(bitwidths, values, "o-", label=METHOD_LABELS[method])
@@ -57,7 +71,13 @@ def _plot_metric(ax, bitwidths, model_stats, methods, metric_key, ylabel):
     ax.set_ylabel(ylabel)
 
 
-def _figure_01_mse(bitwidths, data_models, methods, results_stats, figures_dir: Path):
+def _figure_01_mse(
+    bitwidths: Sequence[int],
+    data_models: Sequence[str],
+    methods: Sequence[str],
+    results_stats: Mapping[str, Any],
+    figures_dir: Path,
+) -> None:
     fig, axes = _subplots_for_models("Figure 01: Reconstruction MSE")
 
     for ax, model in zip(axes, data_models, strict=False):
@@ -78,7 +98,13 @@ def _figure_01_mse(bitwidths, data_models, methods, results_stats, figures_dir: 
     _finish_figure(fig, figures_dir, "figure_01_mse.png")
 
 
-def _figure_02_cosine_similarity(bitwidths, data_models, methods, results_stats, figures_dir: Path):
+def _figure_02_cosine_similarity(
+    bitwidths: Sequence[int],
+    data_models: Sequence[str],
+    methods: Sequence[str],
+    results_stats: Mapping[str, Any],
+    figures_dir: Path,
+) -> None:
     fig, axes = _subplots_for_models("Figure 02: Cosine Similarity")
 
     for ax, model in zip(axes, data_models, strict=False):
@@ -106,7 +132,13 @@ def _figure_02_cosine_similarity(bitwidths, data_models, methods, results_stats,
     _finish_figure(fig, figures_dir, "figure_02_cosine_similarity.png")
 
 
-def _figure_03_mse_gain(bitwidths, data_models, methods, results_stats, figures_dir: Path):
+def _figure_03_mse_gain(
+    bitwidths: Sequence[int],
+    data_models: Sequence[str],
+    methods: Sequence[str],
+    results_stats: Mapping[str, Any],
+    figures_dir: Path,
+) -> None:
     fig, axes = _subplots_for_models("Figure 03: MSE Gain Over Uniform")
 
     for ax, model in zip(axes, data_models, strict=False):
@@ -136,8 +168,12 @@ def _figure_03_mse_gain(bitwidths, data_models, methods, results_stats, figures_
 
 
 def _figure_04_reconstruction_norm(
-    bitwidths, data_models, methods, results_stats, figures_dir: Path
-):
+    bitwidths: Sequence[int],
+    data_models: Sequence[str],
+    methods: Sequence[str],
+    results_stats: Mapping[str, Any],
+    figures_dir: Path,
+) -> None:
     fig, axes = _subplots_for_models("Figure 04: Reconstruction Norm")
 
     for ax, model in zip(axes, data_models, strict=False):

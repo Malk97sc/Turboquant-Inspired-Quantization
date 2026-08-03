@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
+from numpy.typing import NDArray
 
 from common.plotting.publication_style import configure_style
 
@@ -12,7 +16,9 @@ METHOD_LABELS = {
 }
 
 
-def create_rotation_ablation_figures(results_by_method, stats, output_dir):
+def create_rotation_ablation_figures(
+    results_by_method: Mapping[str, Any], stats: Mapping[str, Any], output_dir: str | Path
+) -> None:
     configure_style()
 
     figures_dir = Path(output_dir) / "figures"
@@ -29,38 +35,56 @@ def create_rotation_ablation_figures(results_by_method, stats, output_dir):
     _figure_04_rate_distortion(methods, dimensions, bitwidths, metric_stats, figures_dir)
 
 
-def _dimension_axes(title: str):
+def _dimension_axes(title: str) -> tuple[Figure, NDArray[Any]]:
     fig, axes = plt.subplots(2, 3, figsize=(15, 8.5), sharex=True)
     fig.suptitle(title, fontweight="bold")
     return fig, axes.flatten()
 
 
-def _metric_values(metric_stats, method: str, dim: int, bitwidths, metric: str):
-    return [
-        metric_stats[method][str(dim)][str(bits)][metric]["mean"]
-        for bits in bitwidths
-    ]
+def _metric_values(
+    metric_stats: Mapping[str, Any],
+    method: str,
+    dim: int,
+    bitwidths: Sequence[int],
+    metric: str,
+) -> list[float]:
+    return [metric_stats[method][str(dim)][str(bits)][metric]["mean"] for bits in bitwidths]
 
 
-def _metric_errors(metric_stats, method: str, dim: int, bitwidths, metric: str):
-    return [
-        metric_stats[method][str(dim)][str(bits)][metric]["std"]
-        for bits in bitwidths
-    ]
+def _metric_errors(
+    metric_stats: Mapping[str, Any],
+    method: str,
+    dim: int,
+    bitwidths: Sequence[int],
+    metric: str,
+) -> list[float]:
+    return [metric_stats[method][str(dim)][str(bits)][metric]["std"] for bits in bitwidths]
 
 
-def _finish_dimension_figure(fig, axes, dimensions, figures_dir: Path, filename: str) -> None:
-    for ax in axes[len(dimensions):]:
+def _finish_dimension_figure(
+    fig: Figure,
+    axes: NDArray[Any],
+    dimensions: Sequence[int],
+    figures_dir: Path,
+    filename: str,
+) -> None:
+    for ax in axes[len(dimensions) :]:
         ax.axis("off")
 
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=2, frameon=False)
-    fig.tight_layout(rect=[0, 0, 1, 0.94])
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
     fig.savefig(str(figures_dir / filename))
     plt.close(fig)
 
 
-def _figure_01_bitwidth_vs_mse(methods, dimensions, bitwidths, metric_stats, figures_dir: Path):
+def _figure_01_bitwidth_vs_mse(
+    methods: Sequence[str],
+    dimensions: Sequence[int],
+    bitwidths: Sequence[int],
+    metric_stats: Mapping[str, Any],
+    figures_dir: Path,
+) -> None:
     fig, axes = _dimension_axes("Figure 01: Bitwidth vs MSE")
 
     for ax, dim in zip(axes, dimensions, strict=False):
@@ -88,7 +112,13 @@ def _figure_01_bitwidth_vs_mse(methods, dimensions, bitwidths, metric_stats, fig
     )
 
 
-def _figure_02_bitwidth_vs_cosine(methods, dimensions, bitwidths, metric_stats, figures_dir: Path):
+def _figure_02_bitwidth_vs_cosine(
+    methods: Sequence[str],
+    dimensions: Sequence[int],
+    bitwidths: Sequence[int],
+    metric_stats: Mapping[str, Any],
+    figures_dir: Path,
+) -> None:
     fig, axes = _dimension_axes("Figure 02: Bitwidth vs Cosine Similarity")
 
     for ax, dim in zip(axes, dimensions, strict=False):
@@ -116,7 +146,13 @@ def _figure_02_bitwidth_vs_cosine(methods, dimensions, bitwidths, metric_stats, 
     )
 
 
-def _figure_03_bitwidth_vs_relative_l2(methods, dimensions, bitwidths, metric_stats, figures_dir):
+def _figure_03_bitwidth_vs_relative_l2(
+    methods: Sequence[str],
+    dimensions: Sequence[int],
+    bitwidths: Sequence[int],
+    metric_stats: Mapping[str, Any],
+    figures_dir: Path,
+) -> None:
     fig, axes = _dimension_axes("Figure 03: Bitwidth vs Relative L2 Error")
 
     for ax, dim in zip(axes, dimensions, strict=False):
@@ -143,14 +179,19 @@ def _figure_03_bitwidth_vs_relative_l2(methods, dimensions, bitwidths, metric_st
     )
 
 
-def _figure_04_rate_distortion(methods, dimensions, bitwidths, metric_stats, figures_dir):
+def _figure_04_rate_distortion(
+    methods: Sequence[str],
+    dimensions: Sequence[int],
+    bitwidths: Sequence[int],
+    metric_stats: Mapping[str, Any],
+    figures_dir: Path,
+) -> None:
     fig, axes = _dimension_axes("Figure 04: Rate-Distortion Comparison")
 
     for ax, dim in zip(axes, dimensions, strict=False):
         for method in methods:
             ratios = [
-                metric_stats[method][str(dim)][str(bits)]["compression_ratio"]
-                for bits in bitwidths
+                metric_stats[method][str(dim)][str(bits)]["compression_ratio"] for bits in bitwidths
             ]
             mses = _metric_values(metric_stats, method, dim, bitwidths, "mse")
             ax.plot(ratios, mses, "o-", label=METHOD_LABELS[method])

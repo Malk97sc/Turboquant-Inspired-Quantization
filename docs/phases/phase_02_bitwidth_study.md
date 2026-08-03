@@ -1,5 +1,9 @@
 # Phase 2: Bitwidth Study
 
+> Historical-result note: the preserved measurements used the legacy floor-assignment uniform
+> quantizer. The corrected runner uses nearest-level assignment and writes to a separate `_nearest`
+> output directory; no replacement measurements are claimed here.
+
 ## Introduction
 
 Rate-distortion analysis is the central tool for evaluating lossy compression. It measures the tradeoff between representational cost and reconstruction quality, which is exactly the operating point studied in TurboQuant. For a fixed latent dimension, increasing bitwidth raises code rate and typically reduces distortion. The goal of this phase is to quantify that relationship empirically for normalized vectors under random rotation and uniform quantization.

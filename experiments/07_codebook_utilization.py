@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-import argparse
 import math
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 import torch
 
+from common.cli import create_experiment_parser, positive_int
 from common.io import save_experiment_results
 from common.plotting import create_codebook_utilization_figures
 from common.statistics import (
@@ -27,7 +28,8 @@ ROTATION_SEED = 42
 def _generate_gaussian_dataset(n_vectors: int, dims: int, seed: int) -> torch.Tensor:
     generator = torch.Generator().manual_seed(seed)
     vectors = torch.randn(n_vectors, dims, generator=generator)
-    return vectors / torch.linalg.vector_norm(vectors, dim=1, keepdim=True)
+    normalized: torch.Tensor = vectors / torch.linalg.vector_norm(vectors, dim=1, keepdim=True)
+    return normalized
 
 
 def _generate_sparse_dataset(n_vectors: int, dims: int, seed: int) -> torch.Tensor:
@@ -40,7 +42,8 @@ def _generate_sparse_dataset(n_vectors: int, dims: int, seed: int) -> torch.Tens
         values = torch.randn(active, generator=generator)
         vectors[row, indices] = values
 
-    return vectors / torch.linalg.vector_norm(vectors, dim=1, keepdim=True)
+    normalized: torch.Tensor = vectors / torch.linalg.vector_norm(vectors, dim=1, keepdim=True)
+    return normalized
 
 
 def _generate_dataset(n_vectors: int, dims: int, seed: int, data_model: str) -> torch.Tensor:
@@ -70,7 +73,7 @@ def _encode_codes(method: str, dataset: torch.Tensor, dims: int, bits: int) -> t
     raise ValueError(f"Unsupported method: {method}")
 
 
-def _code_statistics(codes: torch.Tensor, bits: int) -> dict[str, object]:
+def _code_statistics(codes: torch.Tensor, bits: int) -> dict[str, Any]:
     levels = 1 << bits
     flat_codes = codes.reshape(-1).to(dtype=torch.int64)
     counts = torch.bincount(flat_codes, minlength=levels).cpu().numpy()
@@ -85,8 +88,8 @@ def _code_statistics(codes: torch.Tensor, bits: int) -> dict[str, object]:
     }
 
 
-def _summarize_results(results_by_bit: dict[int, list[dict[str, object]]]) -> dict[str, object]:
-    summary = {}
+def _summarize_results(results_by_bit: dict[int, list[dict[str, Any]]]) -> dict[str, Any]:
+    summary: dict[str, Any] = {}
 
     for bits, results in results_by_bit.items():
         run = results[0]
@@ -108,7 +111,7 @@ def _summarize_results(results_by_bit: dict[int, list[dict[str, object]]]) -> di
     return summary
 
 
-def _print_summary(stats: dict[str, object]) -> None:
+def _print_summary(stats: dict[str, Any]) -> None:
     print(f"\n{'-' * 70}")
     print("STATISTICAL SUMMARY")
     print(f"{'-' * 70}")
@@ -127,7 +130,7 @@ def _print_summary(stats: dict[str, object]) -> None:
                 )
 
 
-def _write_conclusion(stats: dict[str, object], output_path: Path) -> None:
+def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
     results = stats["results_stats"]
     reference_dimension = stats["reference_dimension"]
     sparse_no_rotation = results["sparse"]["no_rotation"]["4"]
@@ -346,8 +349,12 @@ def _write_conclusion(stats: dict[str, object], output_path: Path) -> None:
 def run_experiment(
     dims: int = REFERENCE_DIMENSION,
     n_vectors: int = 1000,
-    output_dir: str = "results",
-):
+    output_dir: str | Path = "results",
+) -> tuple[
+    dict[str, Any],
+    dict[str, dict[str, dict[int, list[dict[str, Any]]]]],
+    Path,
+]:
     print("-" * 70)
     print("Experimental Framework: Codebook Utilization Study")
     print("-" * 70)
@@ -358,7 +365,7 @@ def run_experiment(
     print(f"Methods: {METHODS}")
     print("-" * 70)
 
-    results_by_model: dict[str, dict[str, dict[int, list[dict[str, object]]]]] = {
+    results_by_model: dict[str, dict[str, dict[int, list[dict[str, Any]]]]] = {
         model: {method: {} for method in METHODS} for model in DATA_MODELS
     }
 
@@ -380,7 +387,7 @@ def run_experiment(
         for data_model in DATA_MODELS
     }
 
-    stats = {
+    stats: dict[str, Any] = {
         "dimensions": [dims],
         "reference_dimension": dims,
         "bitwidths": BITWIDTHS,
@@ -390,9 +397,10 @@ def run_experiment(
         "rotation_seed": ROTATION_SEED,
         "results_stats": results_stats,
         "timestamp": datetime.now().isoformat(),
+        "uniform_assignment": "nearest_reconstruction_level",
     }
 
-    output_path = Path(output_dir) / "turboquant_minimal" / "phase_05_codebook_utilization"
+    output_path = Path(output_dir) / "turboquant_minimal" / "phase_05_codebook_utilization_nearest"
     results_file, stats_file = save_experiment_results(output_path, results_by_model, stats)
 
     print(f"\nResults saved to: {output_path}")
@@ -409,10 +417,12 @@ def run_experiment(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Codebook Utilization Study")
-    parser.add_argument("--dims", type=int, default=REFERENCE_DIMENSION)
-    parser.add_argument("--n", type=int, default=1000, help="Number of vectors per condition")
+    parser = create_experiment_parser("Codebook Utilization Study")
+    parser.add_argument("--dims", type=positive_int, default=REFERENCE_DIMENSION)
+    parser.add_argument(
+        "--n", type=positive_int, default=1000, help="Number of vectors per condition"
+    )
 
     args = parser.parse_args()
 
-    run_experiment(dims=args.dims, n_vectors=args.n)
+    run_experiment(dims=args.dims, n_vectors=args.n, output_dir=args.output_dir)

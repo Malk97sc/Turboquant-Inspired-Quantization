@@ -1,5 +1,5 @@
-from __future__ import annotations
+"""Backward-compatible access to the shared random rotation."""
 
-from turboquant_minimal.rotation import RandomRotation
+from common.rotation import RandomRotation
 
 __all__ = ["RandomRotation"]

@@ -1,9 +1,30 @@
 import gzip
+import hashlib
 import json
+from os import PathLike
 from pathlib import Path
 
+from .types import JSONObject
 
-def save_experiment_results(output_path, results, stats, *, compress_detailed=False):
+
+def file_sha256(path: str | PathLike[str], *, chunk_size: int = 1024 * 1024) -> str:
+    """Return a streaming SHA-256 checksum for a reproducibility input file."""
+    if chunk_size <= 0:
+        raise ValueError("chunk_size must be positive")
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as file:
+        for chunk in iter(lambda: file.read(chunk_size), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def save_experiment_results(
+    output_path: str | PathLike[str],
+    results: object,
+    stats: JSONObject | object,
+    *,
+    compress_detailed: bool = False,
+) -> tuple[Path, Path]:
     """Persist detailed results and summary statistics as JSON.
 
     Creates the output directory if it does not exist and writes:

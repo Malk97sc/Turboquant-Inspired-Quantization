@@ -1,109 +1,133 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.figure import Figure
 
 from common.plotting.publication_style import configure_style
+from common.retrieval import ResultSummary
 
 METHOD_LABELS = {
     "fp32": "FP32",
     "pq": "PQ",
     "opq": "OPQ",
     "turboquant": "TurboQuant",
-    "turboquant_plus": "TurboQuant+",
 }
 
 
-def create_faiss_evaluation_figures(stats: dict, output_dir: Path) -> None:
+def create_faiss_evaluation_figures(summaries: Sequence[ResultSummary], output_dir: Path) -> None:
+    """Plot rate-matched recall, latency, storage, and quality/storage frontiers."""
     configure_style()
-    figures_dir = Path(output_dir) / "figures"
-    figures_dir.mkdir(parents=True, exist_ok=True)
+    root_figures_dir = output_dir / "figures"
+    root_figures_dir.mkdir(parents=True, exist_ok=True)
+    dimensions = sorted({summary["dimension"] for summary in summaries})
 
-    methods = stats["methods"]
-    results = stats["results_stats"]
-    _plot_recall(methods, results, figures_dir)
-    _plot_latency(methods, results, figures_dir)
-    _plot_storage(methods, results, figures_dir)
-    _plot_quality_storage(methods, results, figures_dir)
-
-
-def _labels(methods: list[str]) -> list[str]:
-    return [METHOD_LABELS[method] for method in methods]
-
-
-def _save(fig, figures_dir: Path, filename: str) -> None:
-    fig.tight_layout()
-    fig.savefig(figures_dir / filename)
-    plt.close(fig)
-
-
-def _plot_recall(methods: list[str], results: dict, figures_dir: Path) -> None:
-    cutoffs = [1, 10, 100]
-    positions = np.arange(len(methods))
-    width = 0.24
-    fig, ax = plt.subplots(figsize=(11, 5.5))
-
-    for offset, cutoff in enumerate(cutoffs):
-        values = [results[method]["recall_at"][str(cutoff)] for method in methods]
-        ax.bar(positions + (offset - 1) * width, values, width, label=f"Recall@{cutoff}")
-
-    ax.set_title("Figure 01: FAISS Retrieval Recall")
-    ax.set_xticks(positions, _labels(methods))
-    ax.set_ylabel("Recall")
-    ax.set_ylim(0.0, 1.05)
-    ax.legend(frameon=False, ncol=3)
-    _save(fig, figures_dir, "figure_01_recall.png")
-
-
-def _plot_latency(methods: list[str], results: dict, figures_dir: Path) -> None:
-    values = [results[method]["latency_ms_per_query"]["mean"] for method in methods]
-    errors = [results[method]["latency_ms_per_query"]["std"] for method in methods]
-    fig, ax = plt.subplots(figsize=(10, 5.2))
-    ax.bar(_labels(methods), values, yerr=errors, capsize=4)
-    ax.set_title("Figure 02: Batched Search Latency")
-    ax.set_ylabel("Milliseconds per query")
-    _save(fig, figures_dir, "figure_02_search_latency.png")
-
-
-def _plot_storage(methods: list[str], results: dict, figures_dir: Path) -> None:
-    compact = [results[method]["compact_storage_bytes"] / 2**20 for method in methods]
-    resident = [results[method]["resident_index_bytes"] / 2**20 for method in methods]
-    positions = np.arange(len(methods))
-    width = 0.36
-    fig, ax = plt.subplots(figsize=(11, 5.5))
-    ax.bar(positions - width / 2, compact, width, label="Compact representation")
-    ax.bar(positions + width / 2, resident, width, label="FAISS resident index")
-    ax.set_title("Figure 03: Storage and Resident Index Footprint")
-    ax.set_xticks(positions, _labels(methods))
-    ax.set_ylabel("MiB")
-    ax.legend(frameon=False)
-    _save(fig, figures_dir, "figure_03_memory_footprint.png")
-
-
-def _plot_quality_storage(methods: list[str], results: dict, figures_dir: Path) -> None:
-    annotation_offsets = {
-        "fp32": (-20, 8),
-        "pq": (6, -15),
-        "opq": (6, 8),
-        "turboquant": (6, -15),
-        "turboquant_plus": (6, 8),
-    }
-    fig, ax = plt.subplots(figsize=(9, 5.5))
-    for method in methods:
-        storage_mib = results[method]["compact_storage_bytes"] / 2**20
-        recall = results[method]["recall_at"]["10"]
-        ax.scatter(storage_mib, recall, s=75)
-        ax.annotate(
-            METHOD_LABELS[method],
-            (storage_mib, recall),
-            xytext=annotation_offsets[method],
-            textcoords="offset points",
+    for dimension in dimensions:
+        dimension_summaries = [
+            summary for summary in summaries if summary["dimension"] == dimension
+        ]
+        figures_dir = (
+            root_figures_dir if len(dimensions) == 1 else root_figures_dir / f"{dimension}d"
         )
+        figures_dir.mkdir(parents=True, exist_ok=True)
+        _plot_recall(dimension_summaries, figures_dir, dimension)
+        _plot_latency(dimension_summaries, figures_dir, dimension)
+        _plot_storage(dimension_summaries, figures_dir, dimension)
+        _plot_quality_storage(dimension_summaries, figures_dir, dimension)
 
-    ax.set_title("Figure 04: Recall@10 vs Compact Storage")
-    ax.set_xlabel("Compact storage (MiB)")
-    ax.set_ylabel("Recall@10")
-    ax.set_ylim(0.0, 1.05)
-    _save(fig, figures_dir, "figure_04_quality_storage_tradeoff.png")
+
+def _method_points(summaries: Sequence[ResultSummary], method: str) -> list[ResultSummary]:
+    return sorted(
+        (summary for summary in summaries if summary["method"] == method),
+        key=lambda summary: summary["bits_per_vector"],
+    )
+
+
+def _save(figure: Figure, figures_dir: Path, filename: str) -> None:
+    figure.tight_layout()
+    figure.savefig(figures_dir / filename)
+    plt.close(figure)
+
+
+def _plot_recall(summaries: Sequence[ResultSummary], figures_dir: Path, dimension: int) -> None:
+    figure, axis = plt.subplots(figsize=(10, 5.5))
+    for method in ("pq", "opq", "turboquant"):
+        points = _method_points(summaries, method)
+        rates = [point["bits_per_vector"] for point in points]
+        means = [point["recall_at"]["10"]["mean"] for point in points]
+        errors = [
+            point["recall_at"]["10"]["ci95_high"] - mean
+            for point, mean in zip(points, means, strict=True)
+        ]
+        axis.errorbar(rates, means, yerr=errors, marker="o", capsize=3, label=METHOD_LABELS[method])
+    axis.set_title(f"Figure 01: Rate-Matched Retrieval Recall (d={dimension})")
+    axis.set_xlabel("Nominal bits per vector")
+    axis.set_ylabel("Recall@10")
+    axis.set_ylim(0.0, 1.05)
+    axis.legend(frameon=False)
+    _save(figure, figures_dir, "figure_01_recall.png")
+
+
+def _plot_latency(summaries: Sequence[ResultSummary], figures_dir: Path, dimension: int) -> None:
+    figure, axis = plt.subplots(figsize=(10, 5.5))
+    for method in ("pq", "opq", "turboquant"):
+        points = _method_points(summaries, method)
+        axis.plot(
+            [point["bits_per_vector"] for point in points],
+            [point["latency_ms_per_query"]["mean"] for point in points],
+            marker="o",
+            label=METHOD_LABELS[method],
+        )
+    axis.set_title(f"Figure 02: End-to-End Search Latency (d={dimension})")
+    axis.set_xlabel("Nominal bits per vector")
+    axis.set_ylabel("Milliseconds per query")
+    axis.legend(frameon=False)
+    _save(figure, figures_dir, "figure_02_search_latency.png")
+
+
+def _plot_storage(summaries: Sequence[ResultSummary], figures_dir: Path, dimension: int) -> None:
+    methods = ("pq", "opq", "turboquant")
+    rates = sorted(
+        {summary["bits_per_vector"] for summary in summaries if summary["method"] != "fp32"}
+    )
+    positions = np.arange(len(rates), dtype=np.float64)
+    width = 0.24
+    figure, axis = plt.subplots(figsize=(11, 5.5))
+    for offset, method in enumerate(methods):
+        points = _method_points(summaries, method)
+        resident = [point["resident_index_bytes"]["mean"] / 2**20 for point in points]
+        axis.bar(
+            positions + (offset - 1) * width,
+            resident,
+            width,
+            label=METHOD_LABELS[method],
+        )
+    axis.set_title(f"Figure 03: Resident Index Footprint (d={dimension})")
+    axis.set_xticks(positions, [str(rate) for rate in rates])
+    axis.set_xlabel("Nominal bits per vector")
+    axis.set_ylabel("MiB")
+    axis.legend(frameon=False)
+    _save(figure, figures_dir, "figure_03_memory_footprint.png")
+
+
+def _plot_quality_storage(
+    summaries: Sequence[ResultSummary], figures_dir: Path, dimension: int
+) -> None:
+    figure, axis = plt.subplots(figsize=(9, 5.5))
+    for method in ("pq", "opq", "turboquant"):
+        points = _method_points(summaries, method)
+        axis.plot(
+            [point["resident_index_bytes"]["mean"] / 2**20 for point in points],
+            [point["recall_at"]["10"]["mean"] for point in points],
+            marker="o",
+            label=METHOD_LABELS[method],
+        )
+    axis.set_title(f"Figure 04: Recall@10 vs Resident Footprint (d={dimension})")
+    axis.set_xlabel("Resident index size (MiB)")
+    axis.set_ylabel("Recall@10")
+    axis.set_ylim(0.0, 1.05)
+    axis.legend(frameon=False)
+    _save(figure, figures_dir, "figure_04_quality_storage_tradeoff.png")

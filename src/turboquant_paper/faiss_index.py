@@ -6,8 +6,11 @@ from time import perf_counter
 import faiss
 import numpy as np
 import torch
+from numpy.typing import NDArray
 
+from common.distances import top_k_inner_product
 from common.faiss_evaluation import build_flat_ip_index, serialized_index_size
+from common.utils import normalize_vectors
 
 from .codec import TurboQuantCodec
 
@@ -15,7 +18,11 @@ from .codec import TurboQuantCodec
 @dataclass(slots=True)
 class TurboQuantFaissIndex:
     index: faiss.Index
-    packed_codes: np.ndarray
+    packed_codes: NDArray[np.uint8]
+    dimensions: int
+    bits: int
+    rotation_matrix: torch.Tensor
+    reconstruction_levels: torch.Tensor
     encode_latency_ms: float
     decode_latency_ms: float
     add_latency_ms: float
@@ -52,6 +59,10 @@ class TurboQuantFaissIndex:
         return cls(
             index=index,
             packed_codes=packed_codes,
+            dimensions=database.shape[1],
+            bits=codec.bits,
+            rotation_matrix=codec.rotation.matrix,
+            reconstruction_levels=codec.quantizer.reconstruction_levels(),
             encode_latency_ms=encode_latency_ms,
             decode_latency_ms=decode_latency_ms,
             add_latency_ms=add_latency_ms,
@@ -70,13 +81,90 @@ class TurboQuantFaissIndex:
     def build_latency_ms(self) -> float:
         return self.encode_latency_ms + self.decode_latency_ms + self.add_latency_ms
 
+    def search_packed(self, queries: torch.Tensor, *, k: int) -> tuple[torch.Tensor, torch.Tensor]:
+        """Search compact codes without materializing a decoded FP32 database."""
+        codes = _unpack_code_matrix(self.packed_codes, self.bits, self.dimensions)
+        return top_k_inner_product(
+            normalize_vectors(queries),
+            codes,
+            self.reconstruction_levels,
+            self.rotation_matrix,
+            k=k,
+        )
 
-def _pack_code_matrix(codes: torch.Tensor, bits: int) -> np.ndarray:
+
+@dataclass(slots=True)
+class TurboQuantPackedIndex:
+    """Compact TurboQuant index with asymmetric inner-product search."""
+
+    packed_codes: NDArray[np.uint8]
+    dimensions: int
+    bits: int
+    rotation_matrix: torch.Tensor
+    reconstruction_levels: torch.Tensor
+    build_latency_ms: float
+
+    @classmethod
+    def build(cls, codec: TurboQuantCodec, database: torch.Tensor) -> TurboQuantPackedIndex:
+        if database.ndim != 2 or database.shape[0] == 0 or database.shape[1] != codec.dim:
+            raise ValueError(f"database must have shape (n, {codec.dim})")
+
+        start = perf_counter()
+        packed_codes = _pack_code_matrix(codec.encode(database), codec.bits)
+        build_latency_ms = (perf_counter() - start) * 1000.0
+        return cls(
+            packed_codes=packed_codes,
+            dimensions=codec.dim,
+            bits=codec.bits,
+            rotation_matrix=codec.rotation.matrix,
+            reconstruction_levels=codec.quantizer.reconstruction_levels(),
+            build_latency_ms=build_latency_ms,
+        )
+
+    @property
+    def compact_storage_bytes(self) -> int:
+        return int(self.packed_codes.nbytes)
+
+    @property
+    def resident_index_bytes(self) -> int:
+        model_bytes = (
+            self.rotation_matrix.numel() * self.rotation_matrix.element_size()
+            + self.reconstruction_levels.numel() * self.reconstruction_levels.element_size()
+        )
+        return self.compact_storage_bytes + model_bytes
+
+    def search(self, queries: torch.Tensor, *, k: int) -> tuple[torch.Tensor, torch.Tensor]:
+        codes = _unpack_code_matrix(self.packed_codes, self.bits, self.dimensions)
+        return top_k_inner_product(
+            normalize_vectors(queries),
+            codes,
+            self.reconstruction_levels,
+            self.rotation_matrix,
+            k=k,
+        )
+
+
+def _pack_code_matrix(codes: torch.Tensor, bits: int) -> NDArray[np.uint8]:
     if bits <= 0 or bits > 8:
         raise ValueError("bits must be between 1 and 8")
+
+    if codes.ndim != 2:
+        raise ValueError("codes must be a two-dimensional matrix")
+    if codes.numel() and (torch.any(codes < 0) or torch.any(codes >= 1 << bits)):
+        raise ValueError("codes contain a value that cannot be represented")
 
     code_matrix = codes.detach().cpu().numpy().astype(np.uint8, copy=False)
     bit_positions = np.arange(bits, dtype=np.uint8)
     bit_matrix = (code_matrix[:, :, None] >> bit_positions) & 1
     flattened_bits = bit_matrix.reshape(code_matrix.shape[0], -1)
     return np.packbits(flattened_bits, axis=1, bitorder="little")
+
+
+def _unpack_code_matrix(
+    packed_codes: NDArray[np.uint8], bits: int, dimensions: int
+) -> torch.Tensor:
+    raw_bits = np.unpackbits(packed_codes, axis=1, bitorder="little")
+    bit_matrix = raw_bits[:, : dimensions * bits].reshape(-1, dimensions, bits)
+    weights = 1 << np.arange(bits, dtype=np.uint16)
+    codes = np.sum(bit_matrix.astype(np.uint16) * weights, axis=2, dtype=np.uint16)
+    return torch.from_numpy(codes.astype(np.uint8))

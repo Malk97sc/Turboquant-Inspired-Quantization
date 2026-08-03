@@ -9,6 +9,8 @@ from .lloyd_max import LloydMaxQuantizer
 
 def coordinate_pdf(values: torch.Tensor, dims: int) -> torch.Tensor:
     """Return the exact coordinate density for a unit vector on S^{d-1}."""
+    if dims < 2:
+        raise ValueError("dims must be at least 2")
     values = torch.as_tensor(values, dtype=torch.float32)
     support = values.abs() <= 1.0
 
@@ -34,6 +36,8 @@ def build_beta_lloyd_max(
     tol: float = 1e-6,
 ) -> LloydMaxQuantizer:
     """Fit a Lloyd-Max quantizer using the spherical coordinate density."""
+    if grid_size < 2:
+        raise ValueError("grid_size must be at least 2")
     grid = torch.linspace(min_val, max_val, grid_size)
     weights = coordinate_pdf(grid, dims)
     quantizer = LloydMaxQuantizer(bits, min_val, max_val, source="beta")

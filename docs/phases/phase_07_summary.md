@@ -1,5 +1,9 @@
 # Phase 7: TurboQuant Reproduction
 
+> Historical-result note: the preserved uniform-baseline comparison used legacy floor assignment.
+> The corrected runner uses nearest-level assignment and writes to a separate `_nearest` output
+> directory; no replacement measurements are claimed here.
+
 ## Introduction
 
 Phase 7 moves from the minimal research codec to the paper-style pipeline. The

@@ -32,6 +32,10 @@ $$
 
 be a random orthogonal matrix sampled from the Haar distribution.
 
+The implementation obtains this distribution by applying QR decomposition to a Gaussian matrix
+and multiplying each column of $Q$ by the sign of the corresponding diagonal entry of $R$. This
+sign correction removes the QR convention's bias and yields a Haar-distributed element of $O(d)$.
+
 The rotated vector is:
 
 $$

@@ -4,13 +4,15 @@ from dataclasses import dataclass
 
 import torch
 
+from common.quantization import ScalarQuantizer
+from common.rotation import RandomRotation
+
 from .quantizer import (
     build_gaussian_lloyd_max_quantizer,
     build_turboquant_quantizer,
     build_uniform_quantizer,
 )
 from .renorm import apply_scale, normalize_vector
-from .rotation import RandomRotation
 
 
 @dataclass(slots=True)
@@ -20,18 +22,26 @@ class CodecResult:
 
 
 class TurboQuantCodec:
+    """Paper-oriented codec with selectable source-matched scalar quantizers."""
+
     def __init__(
         self,
         *,
         dim: int,
         bits: int,
-        quantizer=None,
+        quantizer: ScalarQuantizer | None = None,
         rotation_seed: int = 42,
-    ):
+    ) -> None:
+        if dim <= 0:
+            raise ValueError("dim must be positive")
+        if not 1 <= bits <= 8:
+            raise ValueError("bits must be between 1 and 8")
         self.dim = int(dim)
         self.bits = int(bits)
         self.rotation = RandomRotation(dim=self.dim, seed=rotation_seed)
-        self.quantizer = quantizer or build_turboquant_quantizer(bits=self.bits, dims=self.dim)
+        self.quantizer: ScalarQuantizer = quantizer or build_turboquant_quantizer(
+            bits=self.bits, dims=self.dim
+        )
 
     @classmethod
     def uniform(cls, *, dim: int, bits: int, rotation_seed: int = 42) -> TurboQuantCodec:
@@ -73,7 +83,16 @@ class TurboQuantCodec:
 
 
 class TurboQuantPlusCodec(TurboQuantCodec):
-    def __init__(self, *, dim: int, bits: int, rotation_seed: int = 42, norm_scale: float = 1.0):
+    """TurboQuant codec that applies a calibrated global decode scale."""
+
+    def __init__(
+        self,
+        *,
+        dim: int,
+        bits: int,
+        rotation_seed: int = 42,
+        norm_scale: float = 1.0,
+    ) -> None:
         super().__init__(dim=dim, bits=bits, rotation_seed=rotation_seed)
         self.norm_scale = float(norm_scale)
 

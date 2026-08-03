@@ -1,13 +1,15 @@
 from __future__ import annotations
 
-import argparse
 import math
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import torch
 
+from common.cli import create_experiment_parser, positive_int
 from common.io import save_experiment_results
 from common.metrics import cosine_similarity, mse, relative_l2_error
 from common.plotting import create_rotation_ablation_figures
@@ -23,7 +25,8 @@ METHODS = ["no_rotation", "random_rotation"]
 def _generate_gaussian_dataset(n_vectors: int, dims: int, seed: int) -> torch.Tensor:
     generator = torch.Generator().manual_seed(seed)
     vectors = torch.randn(n_vectors, dims, generator=generator)
-    return vectors / torch.linalg.vector_norm(vectors, dim=1, keepdim=True)
+    normalized: torch.Tensor = vectors / torch.linalg.vector_norm(vectors, dim=1, keepdim=True)
+    return normalized
 
 
 def _generate_sparse_dataset(n_vectors: int, dims: int, seed: int) -> torch.Tensor:
@@ -36,7 +39,8 @@ def _generate_sparse_dataset(n_vectors: int, dims: int, seed: int) -> torch.Tens
         values = torch.randn(active, generator=generator)
         vectors[row, indices] = values
 
-    return vectors / torch.linalg.vector_norm(vectors, dim=1, keepdim=True)
+    normalized: torch.Tensor = vectors / torch.linalg.vector_norm(vectors, dim=1, keepdim=True)
+    return normalized
 
 
 def _generate_dataset(n_vectors: int, dims: int, seed: int, data_model: str) -> torch.Tensor:
@@ -60,7 +64,7 @@ def _evaluate_reconstruction(
     codes: torch.Tensor,
     bits: int,
 ) -> list[dict[str, float]]:
-    levels = 2 ** bits
+    levels = 2**bits
     results = []
 
     for vector, reconstruction, code_row in zip(originals, reconstructions, codes, strict=True):
@@ -100,8 +104,10 @@ def _evaluate_random_rotation(
     return _evaluate_reconstruction(dataset, reconstructions, codes, bits)
 
 
-def _summarize_bitwidth_results(results_by_bits: dict[int, list[dict[str, float]]]) -> dict:
-    summary = {}
+def _summarize_bitwidth_results(
+    results_by_bits: dict[int, list[dict[str, float]]],
+) -> dict[str, Any]:
+    summary: dict[str, Any] = {}
 
     for bits, results in results_by_bits.items():
         summary[str(bits)] = {
@@ -120,15 +126,19 @@ def _summarize_bitwidth_results(results_by_bits: dict[int, list[dict[str, float]
     return summary
 
 
-def _summarize_method_results(results_by_dim: dict[int, dict[int, list[dict[str, float]]]]) -> dict:
+def _summarize_method_results(
+    results_by_dim: dict[int, dict[int, list[dict[str, float]]]],
+) -> dict[str, Any]:
     return {
         str(dim): _summarize_bitwidth_results(results_by_bits)
         for dim, results_by_bits in results_by_dim.items()
     }
 
 
-def _compute_improvements(methods_stats: dict, dimensions: list[int], bitwidths: list[int]) -> dict:
-    improvements = {}
+def _compute_improvements(
+    methods_stats: dict[str, Any], dimensions: Sequence[int], bitwidths: Sequence[int]
+) -> dict[str, Any]:
+    improvements: dict[str, Any] = {}
 
     for dim in dimensions:
         dim_improvements = {}
@@ -136,15 +146,12 @@ def _compute_improvements(methods_stats: dict, dimensions: list[int], bitwidths:
             no_rotation = methods_stats["no_rotation"][str(dim)][str(bits)]
             rotation = methods_stats["random_rotation"][str(dim)][str(bits)]
             dim_improvements[str(bits)] = {
-                "mse_reduction_factor": float(
-                    no_rotation["mse"]["mean"] / rotation["mse"]["mean"]
-                ),
+                "mse_reduction_factor": float(no_rotation["mse"]["mean"] / rotation["mse"]["mean"]),
                 "cosine_gain": float(
                     rotation["cosine_sim"]["mean"] - no_rotation["cosine_sim"]["mean"]
                 ),
                 "relative_l2_reduction": float(
-                    no_rotation["relative_l2_error"]["mean"]
-                    - rotation["relative_l2_error"]["mean"]
+                    no_rotation["relative_l2_error"]["mean"] - rotation["relative_l2_error"]["mean"]
                 ),
             }
         improvements[str(dim)] = dim_improvements
@@ -152,7 +159,7 @@ def _compute_improvements(methods_stats: dict, dimensions: list[int], bitwidths:
     return improvements
 
 
-def _print_summary(stats: dict) -> None:
+def _print_summary(stats: dict[str, Any]) -> None:
     print(f"\n{'-' * 70}")
     print("STATISTICAL SUMMARY")
     print(f"{'-' * 70}")
@@ -174,12 +181,16 @@ def _print_summary(stats: dict) -> None:
 
 
 def run_experiment(
-    dims: list[int] = DIMENSIONS,
-    bitwidths: list[int] = BITWIDTHS,
+    dims: Sequence[int] = DIMENSIONS,
+    bitwidths: Sequence[int] = BITWIDTHS,
     n_vectors: int = 1000,
     data_model: str = "sparse",
-    output_dir: str = "results",
-):
+    output_dir: str | Path = "results",
+) -> tuple[
+    dict[str, Any],
+    dict[str, dict[int, dict[int, list[dict[str, float]]]]],
+    Path,
+]:
     print("-" * 70)
     print("Experimental Framework: Rotation Ablation")
     print("-" * 70)
@@ -189,7 +200,9 @@ def run_experiment(
     print(f"Data model: {data_model}")
     print("-" * 70)
 
-    results_by_method = {method: {} for method in METHODS}
+    results_by_method: dict[str, dict[int, dict[int, list[dict[str, float]]]]] = {
+        method: {} for method in METHODS
+    }
 
     for dim in dims:
         print(f"\nEvaluating d={dim}...")
@@ -215,12 +228,11 @@ def run_experiment(
             )
 
     methods_stats = {
-        method: _summarize_method_results(results_by_method[method])
-        for method in METHODS
+        method: _summarize_method_results(results_by_method[method]) for method in METHODS
     }
     improvements = _compute_improvements(methods_stats, dims, bitwidths)
 
-    stats = {
+    stats: dict[str, Any] = {
         "timestamp": datetime.now().isoformat(),
         "dimensions": dims,
         "bitwidths": bitwidths,
@@ -230,9 +242,10 @@ def run_experiment(
         "methods_stats": methods_stats,
         "improvements": improvements,
         "reference_dimension": dims[-1],
+        "uniform_assignment": "nearest_reconstruction_level",
     }
 
-    output_path = Path(output_dir) / "turboquant_minimal" / "phase_05_rotation_ablation"
+    output_path = Path(output_dir) / "turboquant_minimal" / "phase_05_rotation_ablation_nearest"
     results_file, stats_file = save_experiment_results(output_path, results_by_method, stats)
 
     print(f"\nResults saved to: {output_path}")
@@ -248,10 +261,12 @@ def run_experiment(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Rotation Ablation")
-    parser.add_argument("--dims", type=int, nargs="+", default=DIMENSIONS)
-    parser.add_argument("--bits", type=int, nargs="+", default=BITWIDTHS)
-    parser.add_argument("--n", type=int, default=1000, help="Number of vectors per dimension")
+    parser = create_experiment_parser("Rotation Ablation")
+    parser.add_argument("--dims", type=positive_int, nargs="+", default=DIMENSIONS)
+    parser.add_argument("--bits", type=positive_int, nargs="+", default=BITWIDTHS)
+    parser.add_argument(
+        "--n", type=positive_int, default=1000, help="Number of vectors per dimension"
+    )
     parser.add_argument(
         "--data-model",
         choices=["sparse", "gaussian"],
@@ -266,4 +281,5 @@ if __name__ == "__main__":
         bitwidths=args.bits,
         n_vectors=args.n,
         data_model=args.data_model,
+        output_dir=args.output_dir,
     )

@@ -1,5 +1,9 @@
 # Phase 5: Gaussianity Analysis and Rotation Ablations
 
+> Historical-result note: preserved rotation-ablation and code-utilization measurements used the
+> legacy floor-assignment uniform quantizer. Corrected runners write to separate `_nearest` output
+> directories; no replacement measurements are claimed here.
+
 ## Introduction
 
 Phase 5 evaluates one of the central assumptions behind TurboQuant Minimal:

@@ -1,43 +1,63 @@
-import torch
-from pathlib import Path
+from __future__ import annotations
+
 from datetime import datetime
-import argparse
+from pathlib import Path
 
-from turboquant_minimal.codec import MinTurboQuant
-from common.metrics import mse, cosine_similarity
-from common.statistics import summarize_experiments
+import torch
+
+from common.cli import create_experiment_parser, positive_int
 from common.io import save_experiment_results
+from common.metrics import cosine_similarity, mse
 from common.plotting import create_rotation_analysis_figures, create_single_run_figure
+from common.statistics import ExperimentMeasurement, ExperimentStats, summarize_experiments
+from turboquant_minimal.codec import MinTurboQuant
 
-def _print_summary(stats):
+
+class RotationResult(ExperimentMeasurement):
+    code_utilization: float
+    logical_storage_bits: int
+    fp32_storage_bits: int
+    compression_ratio: float
+    seed: int | None
+    dims: int
+    n_bits: int
+
+
+def _print_summary(stats: ExperimentStats) -> None:
     """Print human-readable statistical summary to stdout."""
-    n = stats['n_experiments']
+    n = stats["n_experiments"]
 
     print(f"STATISTICAL SUMMARY ({n} experiments)")
-    print(f"{'-'*70}\n")
+    print(f"{'-' * 70}\n")
 
-    cs = stats['cosine_sim']
+    cs = stats["cosine_sim"]
     print("Cosine Similarity:")
     print(f"Mean: {cs['mean']:.6f} +/- {cs['std']:.6f}")
     print(f"Median: {cs['median']:.6f}")
     print(f"Range: [{cs['min']:.6f}, {cs['max']:.6f}]")
     print(f"IQR: [{cs['q25']:.6f}, {cs['q75']:.6f}]")
 
-    ms = stats['mse']
+    ms = stats["mse"]
     print("\nMean Squared Error:")
     print(f"Mean: {ms['mean']:.2e} +/- {ms['std']:.2e}")
     print(f"Median: {ms['median']:.2e}")
     print(f"Range: [{ms['min']:.2e}, {ms['max']:.2e}]")
     print(f"IQR: [{ms['q25']:.2e}, {ms['q75']:.2e}]")
 
-    uc = stats['unique_codes']
-    levels = 2 ** stats['n_bits']
+    uc = stats["unique_codes"]
+    levels = 2 ** stats["n_bits"]
     print(f"\nUnique Codes (out of {levels}):")
     print(f"Mean: {uc['mean']:.1f}")
     print(f"Range: [{uc['min']}, {uc['max']}]")
-    print(f"{'-'*70}\n")
+    print(f"{'-' * 70}\n")
 
-def run_single_experiment(dims=512, n_bits=4, seed=None, verbose=False):
+
+def run_single_experiment(
+    dims: int = 512,
+    n_bits: int = 4,
+    seed: int | None = None,
+    verbose: bool = False,
+) -> RotationResult:
     """Execute a single rotation analysis experiment.
 
     Generates a random vector, encodes via TurboQuant, decodes,
@@ -57,31 +77,40 @@ def run_single_experiment(dims=512, n_bits=4, seed=None, verbose=False):
     mse_val = mse(x_norm, x_hat_norm)
     unique = torch.unique(codes).shape[0]
 
-    levels = 2 ** n_bits
+    levels = 2**n_bits
     code_utilization = unique / levels
     logical_storage_bits = dims * n_bits
     fp32_storage_bits = dims * 32
     compression_ratio = fp32_storage_bits / logical_storage_bits
 
-    metrics = {
-        'cosine_sim': cos_sim,
-        'mse': mse_val,
-        'unique_codes': unique,
-        'code_utilization': code_utilization,
-        'logical_storage_bits': logical_storage_bits,
-        'fp32_storage_bits': fp32_storage_bits,
-        'compression_ratio': compression_ratio,
-        'seed': seed,
-        'dims': dims,
-        'n_bits': n_bits,
-    }
+    metrics = RotationResult(
+        cosine_sim=cos_sim,
+        mse=mse_val,
+        unique_codes=unique,
+        code_utilization=code_utilization,
+        logical_storage_bits=logical_storage_bits,
+        fp32_storage_bits=fp32_storage_bits,
+        compression_ratio=compression_ratio,
+        seed=seed,
+        dims=dims,
+        n_bits=n_bits,
+    )
 
     if verbose:
-        print(f"[seed={seed}] cosine={cos_sim:.6f}, mse={mse_val:.2e}, unique_codes={unique}, util={code_utilization:.4f}")
+        print(
+            f"[seed={seed}] cosine={cos_sim:.6f}, mse={mse_val:.2e}, "
+            f"unique_codes={unique}, util={code_utilization:.4f}"
+        )
 
     return metrics
 
-def run_experimental(dims=512, n_bits=4, n_experiments=20, output_dir='results'):
+
+def run_experimental(
+    dims: int = 512,
+    n_bits: int = 4,
+    n_experiments: int = 20,
+    output_dir: str | Path = "results",
+) -> tuple[dict[str, object], list[RotationResult], Path]:
     """Execute multiple experiments, aggregate statistics, persist, and plot.
 
     Orchestration only. Delegates:
@@ -89,39 +118,43 @@ def run_experimental(dims=512, n_bits=4, n_experiments=20, output_dir='results')
       - persistence -> common.io.save_experiment_results
       - plotting    -> common.plotting.rotation_analysis
     """
-    print(f"\n{'-'*70}")
-    print(f"Experimental Framework: Rotation Analysis")
-    print(f"{'-'*70}")
+    print(f"\n{'-' * 70}")
+    print("Experimental Framework: Rotation Analysis")
+    print(f"{'-' * 70}")
     print(f"Dimensions: {dims}")
     print(f"Quantization bits: {n_bits}")
     print(f"Number of experiments: {n_experiments}")
-    print(f"{'-'*70}\n")
+    print(f"{'-' * 70}\n")
 
-    results = []
+    results: list[RotationResult] = []
     for i in range(n_experiments):
         seed = i
         metrics = run_single_experiment(dims=dims, n_bits=n_bits, seed=seed, verbose=True)
         results.append(metrics)
 
     stats = summarize_experiments(results, dims=dims, n_bits=n_bits, n_experiments=n_experiments)
-    stats['timestamp'] = datetime.now().isoformat()
-
     _print_summary(stats)
+    stats_payload: dict[str, object] = {
+        **stats,
+        "timestamp": datetime.now().isoformat(),
+        "uniform_assignment": "nearest_reconstruction_level",
+    }
 
-    exp_name = f"rotation_analysis_{dims}d_{n_bits}b"
-    output_path = Path(output_dir) / 'turboquant_minimal' / exp_name
+    exp_name = f"rotation_analysis_nearest_{dims}d_{n_bits}b"
+    output_path = Path(output_dir) / "turboquant_minimal" / exp_name
 
-    results_file, stats_file = save_experiment_results(output_path, results, stats)
+    results_file, stats_file = save_experiment_results(output_path, results, stats_payload)
     print(f"Results saved to: {output_path}")
     print(f"  {results_file.name} (all {n_experiments} runs)")
     print(f"  {stats_file.name} (aggregated stats)")
 
-    create_rotation_analysis_figures(results, stats, output_path)
+    create_rotation_analysis_figures(results, stats_payload, output_path)
     print(f"Figures saved to: {output_path}")
 
-    return stats, results, output_path
+    return stats_payload, results, output_path
 
-def main(dims=512, n_bits=4):
+
+def main(dims: int = 512, n_bits: int = 4, output_dir: str | Path = "results") -> None:
     """Single-run diagnostic: encode/decode one vector and produce a 2x2 plot."""
     x = torch.randn(dims)
 
@@ -142,7 +175,7 @@ def main(dims=512, n_bits=4):
     print("cosine: ", cos_sim)
     print("mse: ", mse_val)
 
-    output_path = Path('results/turboquant_minimal/rotation_single_run')
+    output_path = Path(output_dir) / "turboquant_minimal" / "rotation_single_run_nearest"
     output_path.mkdir(parents=True, exist_ok=True)
 
     create_single_run_figure(
@@ -153,23 +186,25 @@ def main(dims=512, n_bits=4):
         cos_sim=cos_sim,
         mse_val=mse_val,
         dims=dims,
-        output_path=output_path / '01_rotation_analysis_single.png',
+        output_path=output_path / "01_rotation_analysis_single.png",
     )
     print(f"Single-run plot saved to: {output_path}")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description='Rotation Analysis Experiment')
-    parser.add_argument('--dims', type=int, default=512, help='Vector dimension')
-    parser.add_argument('--bits', type=int, default=4, help='Quantization bits')
-    parser.add_argument('--single', action='store_true', help='Run single experiment')
-    parser.add_argument('--n', type=int, default=10, help='Number of experiments in framework mode')
+    parser = create_experiment_parser("Rotation Analysis Experiment")
+    parser.add_argument("--dims", type=positive_int, default=512, help="Vector dimension")
+    parser.add_argument("--bits", type=positive_int, default=4, help="Quantization bits")
+    parser.add_argument("--single", action="store_true", help="Run single experiment")
+    parser.add_argument(
+        "--n", type=positive_int, default=10, help="Number of experiments in framework mode"
+    )
 
     args = parser.parse_args()
 
     if args.single:
         print("Running single experiment...")
-        main(args.dims, args.bits)
+        main(args.dims, args.bits, args.output_dir)
     else:
         print("Running experimental framework...")
-        run_experimental(args.dims, args.bits, args.n)
+        run_experimental(args.dims, args.bits, args.n, args.output_dir)

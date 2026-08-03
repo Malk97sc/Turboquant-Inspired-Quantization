@@ -1,5 +1,9 @@
 # Phase 1: Rotation Analysis
 
+> Historical-result note: the preserved measurements used the legacy floor-assignment uniform
+> quantizer. The corrected runner uses nearest-level assignment and writes to a separate `_nearest`
+> output directory; no replacement measurements are claimed here.
+
 ## Introduction
 
 TurboQuant's core claim is that a simple pipeline -- normalize, rotate, quantize -- can achieve near-optimal compression without training. The rotation step is the key enabler: a random orthogonal rotation spreads the coordinates of a normalized vector so that they behave approximately like samples from a Gaussian distribution. This phase establishes the baseline by verifying that the end-to-end pipeline works correctly and measuring its reconstruction quality under a fixed 4-bit uniform quantizer.
@@ -33,7 +37,7 @@ Input vector (d-dimensional)
 Normalize to unit length
     |
     v
-Random orthogonal rotation (QR of Gaussian matrix)
+Random orthogonal rotation (sign-corrected QR of a Gaussian matrix)
     |
     v
 Uniform scalar quantization (4-bit, dimension-scaled range)
@@ -57,14 +61,15 @@ Reconstructed vector
 | Dimension | 512 | 1536 |
 | Bitwidth | 4 | 4 |
 | Quantizer range | Dimension-scaled | Dimension-scaled |
-| Rotation | Random orthogonal (QR) | Random orthogonal (QR) |
+| Rotation | Random orthogonal (sign-corrected QR) | Random orthogonal (sign-corrected QR) |
 | Experiments | 1 | 50 (seeds 0-49) |
 | Vectors | Random Gaussian, normalized | Random Gaussian, normalized |
 
 ### Protocol
 
 1. Generate a random vector $x \sim N(0, I_d)$ and normalize to unit length.
-2. Apply a random orthogonal rotation via QR decomposition of a Gaussian matrix.
+2. Apply a Haar-uniform random orthogonal transform via sign-corrected QR decomposition of a
+   Gaussian matrix.
 3. Quantize each rotated coordinate with the 4-bit uniform quantizer.
 4. Decode by mapping codes back to centroid values and applying the inverse rotation.
 5. Compute reconstruction metrics: cosine similarity, MSE, unique codes.

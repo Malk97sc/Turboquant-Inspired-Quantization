@@ -15,6 +15,8 @@ class CompressedVector:
 
 
 class TurboQuantIndex:
+    """Compression facade for the paper-oriented codec."""
+
     def __init__(self, codec: TurboQuantCodec):
         self.codec = codec
 

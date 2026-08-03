@@ -87,6 +87,10 @@ R \in O(d)
 
 be a random orthogonal matrix sampled from the Haar distribution.
 
+The implementation samples this distribution by applying QR decomposition to a Gaussian matrix
+and correcting each column sign using the corresponding diagonal entry of the triangular factor.
+This removes the QR sign convention's bias and yields a Haar-distributed element of \(O(d)\).
+
 The rotated vector is:
 
 \[
