@@ -1,90 +1,55 @@
-# Phase 8: FAISS Evaluation
+# Phase 8: Rate-Matched FAISS Evaluation
 
-## Introduction
+## Status
 
-Phase 8 moves the evaluation from vector reconstruction to nearest-neighbor
-retrieval. The experiment compares exact FP32 search, native FAISS Product
-Quantization (PQ), Optimized Product Quantization (OPQ), TurboQuant, and
-TurboQuant+ on a common inner-product workload.
+The corrected benchmark infrastructure is complete. New rate-matched measurements have not been
+run or added to the repository as part of the audit remediation.
 
-The reusable implementation is split into FAISS index and measurement
-utilities in `common.faiss_evaluation` and a TurboQuant-specific adapter in
-`turboquant_paper.faiss_index`. The adapter physically packs TurboQuant codes
-and materializes a decoded FP32 `IndexFlatIP` for serving.
+The previously saved Phase 8 artifacts used 16 eight-bit PQ subcodes (128 bits/vector) and four-bit
+TurboQuant coordinates in 128 dimensions (512 bits/vector). That 4x rate difference makes the old
+recall values unsuitable for comparing algorithm quality. The anomalously low PQ Recall@1 cannot
+be interpreted independently of the aggressive 128-bit operating point, synthetic data geometry,
+single seed, and absence of a rate sweep.
 
-## Experimental Setup
+## Corrected design
 
-### Parameters
+`experiments/10_faiss_evaluation.py` now derives PQ parameters from each TurboQuant code budget.
+For the default dimension and eight-bit PQ subcodes:
 
-- Dimension: 128
-- Database vectors: 20,000
-- PQ/OPQ training vectors: 12,000
-- Queries: 400
-- TurboQuant+ calibration vectors: 2,048
-- Synthetic clusters: 128
-- PQ/OPQ configuration: 16 subquantizers at 8 bits
-- TurboQuant configuration: 4 bits per coordinate
-- Search repetitions: 5
-- FAISS threads: 1
-- Random seed: 42
+| TurboQuant bits/coordinate | TurboQuant bits/vector | PQ subquantizers | PQ bits/vector |
+| ---: | ---: | ---: | ---: |
+| 1 | 128 | 16 | 128 |
+| 2 | 256 | 32 | 256 |
+| 4 | 512 | 64 | 512 |
 
-### Dataset
+The runner rejects configurations that cannot be matched exactly or whose subquantizer count does
+not divide the dimension. PQ uses 25 training iterations, matching FAISS’s standard default.
 
-The benchmark uses normalized clustered vectors generated locally. Database
-vectors are sampled around random unit-norm cluster centers, and each query is
-a perturbed database vector. This creates non-trivial local neighborhoods while
-keeping the experiment deterministic and independent of external downloads.
+## Controls and metrics
 
-### Protocol
+- Three independent seeds by default, affecting synthetic data, PQ training, and TurboQuant
+  rotation.
+- At least FAISS's recommended 39 training vectors per OPQ centroid; the default 12,000-vector
+  training set exceeds the 9,984-vector minimum for OPQ's internal eight-bit codebooks.
+- Twenty timed repetitions after warmup by default.
+- Recall@1, Recall@10, and Recall@100 against exact inner-product search.
+- Mean, sample standard deviation, standard error, and Student-t 95% confidence interval.
+- Build time including PQ/OPQ training and TurboQuant quantizer construction.
+- Query preprocessing included in TurboQuant latency.
+- Code payload and resident model/index footprint reported separately.
+- Optional real `.npy` or `.fvecs` database/query pairs.
+- A multi-value `--dims` sweep for synthetic workloads; summaries remain separated by dimension.
 
-1. Build an exact FP32 `IndexFlatIP` and use its top-100 results as ground
-   truth.
-2. Train and populate native FAISS PQ and OPQ indices.
-3. Encode the database with the 4-bit TurboQuant codec and physically pack the
-   scalar codes.
-4. Decode TurboQuant and TurboQuant+ into FAISS `IndexFlatIP` serving views.
-5. Measure Recall@1, Recall@10, Recall@100, batched query latency, build
-   latency, compact storage, and serialized FAISS index size as a stable proxy
-   for the resident footprint.
+## TurboQuant search path
 
-## Results
+The current benchmark searches compact scalar codes with asymmetric inner products. It unpacks
+integer codes but never materializes the entire decoded FP32 database. The reference implementation
+is intended for correctness and memory-methodology evaluation, not as an optimized latency kernel.
+Resident size excludes transient unpacking and score buffers, so peak working memory should be
+measured separately before making deployment claims.
 
-| Method | Recall@1 | Recall@10 | Recall@100 | Search ms/query | Compact MiB | Resident FAISS MiB | Compression vs FP32 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| FP32 | 1.0000 | 1.0000 | 1.0000 | 0.9725 | 9.766 | 9.766 | 1.00x |
-| PQ | 0.1250 | 0.1353 | 0.6693 | 0.2760 | 0.430 | 0.430 | 22.70x |
-| OPQ | 0.1625 | 0.1447 | 0.6741 | 0.2067 | 0.493 | 0.493 | 19.82x |
-| TurboQuant | 1.0000 | 0.4507 | 0.8118 | 0.7894 | 1.221 | 9.766 | 8.00x |
-| TurboQuant+ | 1.0000 | 0.4507 | 0.8118 | 0.8066 | 1.221 | 9.766 | 8.00x |
+## Historical artifacts
 
-TurboQuant encoded the full database in 43.61 ms and decoded it in 24.57 ms.
-TurboQuant+ used a fitted global scale of 0.9985. PQ and OPQ required 7.55 s
-and 47.01 s to train and build, respectively, while the TurboQuant serving view
-was built in about 71 ms without data-dependent quantizer training.
-
-## Key Observations
-
-- TurboQuant preserves the selected nearest neighbor for every query and
-  retains substantially more of the top-10 and top-100 neighborhoods than the
-  tested PQ and OPQ configurations.
-- PQ and OPQ provide the smallest resident indices and the lowest query
-  latency, but their more aggressive compression produces lower recall.
-- The 4-bit TurboQuant representation occupies 1.221 MiB, an 8.00x reduction
-  from FP32 storage.
-- The current TurboQuant FAISS adapter uses a decoded flat serving index. Its
-  compact stored representation is 1.221 MiB, but its resident FAISS index is
-  9.766 MiB. Direct search over packed TurboQuant codes remains an optimization
-  opportunity.
-- TurboQuant and TurboQuant+ have identical recall because TurboQuant+ applies
-  one positive global scale. That scale improves reconstruction norm alignment
-  but cannot change inner-product ranking.
-
-## Conclusion
-
-Phase 8 confirms that TurboQuant's reconstruction quality translates into
-useful nearest-neighbor preservation. It occupies a middle point in this
-benchmark: higher recall than the more compact PQ and OPQ indices, with lower
-stored size than FP32. The decoded FAISS serving view also exposes the main
-remaining systems limitation: realizing the compact storage savings in
-resident search memory requires a distance kernel that consumes packed
-TurboQuant codes directly.
+`results/turboquant_minimal/phase_08_faiss_evaluation/` is preserved unchanged at the data and
+figure level for provenance. Its conclusion carries an audit warning. Corrected runs are written to
+`results/turboquant_minimal/phase_08_faiss_rate_matched/`, preventing accidental overwrite.

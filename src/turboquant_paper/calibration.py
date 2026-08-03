@@ -31,6 +31,10 @@ def fit_norm_correction_scale(
     """Fit a scalar correction that best aligns reconstructed vectors to originals."""
     originals = originals.to(dtype=torch.float32)
     reconstructions = reconstructions.to(dtype=torch.float32)
+    if originals.shape != reconstructions.shape:
+        raise ValueError("originals and reconstructions must have the same shape")
+    if originals.numel() == 0:
+        raise ValueError("calibration tensors must not be empty")
 
     numerator = torch.sum(originals * reconstructions).item()
     denominator = torch.sum(reconstructions * reconstructions).item()

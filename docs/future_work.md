@@ -1,21 +1,40 @@
 # Future Work
 
-## Phase 5: Theory Validation
+The engineering blockers found in the 2026-07 audit are addressed in the current codebase. The
+remaining work depends on new experiments, external data, or specialized performance engineering.
 
-Completed. Gaussianity, rotation ablation, and codebook utilization are documented in the phase 5 reports and results directories.
+## Corrected uniform-baseline reruns
 
-## Phase 6: Bit Packing
+Rerun the affected Phase 1–5 and Phase 7 experiments with nearest-level uniform assignment. Review
+the new `_nearest` artifacts before replacing any historical numerical comparison or conclusion.
 
-Completed. Bit packing is documented in the phase 6 report and results directory, including byte-level savings, padding overhead, and pack/unpack latency.
+## Real-dataset evaluation
 
-## Phase 7: TurboQuant Reproduction
+Run the rate-matched retrieval benchmark on appropriately licensed image and embedding datasets.
+The benchmark accepts `.npy` and `.fvecs` database/query matrices; this repository intentionally
+does not download or redistribute third-party data automatically.
 
-Completed. The TurboQuant reproduction study compares the minimal implementation, Lloyd-Max, TurboQuant, and TurboQuant+ across Gaussian and sparse sources, and documents the calibrated norm-correction effect.
+## Independent baselines
 
-## Phase 8: FAISS Evaluation
+Implement and validate RaBitQ from its primary specification before adding comparative results.
+Avoid a placeholder baseline or numbers transcribed from a paper because neither would constitute
+a controlled reproduction.
 
-Completed. The FAISS evaluation compares FP32, PQ, OPQ, TurboQuant, and TurboQuant+ on a controlled clustered retrieval workload. It documents Recall@1/10/100, query latency, compact storage, resident index memory, and the current decoded-index serving tradeoff.
+## Optimized compact search
 
-## Phase 9: Paper Reproduction
+The implemented asymmetric distance path operates on packed TurboQuant codes and avoids a decoded
+FP32 database. Its PyTorch loop is a correctness-oriented reference. A native FAISS distance
+computer, vectorized CPU kernel, or accelerator implementation is required for credible production
+latency claims.
 
-Recreate the main experimental claims from the TurboQuant paper under controlled conditions. This should serve as the final validation step for both implementation correctness and empirical consistency.
+## Paper-scale reproduction
+
+Use `experiments/11_paper_reproduction.py` to validate implemented scalar-quantization components.
+A full reproduction additionally requires the paper’s exact datasets, preprocessing, baselines,
+index settings, hardware disclosure, and named figure/table protocols. Until then, generated
+reports explicitly use the term “component reproduction.”
+
+## Distribution licensing
+
+Before public distribution, the repository owner must select and add an explicit software license
+and confirm citation metadata. Those are ownership decisions and are not inferred by the codebase.

@@ -1,5 +1,9 @@
 # Phase 2 Bitwidth Study -- Conclusion
 
+> **Archived legacy result:** this run used floor assignment for uniform quantization. The corrected
+> nearest-level runner writes to a separate `_nearest` directory, so these values remain provenance
+> artifacts rather than measurements of the current implementation.
+
 - **Configuration:** 1536-dimensional normalized random vectors
 - **Sample size:** 1000 vectors evaluated at each bitwidth
 - **Bitwidths:** 2, 3, 4, 5, 6, 8

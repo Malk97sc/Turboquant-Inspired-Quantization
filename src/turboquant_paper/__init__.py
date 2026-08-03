@@ -1,3 +1,5 @@
+"""Paper-oriented TurboQuant codecs, quantizers, calibration, and index abstractions."""
+
 from .beta_distribution import build_beta_lloyd_max, coordinate_pdf
 from .calibration import build_tq_quantizer, fit_norm_correction_scale
 from .codec import CodecResult, TurboQuantCodec, TurboQuantPlusCodec

@@ -1,5 +1,8 @@
 # Phase 3 Dimension Scaling -- Conclusion
 
+> **Archived legacy result:** reconstruction metrics in this run used floor assignment for uniform
+> quantization. The corrected nearest-level runner writes to a separate `_nearest` directory.
+
 - **Configuration:** 128, 256, 512, 768, 1024, 1536, 3072-dimensional normalized random vectors
 - **Sample size:** 1000 vectors evaluated at each dimension
 - **Bitwidth:** 4

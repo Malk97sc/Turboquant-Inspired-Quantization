@@ -1,5 +1,11 @@
 # Phase 8 FAISS Evaluation -- Conclusion
 
+> **Archived exploratory result:** this run is not rate matched. PQ/OPQ use 128 nominal code bits
+> per vector while TurboQuant uses 512. It also uses one seed and five timing repetitions. The
+> values below are preserved for provenance and must not be interpreted as evidence that one
+> algorithm is superior. Run `experiments/10_faiss_evaluation.py` for the corrected multi-seed,
+> rate-matched protocol; new outputs are written to a separate directory.
+
 - **Dimension:** 128
 - **Database vectors:** 20000
 - **Training vectors:** 12000

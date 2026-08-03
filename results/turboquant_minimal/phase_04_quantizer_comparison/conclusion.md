@@ -1,5 +1,9 @@
 # Phase 4 Quantizer Comparison -- Conclusion
 
+> **Archived legacy result:** the uniform baseline in this run used floor assignment. The corrected
+> nearest-level runner writes to a separate `_nearest` directory; these values must not be used to
+> characterize the current uniform quantizer.
+
 - **Configuration:** 1536-dimensional normalized random vectors
 - **Sample size:** 1000 evaluation vectors per bitwidth
 - **Calibration set:** 256 normalized random vectors

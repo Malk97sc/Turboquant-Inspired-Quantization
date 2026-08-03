@@ -1,5 +1,8 @@
 # Phase 5 Rotation Ablation -- Conclusion
 
+> **Archived legacy result:** this run used floor assignment for uniform quantization. The corrected
+> nearest-level runner writes to a separate `_nearest` directory.
+
 - **Configuration:** normalized sparse vectors with uniform scalar quantization
 - **Sample size:** 1000 vectors evaluated at each dimension and bitwidth
 - **Dimensions:** 128, 256, 512, 768, 1024, 1536

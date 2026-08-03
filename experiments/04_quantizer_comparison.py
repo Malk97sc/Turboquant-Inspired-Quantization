@@ -1,12 +1,14 @@
 from __future__ import annotations
 
-import argparse
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
+from typing import Any, TypedDict
 
 import numpy as np
 import torch
 
+from common.cli import create_experiment_parser, positive_int
 from common.io import save_experiment_results
 from common.metrics import cosine_similarity, mse, relative_l2_error
 from common.plotting import create_quantizer_comparison_figures
@@ -17,6 +19,15 @@ from turboquant_paper.lloyd_max import LloydMaxQuantizer
 
 BITWIDTHS = [2, 3, 4, 5, 6, 8]
 METHODS = ["uniform", "lloyd_max_gaussian", "lloyd_max_learned"]
+
+
+class QuantizerResult(TypedDict):
+    cosine_sim: float
+    mse: float
+    relative_l2_error: float
+    unique_codes: int
+    code_utilization: float
+    compression_ratio: float
 
 
 def _generate_dataset(n_vectors: int, dims: int, seed: int) -> list[torch.Tensor]:
@@ -37,7 +48,7 @@ def _fit_quantizer(
     rotation_seed: int,
     calibration_dataset: list[torch.Tensor] | None,
     sample_limit: int = 100_000,
-):
+) -> LloydMaxQuantizer | None:
     sigma = 1.0 / np.sqrt(dims)
     min_val = -4.0 * sigma
     max_val = 4.0 * sigma
@@ -90,7 +101,7 @@ def _build_codec(
     dims: int,
     rotation_seed: int,
     calibration_dataset: list[torch.Tensor] | None,
-):
+) -> MinTurboQuant:
     quantizer = _fit_quantizer(
         method=method,
         bits=bits,
@@ -108,9 +119,11 @@ def _build_codec(
     )
 
 
-def _evaluate_codec(codec, dataset: list[torch.Tensor], dims: int, bits: int):
-    results = []
-    levels = 2 ** bits
+def _evaluate_codec(
+    codec: MinTurboQuant, dataset: Sequence[torch.Tensor], dims: int, bits: int
+) -> list[QuantizerResult]:
+    results: list[QuantizerResult] = []
+    levels = 2**bits
 
     for vector in dataset:
         codes = codec.encode(vector)
@@ -133,8 +146,10 @@ def _evaluate_codec(codec, dataset: list[torch.Tensor], dims: int, bits: int):
     return results
 
 
-def _summarize_method_results(results_by_bits: dict[int, list[dict[str, float]]]):
-    summary = {}
+def _summarize_method_results(
+    results_by_bits: dict[int, list[QuantizerResult]],
+) -> dict[str, Any]:
+    summary: dict[str, Any] = {}
 
     for bits, results in results_by_bits.items():
         summary[str(bits)] = {
@@ -153,10 +168,10 @@ def _summarize_method_results(results_by_bits: dict[int, list[dict[str, float]]]
     return summary
 
 
-def _extract_quantizer_profile(codec, bits: int):
+def _extract_quantizer_profile(codec: MinTurboQuant, bits: int) -> dict[str, Any]:
     quantizer = codec.quantizer
     if hasattr(quantizer, "to_dict"):
-        profile = quantizer.to_dict()
+        profile: dict[str, Any] = quantizer.to_dict()
     else:
         profile = {
             "type": "unknown",
@@ -173,7 +188,7 @@ def _extract_quantizer_profile(codec, bits: int):
     }
 
 
-def _print_summary(stats):
+def _print_summary(stats: dict[str, Any]) -> None:
     print(f"\n{'-' * 70}")
     print("STATISTICAL SUMMARY")
     print(f"{'-' * 70}")
@@ -195,8 +210,8 @@ def run_experiment(
     dims: int = 1536,
     n_vectors: int = 1000,
     n_calibration_vectors: int = 256,
-    output_dir: str = "results",
-):
+    output_dir: str | Path = "results",
+) -> tuple[dict[str, Any], dict[str, dict[int, list[QuantizerResult]]], Path]:
     print("-" * 70)
     print("Experimental Framework: Quantizer Comparison")
     print("-" * 70)
@@ -211,8 +226,8 @@ def run_experiment(
     calibration_dataset = _generate_dataset(n_vectors=n_calibration_vectors, dims=dims, seed=7)
     rotation_seed = 42
 
-    results_by_method = {}
-    quantizer_profiles = {}
+    results_by_method: dict[str, dict[int, list[QuantizerResult]]] = {}
+    quantizer_profiles: dict[str, dict[str, dict[str, Any]]] = {}
 
     for method in METHODS:
         print(f"\nEvaluating method: {method.replace('_', ' ')}")
@@ -246,9 +261,10 @@ def run_experiment(
         "methods_stats": methods_stats,
         "quantizer_profiles": quantizer_profiles,
         "timestamp": datetime.now().isoformat(),
+        "uniform_assignment": "nearest_reconstruction_level",
     }
 
-    output_path = Path(output_dir) / "turboquant_minimal" / "phase_04_quantizer_comparison"
+    output_path = Path(output_dir) / "turboquant_minimal" / "phase_04_quantizer_comparison_nearest"
 
     results_file, stats_file = save_experiment_results(output_path, results_by_method, stats)
 
@@ -265,12 +281,12 @@ def run_experiment(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Quantizer Comparison")
-    parser.add_argument("--dims", type=int, default=1536)
-    parser.add_argument("--n", type=int, default=1000, help="Number of evaluation vectors")
+    parser = create_experiment_parser("Quantizer Comparison")
+    parser.add_argument("--dims", type=positive_int, default=1536)
+    parser.add_argument("--n", type=positive_int, default=1000, help="Number of evaluation vectors")
     parser.add_argument(
         "--n-calibration",
-        type=int,
+        type=positive_int,
         default=256,
         help="Number of calibration vectors for learned Lloyd-Max fitting",
     )
@@ -281,4 +297,5 @@ if __name__ == "__main__":
         dims=args.dims,
         n_vectors=args.n,
         n_calibration_vectors=args.n_calibration,
+        output_dir=args.output_dir,
     )

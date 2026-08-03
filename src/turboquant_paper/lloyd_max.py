@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import torch
@@ -11,9 +12,12 @@ class LloydMaxFitState:
     boundaries: torch.Tensor
     iterations: int
     converged: bool
+    distortions: tuple[float, ...]
 
 
 class LloydMaxQuantizer:
+    """Scalar Lloyd-Max quantizer fitted from a Gaussian density or weighted samples."""
+
     def __init__(
         self,
         bits: int,
@@ -24,6 +28,10 @@ class LloydMaxQuantizer:
         boundaries: torch.Tensor | None = None,
         source: str = "learned",
     ):
+        if not 1 <= bits <= 16:
+            raise ValueError("bits must be between 1 and 16")
+        if not math.isfinite(min_val) or not math.isfinite(max_val) or min_val >= max_val:
+            raise ValueError("min_val and max_val must be finite and strictly increasing")
         self.bits = int(bits)
         self.levels = 1 << self.bits
         self.min_val = float(min_val)
@@ -52,6 +60,8 @@ class LloydMaxQuantizer:
         max_iter: int = 100,
         tol: float = 1e-6,
     ) -> LloydMaxQuantizer:
+        if sigma <= 0 or not math.isfinite(sigma):
+            raise ValueError("sigma must be finite and positive")
         min_val = float(-4.0 * sigma if min_val is None else min_val)
         max_val = float(4.0 * sigma if max_val is None else max_val)
         quantizer = cls(bits, min_val, max_val, source="gaussian")
@@ -92,6 +102,8 @@ class LloydMaxQuantizer:
         max_iter: int = 100,
         tol: float = 1e-6,
     ) -> LloydMaxFitState:
+        if sigma <= 0 or not math.isfinite(sigma):
+            raise ValueError("sigma must be finite and positive")
         grid = torch.linspace(self.min_val, self.max_val, grid_size)
         weights = torch.exp(-0.5 * (grid / sigma) ** 2)
         return self._fit_weighted(grid, weights, max_iter=max_iter, tol=tol)
@@ -105,20 +117,32 @@ class LloydMaxQuantizer:
         sample_weights: torch.Tensor | None = None,
     ) -> LloydMaxFitState:
         values = samples.reshape(-1).to(dtype=torch.float32).clamp(self.min_val, self.max_val)
+        if values.numel() == 0:
+            raise ValueError("samples must not be empty")
 
         if sample_weights is None:
             weights = torch.ones_like(values)
         else:
             weights = sample_weights.reshape(-1).to(dtype=torch.float32)
+            if weights.shape != values.shape:
+                raise ValueError("sample_weights must match the flattened sample shape")
+            if torch.any(weights < 0) or not torch.any(weights > 0):
+                raise ValueError("sample_weights must be non-negative with a positive sum")
 
         return self._fit_weighted(values, weights, max_iter=max_iter, tol=tol)
 
     def encode(self, x: torch.Tensor) -> torch.Tensor:
+        if not torch.isfinite(x).all():
+            raise ValueError("values must be finite")
         values = x.to(dtype=torch.float32).clamp(self.min_val, self.max_val)
         codes = torch.bucketize(values, self.boundaries[1:-1], right=False)
         return codes.to(dtype=torch.long)
 
     def decode(self, codes: torch.Tensor) -> torch.Tensor:
+        if codes.is_floating_point() or codes.dtype == torch.bool:
+            raise TypeError("codes must use an integer dtype")
+        if codes.numel() and (torch.any(codes < 0) or torch.any(codes >= self.levels)):
+            raise ValueError("codes contain a value outside the quantizer range")
         return self.centroids[codes.to(dtype=torch.long)]
 
     def reconstruction_levels(self) -> torch.Tensor:
@@ -154,6 +178,12 @@ class LloydMaxQuantizer:
 
         centroids = self.centroids.clone()
         converged = False
+        distortions: list[float] = []
+
+        if max_iter <= 0:
+            raise ValueError("max_iter must be positive")
+        if tol < 0:
+            raise ValueError("tol must be non-negative")
 
         for _iteration in range(1, max_iter + 1):
             boundaries = self._centroids_to_boundaries(centroids)
@@ -167,6 +197,9 @@ class LloydMaxQuantizer:
             new_centroids = centroids.clone()
             valid = weight_sums > 0
             new_centroids[valid] = weighted_sums[valid] / weight_sums[valid]
+
+            distortion = torch.sum(weights * (values - new_centroids[assignments]) ** 2)
+            distortions.append(float((distortion / torch.sum(weights)).item()))
 
             new_centroids = torch.sort(new_centroids).values
             max_delta = torch.max(torch.abs(new_centroids - centroids)).item()
@@ -184,6 +217,7 @@ class LloydMaxQuantizer:
             boundaries=boundaries.clone(),
             iterations=_iteration,
             converged=converged,
+            distortions=tuple(distortions),
         )
         return self.fit_state
 

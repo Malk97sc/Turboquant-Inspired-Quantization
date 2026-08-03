@@ -1,5 +1,9 @@
 # TurboQuant Minimal Project Overview
 
+> **Historical uniform-baseline note:** Phase 1–5 and Phase 7 measurements involving the uniform
+> quantizer used the legacy floor-assignment rule. The corrected nearest-level implementation writes
+> to separate `_nearest` directories; no replacement measurements are claimed here.
+
 TurboQuant Minimal is organized as a research-first evaluation of rotation-assisted uniform quantization. The project validates the compression pipeline empirically before extending it to more advanced quantizers.
 
 ## Phase 1: Rotation Analysis
@@ -35,6 +39,18 @@ Artifacts:
 - [Detailed results](phase_03_dimension_scaling/detailed_results.json)
 - [Figures](phase_03_dimension_scaling/figures/)
 
+## Phase 4: Quantizer Comparison
+
+Phase 4 compares the uniform baseline with Gaussian and sample-fitted Lloyd–Max scalar quantizers
+at fixed rates. The archived report contains the original measurements and their limitations.
+
+Artifacts:
+
+- [Conclusion](phase_04_quantizer_comparison/conclusion.md)
+- [Statistics](phase_04_quantizer_comparison/statistics_summary.json)
+- [Detailed results](phase_04_quantizer_comparison/detailed_results.json)
+- [Figures](phase_04_quantizer_comparison/figures/)
+
 ## Phase 5: Theory Validation
 
 Phase 5 validates the source-model assumptions behind TurboQuant Minimal and isolates the role of random rotation. The Gaussianity analysis confirms the $N(0, 1/d)$ coordinate law, the rotation ablation shows that rotation improves reconstruction for sparse structured inputs, and the codebook utilization study shows that sparse inputs only approach balanced code usage after rotation.
@@ -66,7 +82,10 @@ Artifacts:
 
 ## Phase 8: FAISS Evaluation
 
-Phase 8 measures downstream retrieval behavior with FAISS rather than reconstruction quality alone. On a 20,000-vector clustered benchmark, 4-bit TurboQuant preserves Recall@1 at 1.0000, reaches Recall@10 of 0.4507 and Recall@100 of 0.8118, and reduces the compact representation by 8.00x relative to FP32. PQ and OPQ use less resident memory and search faster, but produce substantially lower recall in this configuration.
+The archived Phase 8 run measured downstream retrieval behavior with FAISS, but it allocated 128
+bits/vector to PQ/OPQ and 512 bits/vector to TurboQuant. Its numerical artifacts are retained for
+provenance, not as a valid algorithm comparison. The corrected benchmark now performs an exactly
+rate-matched sweep over multiple seeds and writes new results to a separate directory.
 
 Artifacts:
 
@@ -77,4 +96,6 @@ Artifacts:
 
 ## Next Steps
 
-The remaining roadmap item is the controlled paper reproduction in phase 9.
+The Phase 9 component-reproduction runner is implemented. Full paper reproduction still requires
+external datasets, RaBitQ, and paper-specific production kernels; no results are fabricated for
+those missing components.

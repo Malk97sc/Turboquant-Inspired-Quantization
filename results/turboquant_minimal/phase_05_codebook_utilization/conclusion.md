@@ -1,5 +1,8 @@
 # Phase 5 Codebook Utilization Study -- Conclusion
 
+> **Archived legacy result:** this run used floor assignment for uniform quantization. The corrected
+> nearest-level runner writes to a separate `_nearest` directory.
+
 - **Configuration:** 1536-dimensional normalized vectors
 - **Sample size:** 1000 vectors per source and method
 - **Bitwidths:** 2, 3, 4, 5, 6, 8

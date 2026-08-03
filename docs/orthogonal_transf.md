@@ -260,6 +260,10 @@ $$
 
 be sampled uniformly from the orthogonal group. 
 
+In code, Gaussian QR decomposition is followed by diagonal sign correction. The correction is
+required because the raw QR factorization uses a sign convention; the corrected matrix follows the
+Haar distribution on $O(d)$.
+
 For a fixed unit vector
 
 $$
