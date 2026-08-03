@@ -331,7 +331,11 @@ R
 \mathrm{Haar}(O(d))
 \]
 
-be sampled uniformly from the orthogonal group. 
+be sampled uniformly from the orthogonal group.
+
+In the implementation, Gaussian QR decomposition is followed by diagonal sign correction. This
+removes the raw factorization's sign-convention bias and produces the Haar distribution on
+\(O(d)\).
 
 For a fixed unit vector
 

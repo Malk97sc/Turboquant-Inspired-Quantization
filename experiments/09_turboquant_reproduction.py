@@ -1,11 +1,13 @@
 from __future__ import annotations
 
-import argparse
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
+from typing import Any, cast
 
 import torch
 
+from common.cli import create_experiment_parser, positive_int
 from common.io import save_experiment_results
 from common.metrics import cosine_similarity, mse, relative_l2_error
 from common.plotting import create_turboquant_reproduction_figures
@@ -21,11 +23,17 @@ DEFAULT_N_VECTORS = 1000
 DEFAULT_N_CALIBRATION = 256
 ROTATION_SEED = 42
 
+type CodecResult = dict[str, float]
+type ResultsByBit = dict[int, list[CodecResult]]
+type ResultsByDimension = dict[int, ResultsByBit]
+type RawResults = dict[str, dict[str, ResultsByDimension]]
+
 
 def _generate_gaussian_dataset(n_vectors: int, dims: int, seed: int) -> torch.Tensor:
     generator = torch.Generator().manual_seed(seed)
     vectors = torch.randn(n_vectors, dims, generator=generator)
-    return vectors / torch.linalg.vector_norm(vectors, dim=1, keepdim=True)
+    normalized: torch.Tensor = vectors / torch.linalg.vector_norm(vectors, dim=1, keepdim=True)
+    return normalized
 
 
 def _generate_sparse_dataset(n_vectors: int, dims: int, seed: int) -> torch.Tensor:
@@ -38,7 +46,8 @@ def _generate_sparse_dataset(n_vectors: int, dims: int, seed: int) -> torch.Tens
         values = torch.randn(active, generator=generator)
         vectors[row, indices] = values
 
-    return vectors / torch.linalg.vector_norm(vectors, dim=1, keepdim=True)
+    normalized: torch.Tensor = vectors / torch.linalg.vector_norm(vectors, dim=1, keepdim=True)
+    return normalized
 
 
 def _generate_dataset(n_vectors: int, dims: int, seed: int, data_model: str) -> torch.Tensor:
@@ -65,12 +74,12 @@ def _evaluate_codec(
     bits: int,
     *,
     norm_scale: float | None = None,
-) -> list[dict[str, float]]:
+) -> list[CodecResult]:
     codes = codec.encode(dataset)
     reconstructions = codec.decode(codes, norm_scale=norm_scale)
 
     levels = 1 << bits
-    results = []
+    results: list[CodecResult] = []
 
     for vector, reconstruction, code_row in zip(dataset, reconstructions, codes, strict=True):
         unique_codes = torch.unique(code_row).shape[0]
@@ -91,8 +100,8 @@ def _evaluate_codec(
     return results
 
 
-def _summarize_bitwidth_results(results_by_bits: dict[int, list[dict[str, float]]]) -> dict:
-    summary = {}
+def _summarize_bitwidth_results(results_by_bits: ResultsByBit) -> dict[str, Any]:
+    summary: dict[str, Any] = {}
 
     for bits, results in results_by_bits.items():
         summary[str(bits)] = {
@@ -116,16 +125,16 @@ def _summarize_bitwidth_results(results_by_bits: dict[int, list[dict[str, float]
 
 
 def _merge_bitwidth_results(
-    results_by_dim: dict[int, dict[int, list[dict[str, float]]]],
+    results_by_dim: ResultsByDimension,
     bits: int,
-) -> list[dict[str, float]]:
-    merged: list[dict[str, float]] = []
+) -> list[CodecResult]:
+    merged: list[CodecResult] = []
     for dim_results in results_by_dim.values():
         merged.extend(dim_results[bits])
     return merged
 
 
-def _summarize_method_results(results_by_dim: dict[int, dict[int, list[dict[str, float]]]]) -> dict:
+def _summarize_method_results(results_by_dim: ResultsByDimension) -> dict[str, Any]:
     return {
         str(dim): _summarize_bitwidth_results(results_by_bits)
         for dim, results_by_bits in results_by_dim.items()
@@ -141,7 +150,7 @@ def _compute_norm_scales(
     return fit_norm_correction_scale(calibration_dataset, calibration_reconstructions)
 
 
-def _print_summary(stats: dict) -> None:
+def _print_summary(stats: dict[str, Any]) -> None:
     print(f"\n{'-' * 70}")
     print("STATISTICAL SUMMARY")
     print(f"{'-' * 70}")
@@ -160,7 +169,7 @@ def _print_summary(stats: dict) -> None:
                 )
 
 
-def _write_conclusion(stats: dict, output_path: Path) -> None:
+def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
     reference_dim = max(stats["dimensions"])
     reference_bits = 4 if 4 in stats["bitwidths"] else stats["bitwidths"][0]
     method_labels = {
@@ -170,8 +179,11 @@ def _write_conclusion(stats: dict, output_path: Path) -> None:
         "turboquant_plus": "TurboQuant+",
     }
 
-    def _reference_result(source: str, method: str) -> dict:
-        return stats["dimension_stats"][source][method][str(reference_dim)][str(reference_bits)]
+    def _reference_result(source: str, method: str) -> dict[str, Any]:
+        return cast(
+            dict[str, Any],
+            stats["dimension_stats"][source][method][str(reference_dim)][str(reference_bits)],
+        )
 
     def _reference_row(source: str, method: str) -> str:
         result = _reference_result(source, method)
@@ -183,6 +195,32 @@ def _write_conclusion(stats: dict, output_path: Path) -> None:
             f"{result['reconstruction_norm']['mean']:.4f} | "
             f"{result['norm_scale']['mean']:.4f} |"
         )
+
+    required_bitwidths = {2, 4, 8}
+    if set(stats["bitwidths"]) != required_bitwidths:
+        lines = [
+            "# Phase 7 TurboQuant Component Comparison -- Parameterized Run",
+            "",
+            f"Dimensions: {', '.join(str(dim) for dim in stats['dimensions'])}",
+            f"Bitwidths: {', '.join(str(bits) for bits in stats['bitwidths'])}",
+            "",
+            f"## Reference Summary at d = {reference_dim}, {reference_bits} Bits",
+            "",
+            "| Source | Method | MSE | Cosine Similarity | Relative L2 | "
+            "Reconstruction Norm | Norm Scale |",
+            "| --- | --- | ---: | ---: | ---: | ---: | ---: |",
+            *[
+                _reference_row(source, method)
+                for source in ("gaussian", "sparse")
+                for method in stats["methods"]
+            ],
+            "",
+            "This parameterized run reports measured values only. The detailed default-protocol "
+            "interpretation requires the complete 2/4/8-bit sweep.",
+            "",
+        ]
+        (output_path / "conclusion.md").write_text("\n".join(lines), encoding="utf-8")
+        return
 
     aggregate = stats["results_stats"]
     gaussian_uniform_2 = aggregate["gaussian"]["uniform"]["2"]
@@ -379,12 +417,12 @@ def _write_conclusion(stats: dict, output_path: Path) -> None:
 
 
 def run_experiment(
-    dimensions: list[int] = DIMENSIONS,
-    bitwidths: list[int] = BITWIDTHS,
+    dimensions: Sequence[int] = DIMENSIONS,
+    bitwidths: Sequence[int] = BITWIDTHS,
     n_vectors: int = DEFAULT_N_VECTORS,
     n_calibration_vectors: int = DEFAULT_N_CALIBRATION,
-    output_dir: str = "results",
-):
+    output_dir: str | Path = "results",
+) -> tuple[dict[str, Any], RawResults, Path]:
     print("-" * 70)
     print("Experimental Framework: TurboQuant Reproduction")
     print("-" * 70)
@@ -396,7 +434,7 @@ def run_experiment(
     print(f"Methods: {METHODS}")
     print("-" * 70)
 
-    raw_results = {model: {method: {} for method in METHODS} for model in DATA_MODELS}
+    raw_results: RawResults = {model: {method: {} for method in METHODS} for model in DATA_MODELS}
     norm_scales: dict[str, dict[str, dict[str, float]]] = {
         model: {method: {} for method in METHODS} for model in DATA_MODELS
     }
@@ -467,7 +505,7 @@ def run_experiment(
         for model in DATA_MODELS
     }
 
-    stats = {
+    stats: dict[str, Any] = {
         "timestamp": datetime.now().isoformat(),
         "dimensions": dimensions,
         "bitwidths": bitwidths,
@@ -479,9 +517,12 @@ def run_experiment(
         "norm_scales": norm_scales,
         "results_stats": results_stats,
         "dimension_stats": dimension_stats,
+        "uniform_assignment": "nearest_reconstruction_level",
     }
 
-    output_path = Path(output_dir) / "turboquant_minimal" / "phase_07_turboquant_reproduction"
+    output_path = (
+        Path(output_dir) / "turboquant_minimal" / "phase_07_turboquant_reproduction_nearest"
+    )
     results_file, stats_file = save_experiment_results(
         output_path,
         raw_results,
@@ -503,11 +544,11 @@ def run_experiment(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="TurboQuant Reproduction")
-    parser.add_argument("--dims", type=int, nargs="+", default=DIMENSIONS)
-    parser.add_argument("--bits", type=int, nargs="+", default=BITWIDTHS)
-    parser.add_argument("--n", type=int, default=DEFAULT_N_VECTORS)
-    parser.add_argument("--n-calibration", type=int, default=DEFAULT_N_CALIBRATION)
+    parser = create_experiment_parser("TurboQuant Reproduction")
+    parser.add_argument("--dims", type=positive_int, nargs="+", default=DIMENSIONS)
+    parser.add_argument("--bits", type=positive_int, nargs="+", default=BITWIDTHS)
+    parser.add_argument("--n", type=positive_int, default=DEFAULT_N_VECTORS)
+    parser.add_argument("--n-calibration", type=positive_int, default=DEFAULT_N_CALIBRATION)
 
     args = parser.parse_args()
 
@@ -516,4 +557,5 @@ if __name__ == "__main__":
         bitwidths=args.bits,
         n_vectors=args.n,
         n_calibration_vectors=args.n_calibration,
+        output_dir=args.output_dir,
     )

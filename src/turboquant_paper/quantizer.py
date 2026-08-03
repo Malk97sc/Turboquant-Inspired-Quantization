@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import math
 
-from turboquant_minimal.quantizer import UniformQuantizer
+from common.quantization import UniformQuantizer
 
 from .beta_distribution import build_beta_lloyd_max
 from .lloyd_max import LloydMaxQuantizer

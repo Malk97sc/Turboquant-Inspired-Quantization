@@ -1,5 +1,9 @@
 # TurboQuant Rotation Analysis -- Experimental Report
 
+> **Archived legacy result:** this run used floor assignment for uniform quantization. The corrected
+> nearest-level runner writes to a separate `_nearest` directory, so these values remain provenance
+> artifacts rather than measurements of the current implementation.
+
 - **Configuration:** 1536-dimensional vectors, 4-bit uniform quantization
 
 - **Sample size:** 50 independent experiments (seeds 0-49)

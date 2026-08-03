@@ -1,14 +1,16 @@
 from __future__ import annotations
 
-import argparse
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 from time import perf_counter
+from typing import Any
 
 import numpy as np
 import torch
 
 from common.bit_packing import pack_code_row, packed_byte_length, unpack_code_row
+from common.cli import create_experiment_parser, positive_int
 from common.io import save_experiment_results
 from common.plotting import create_bit_packing_figures
 from common.statistics import compute_distribution_stats, compute_integer_stats
@@ -41,7 +43,7 @@ def _generate_code_matrix(n_vectors: int, dims: int, bits: int, seed: int) -> to
     return torch.randint(0, levels, (n_vectors, dims), generator=generator, dtype=torch.uint8)
 
 
-def _measure_pack_unpack(codes: torch.Tensor, bits: int) -> dict[str, object]:
+def _measure_pack_unpack(codes: torch.Tensor, bits: int) -> dict[str, Any]:
     codes_np = codes.cpu().numpy()
     dims = codes_np.shape[1]
     ideal_bytes_per_vector = dims * bits / 8.0
@@ -92,8 +94,10 @@ def _measure_pack_unpack(codes: torch.Tensor, bits: int) -> dict[str, object]:
     }
 
 
-def _summarize_results(results_by_bits: dict[int, dict[int, list[dict[str, object]]]]) -> dict:
-    summary = {}
+def _summarize_results(
+    results_by_bits: dict[int, dict[int, list[dict[str, Any]]]],
+) -> dict[str, Any]:
+    summary: dict[str, Any] = {}
     for bits, results_by_dim in results_by_bits.items():
         summary[str(bits)] = {}
         for dim, results in results_by_dim.items():
@@ -115,7 +119,7 @@ def _summarize_results(results_by_bits: dict[int, dict[int, list[dict[str, objec
     return summary
 
 
-def _print_summary(stats: dict[str, object]) -> None:
+def _print_summary(stats: dict[str, Any]) -> None:
     print(f"\n{'-' * 70}")
     print("STATISTICAL SUMMARY")
     print(f"{'-' * 70}")
@@ -133,7 +137,7 @@ def _print_summary(stats: dict[str, object]) -> None:
             )
 
 
-def _write_conclusion(stats: dict[str, object], output_path: Path) -> None:
+def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
     available_dimensions = set(stats["dimensions"])
     representative_dims = [dim for dim in (128, 1536, 1537) if dim in available_dimensions]
     if not representative_dims:
@@ -150,6 +154,26 @@ def _write_conclusion(stats: dict[str, object], output_path: Path) -> None:
             f"{dim_stats['pack_latency_us']['mean']:.2f} | "
             f"{dim_stats['unpack_latency_us']['mean']:.2f} |"
         )
+
+    required_bitwidths = {2, 4, 8}
+    if set(stats["bitwidths"]) != required_bitwidths:
+        lines = [
+            "# Phase 6 Bit Packing -- Parameterized Run",
+            "",
+            f"Dimensions: {', '.join(str(dim) for dim in stats['dimensions'])}",
+            f"Bitwidths: {', '.join(str(bits) for bits in stats['bitwidths'])}",
+            "",
+            "| Bitwidth | Dimension | Packed Bytes / Vector | Compression vs uint8 | "
+            "Compression vs FP32 | Padding Overhead % | Pack us / vec | Unpack us / vec |",
+            "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+            *[_row(str(bits), dim) for bits in stats["bitwidths"] for dim in representative_dims],
+            "",
+            "This parameterized run reports measured values only. The detailed default-protocol "
+            "interpretation requires the complete 2/4/8-bit sweep.",
+            "",
+        ]
+        (output_path / "conclusion.md").write_text("\n".join(lines), encoding="utf-8")
+        return
 
     aggregate = {}
     for bits in stats["bitwidths"]:
@@ -324,11 +348,11 @@ def _write_conclusion(stats: dict[str, object], output_path: Path) -> None:
 
 
 def run_experiment(
-    dimensions: list[int] = DIMENSIONS,
-    bitwidths: list[int] = BITWIDTHS,
+    dimensions: Sequence[int] = DIMENSIONS,
+    bitwidths: Sequence[int] = BITWIDTHS,
     n_vectors: int = DEFAULT_N_VECTORS,
-    output_dir: str = "results",
-):
+    output_dir: str | Path = "results",
+) -> tuple[dict[str, Any], dict[int, dict[int, list[dict[str, Any]]]], Path]:
     print("-" * 70)
     print("Experimental Framework: Bit Packing")
     print("-" * 70)
@@ -337,9 +361,7 @@ def run_experiment(
     print(f"Vectors per dimension: {n_vectors}")
     print("-" * 70)
 
-    results_by_bits: dict[int, dict[int, list[dict[str, object]]]] = {
-        bits: {} for bits in bitwidths
-    }
+    results_by_bits: dict[int, dict[int, list[dict[str, Any]]]] = {bits: {} for bits in bitwidths}
 
     for bits in bitwidths:
         print(f"\nEvaluating {bits}-bit packing...")
@@ -350,7 +372,7 @@ def run_experiment(
 
     results_stats = _summarize_results(results_by_bits)
 
-    stats = {
+    stats: dict[str, Any] = {
         "timestamp": datetime.now().isoformat(),
         "dimensions": dimensions,
         "bitwidths": bitwidths,
@@ -375,11 +397,16 @@ def run_experiment(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bit Packing")
-    parser.add_argument("--dims", type=int, nargs="+", default=DIMENSIONS)
-    parser.add_argument("--bits", type=int, nargs="+", default=BITWIDTHS)
-    parser.add_argument("--n", type=int, default=DEFAULT_N_VECTORS)
+    parser = create_experiment_parser("Bit Packing")
+    parser.add_argument("--dims", type=positive_int, nargs="+", default=DIMENSIONS)
+    parser.add_argument("--bits", type=positive_int, nargs="+", default=BITWIDTHS)
+    parser.add_argument("--n", type=positive_int, default=DEFAULT_N_VECTORS)
 
     args = parser.parse_args()
 
-    run_experiment(dimensions=args.dims, bitwidths=args.bits, n_vectors=args.n)
+    run_experiment(
+        dimensions=args.dims,
+        bitwidths=args.bits,
+        n_vectors=args.n,
+        output_dir=args.output_dir,
+    )

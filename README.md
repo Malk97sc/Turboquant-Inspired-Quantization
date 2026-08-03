@@ -1,346 +1,175 @@
 # TurboQuant
 
-A research-oriented PyTorch implementation of **TurboQuant: Online Vector Quantization with Near-Optimal Distortion Rate**.
+TurboQuant is a research-oriented PyTorch implementation of rotation-assisted scalar vector
+quantization inspired by *TurboQuant: Online Vector Quantization with Near-Optimal Distortion
+Rate*. The repository separates a compact educational API from paper-oriented quantizers and
+reproducible experiments.
 
-The goal of this repository is not only to reproduce the algorithm presented in the paper, but also to understand and evaluate each component independently through controlled experiments.
+The implemented scope includes Haar-uniform orthogonal rotation, uniform and Lloyd–Max scalar
+quantization, the exact spherical-coordinate density, global norm calibration, bit packing,
+asymmetric inner-product search over compact TurboQuant codes, and rate-matched FAISS evaluation.
+It does not yet reproduce every system and dataset from the paper; RaBitQ and published
+large-scale dataset results are not claimed here.
 
-The project contains two implementations:
+## Why this project exists
 
-* turboquant_minimal:  a minimal educational implementation focused on the core ideas.
-* turboquant_paper:  a faithful implementation of the paper, including TQ+ calibration and norm correction.
+High-dimensional FP32 embeddings cost four bytes per coordinate. A packed four-bit code uses half
+a byte per coordinate: 8x less payload than FP32 and 2x less than an unpacked `uint8` code. Those
+ratios describe code payload only; model parameters, index metadata, and serving structures must be
+reported separately.
 
-## Motivation
+TurboQuant’s basic pipeline is:
 
-Modern vector databases and Retrieval-Augmented Generation (RAG) systems rely heavily on high-dimensional embeddings.
+```text
+vector -> normalize -> Haar orthogonal rotation -> scalar quantization -> packed codes
+```
 
-While floating-point embeddings provide excellent retrieval quality, they are expensive to store and search at scale.
+The shared rotation uses a Gaussian QR decomposition with diagonal sign correction, which samples
+from the Haar distribution on `O(d)`. The compact index evaluates inner products directly from
+quantized coordinates without constructing a decoded FP32 database matrix.
 
-For example:
-
-| Embedding Dimension | FP32 Storage |
-| ------------------- | ------------ |
-| 768                 | 3 KB         |
-| 1536                | 6 KB         |
-| 3072                | 12 KB        |
-
-At tens or hundreds of millions of vectors, memory consumption quickly becomes a limiting factor.
-
-Traditional approaches such as Product Quantization (PQ) require:
-
-* A training phase
-* Learned codebooks
-* Rebuilding when distributions change
-* Additional operational complexity
-
-TurboQuant proposes a radically different approach:
-
-1. Normalize vectors.
-2. Apply a random orthogonal rotation.
-3. Exploit the resulting coordinate distribution.
-4. Apply theoretically-derived scalar quantization.
-5. Search directly in the compressed representation.
-
-No training phase is required.
-
-## Project Goals
-
-### Educational
-
-Provide a clean implementation that makes the paper understandable.
-
-### Research
-
-Evaluate:
-
-* Quantization distortion
-* Cosine similarity preservation
-* Recall degradation
-* Compression ratio
-* Search speed
-
-### Reproducibility
-
-Measure the contribution of each individual component:
-
-* Random rotation
-* Scalar quantization
-* Lloyd-Max quantization
-* TQ+ calibration
-* Length renormalization
-
-## Repository Structure
+## Repository layout
 
 ```text
 turboquant/
-│
 ├── src/
-│   ├── turboquant_minimal/
-│   │   ├── rotation.py
-│   │   ├── quantizer.py
-│   │   ├── codec.py
-│   │   └── index.py
-│   │
-│   ├── turboquant_paper/
-│   │   ├── beta_distribution.py
-│   │   ├── calibration.py
-│   │   ├── codec.py
-│   │   ├── faiss_index.py
-│   │   ├── index.py
-│   │   ├── lloyd_max.py
-│   │   ├── quantizer.py
-│   │   ├── renorm.py
-│   │   └── rotation.py
-│   │
-│   └── common/
-│       ├── bit_packing.py
-│       ├── datasets.py
-│       ├── distances.py
-│       ├── faiss_evaluation.py
-│       ├── io.py
-│       ├── metrics.py
-│       ├── statistics.py
-│       └── utils.py
-│
+│   ├── common/                 # shared math, datasets, packing, metrics, and plotting
+│   ├── turboquant_minimal/     # educational codec and compact exact-search index
+│   └── turboquant_paper/       # beta/Lloyd–Max codecs, calibration, and FAISS adapters
 ├── experiments/
-├── benchmarks/
-├── tests/
-├── docs/
-└── data/
+│   ├── 01_rotation_analysis.py
+│   ├── ...
+│   ├── 10_faiss_evaluation.py
+│   └── 11_paper_reproduction.py
+├── benchmarks/README.md        # benchmark protocol and interpretation rules
+├── data/README.md              # supported local dataset formats
+├── tests/                      # unit and integration tests
+├── docs/                       # theory, API, architecture decisions, and phase reports
+├── results/                    # preserved experiment artifacts
+├── Dockerfile
+├── Dockerfile.benchmarks
+├── docker-compose.yml
+├── pyproject.toml
+└── uv.lock
 ```
 
-# Implementations
+## Installation
 
-## 1. Minimal Implementation
-
-The minimal implementation focuses on the core intuition behind TurboQuant.
-
-Pipeline:
-
-```text
-Embedding
-    ↓
-Normalize
-    ↓
-Random Rotation
-    ↓
-Uniform Quantization
-    ↓
-Decode
-```
-
-Features:
-
-* Random orthogonal rotations
-* Uniform scalar quantization
-* Reconstruction
-* Distortion analysis
-
-Excluded:
-
-* Lloyd-Max optimization
-* Beta distribution modeling
-* TQ+ calibration
-* Norm correction
-
-This implementation is intended for learning and experimentation.
-
-## 2. Paper Implementation
-
-The second implementation aims to reproduce the methodology described in the paper.
-
-Pipeline:
-
-```text
-Embedding
-    ↓
-Normalize
-    ↓
-Random Rotation
-    ↓
-TQ+ Calibration
-    ↓
-Lloyd-Max Quantization
-    ↓
-Bit Packing
-    ↓
-Length Renormalization
-    ↓
-Compressed Search
-```
-
-Features:
-
-* Beta-distribution analysis
-* Lloyd-Max scalar quantization
-* TQ+ calibration
-* Norm correction
-* Compressed vector search
-
-## Configure Repository
-
-Install `uv` from the official documentation [uv](https://uv.run/docs/install)
-
-Then synchronize the local configuration with:
+Python 3.13 and [uv](https://docs.astral.sh/uv/) are required.
 
 ```bash
-uv sync --frozen
+uv sync --frozen --group dev
 ```
 
-## Docker
-
-Docker Engine with Compose v2 can provide an isolated Python 3.13 environment for development,
-tests, experiments, and FAISS benchmarks. All images install dependencies from `uv.lock`, which
-resolves the official CPU build of PyTorch for the current CPU-based evaluation workflow.
-
-Build the images:
+Install FAISS for the retrieval benchmark:
 
 ```bash
-docker compose build
+uv sync --frozen --group dev --group benchmarks
 ```
 
-Run the test suite in its immutable image:
+## Quality checks
 
 ```bash
-docker compose run --rm tests
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy
+uv run pytest
 ```
 
-Open a development shell with the source tree mounted from the host:
+CI runs the same checks on every push and pull request. All source modules, experiment runners,
+plotting code, and tests are checked in strict mypy mode.
 
-```bash
-docker compose run --rm shell
+## Public APIs
+
+The minimal API supports encoding, reconstruction, and compact exact search:
+
+```python
+import torch
+
+from turboquant_minimal import MinTurboQuant, MinTurboQuantIndex
+
+codec = MinTurboQuant(dim=128, n_bits=4, seed=42)
+index = MinTurboQuantIndex(codec)
+index.add(torch.randn(1_000, 128))
+scores, labels = index.search(torch.randn(10, 128), k=10)
 ```
 
-Run the default experiment or select a different experiment by overriding the command:
-
-```bash
-docker compose run --rm experiment
-docker compose run --rm experiment python experiments/09_turboquant_reproduction.py
-```
-
-Run the FAISS evaluation with the benchmark dependencies:
-
-```bash
-docker compose run --rm benchmark
-```
-
-The experiment and benchmark services mount `data/` and `results/`, so generated artifacts remain
-available on the host. The production library image can be built independently with:
-
-```bash
-docker build --target runtime -t turboquant:runtime .
-```
+See [API reference](docs/api.md) for the supported interfaces and validation behavior.
 
 ## Experiments
 
-The repository includes reproducible experiments organized by roadmap phase.
+Experiments 01–09 study rotation, bitwidth, dimension scaling, quantizer choice, distributional
+assumptions, rotation ablation, codebook use, physical packing, and the implemented TurboQuant
+components. Every runner uses the same positive-integer argument validation and accepts
+`--output-dir`; commands and status are tracked in [roadmap.md](roadmap.md).
 
-### Phase 1. Minimal TurboQuant
+The preserved Phase 1–5 and Phase 7 artifacts that include the uniform baseline were generated by
+the legacy floor-assignment rule. The implementation now assigns each value to its nearest uniform
+reconstruction level and writes corrected reruns to directories ending in `_nearest`, so archived
+measurements are never overwritten. No replacement measurements are claimed in this remediation.
 
-Verify the rotation-based baseline and the end-to-end reconstruction pipeline.
+### Rate-matched FAISS evaluation
 
-```bash
-uv run experiments/01_rotation_analysis.py
-```
-
-[Conclusion](results/turboquant_minimal/phase_01_rotation_analysis/conclusion.md)
-
-### Phase 2. Rate-Distortion Analysis
-
-Measure how reconstruction quality, distortion, and utilization change with bitwidth.
-
-```bash
-uv run experiments/02_bitwidth_study.py
-```
-
-[Conclusion](results/turboquant_minimal/phase_02_bitwidth_study/conclusion.md)
-
-### Phase 3. Dimension Scaling
-
-Study how the observed rate-distortion behavior changes with vector dimension.
-
-Status: completed.
-
-```bash
-uv run experiments/03_dimension_scaling.py
-```
-
-[Conclusion](results/turboquant_minimal/phase_03_dimension_scaling/conclusion.md)
-
-### Phase 4. Quantizer Research
-
-Compare uniform quantization with Lloyd-Max quantization.
-
-Status: completed.
-
-```bash
-uv run experiments/04_quantizer_comparison.py
-```
-
-[Conclusion](results/turboquant_minimal/phase_04_quantizer_comparison/conclusion.md)
-
-### Phase 5. Theory Validation
-
-Validate the Gaussianity and ablation assumptions behind the TurboQuant pipeline.
-
-Status: completed.
-
-```bash
-uv run experiments/05_gaussianity_analysis.py
-uv run experiments/06_rotation_ablation.py
-uv run experiments/07_codebook_utilization.py
-```
-
-[Conclusion Gaussianity](results/turboquant_minimal/phase_05_gaussianity_analysis/conclusion.md)
-[Conclusion Rotation Ablation](results/turboquant_minimal/phase_05_rotation_ablation/conclusion.md)
-[Conclusion Codebook Utilization](results/turboquant_minimal/phase_05_codebook_utilization/conclusion.md)
-
-### Phase 6. Physical Compression
-
-Move from logical quantization to bit-packed storage.
-
-Status: completed.
-
-```bash
-uv run experiments/08_bit_packing.py
-```
-
-[Conclusion Bit Packing](results/turboquant_minimal/phase_06_bit_packing/conclusion.md)
-
-### Phase 7. TurboQuant Reproduction
-
-Reproduce the full TurboQuant pipeline from the paper.
-
-Status: completed.
-
-```bash
-uv run experiments/09_turboquant_reproduction.py
-```
-
-[Conclusion TurboQuant Reproduction](results/turboquant_minimal/phase_07_turboquant_reproduction/conclusion.md)
-
-### Phase 8. FAISS Evaluation
-
-Measure retrieval quality and speed on a FAISS-backed ANN workflow.
-
-Status: completed.
+The current Phase 8 benchmark compares PQ, OPQ, and TurboQuant at exactly equal nominal bits per
+vector. At the default 128 dimensions, TurboQuant bitwidths 1, 2, and 4 are matched respectively to
+PQ/OPQ configurations `M=16`, `M=32`, and `M=64` with eight-bit subcodes. It repeats the workload
+across three seeds, uses FAISS’s 25 PQ training iterations, includes query preprocessing in latency,
+enforces FAISS's recommended minimum training samples per OPQ centroid, and reports standard errors
+and 95% confidence intervals. Pass multiple values to `--dims` to run the same rate-matched sweep
+across synthetic dimensions in one invocation.
 
 ```bash
 uv run --group benchmarks experiments/10_faiss_evaluation.py
 ```
 
-[Conclusion FAISS Evaluation](results/turboquant_minimal/phase_08_faiss_evaluation/conclusion.md)
+Use local real vectors in NumPy or FAISS formats:
 
-### Phase 9. Paper Reproduction
+```bash
+uv run --group benchmarks experiments/10_faiss_evaluation.py \
+  --database-path data/base.fvecs \
+  --queries-path data/query.fvecs
+```
 
-Recreate the main experimental claims from the TurboQuant paper under controlled conditions.
+The preserved `results/turboquant_minimal/phase_08_faiss_evaluation/` artifacts came from the old
+single-seed, non-rate-matched setup: 128 bits/vector for PQ/OPQ versus 512 bits/vector for
+TurboQuant. They are retained for provenance and must not be used to rank the algorithms. New runs
+write to `phase_08_faiss_rate_matched/` so the historical outputs are never overwritten.
+
+### Phase 9 component reproduction
 
 ```bash
 uv run experiments/11_paper_reproduction.py
 ```
 
+This runner compares uniform, Gaussian Lloyd–Max, and spherical-density TurboQuant quantizers over
+multiple dimensions, rates, and seeds with uncertainty estimates. `--dataset-path` accepts a local
+`.npy` or `.fvecs` matrix. It is deliberately named a component reproduction in generated reports:
+a complete paper reproduction still requires externally licensed large datasets, RaBitQ, and
+paper-specific production kernels.
+
+## Docker
+
+```bash
+docker compose build
+docker compose run --rm tests
+docker compose run --rm benchmark
+docker compose run --rm shell
+```
+
+The experiment services mount `data/` and `results/` from the host. The benchmark image installs
+the optional FAISS dependency group from the frozen lockfile.
+
+## Documentation
+
+- [Theory](docs/theory.md)
+- [API reference](docs/api.md)
+- [Phase 8 methodology](docs/phases/phase_08_summary.md)
+- [Reproduction status](docs/reproduction_status.md)
+- [Future work](docs/future_work.md)
+- [Research roadmap](roadmap.md)
+
 ## References
 
-* TurboQuant: Online Vector Quantization with Near-Optimal Distortion Rate (ICLR 2026) [Arxiv](https://arxiv.org/abs/2504.19874)
-* RaBitQ: Quantizing High-Dimensional Vectors with a Theoretical Error Bound for Approximate Nearest Neighbor Search [Arxiv](https://arxiv.org/abs/2405.12497)
-* FAISS: Fast Similarity Search and Clustering of Dense Vectors [Github](https://github.com/facebookresearch/faiss)
-* Factorización de Matrices con Python [Blog](https://relopezbriega.github.io/blog/2016/09/13/factorizacion-de-matrices-con-python/)
+- [TurboQuant paper](https://arxiv.org/abs/2504.19874)
+- [RaBitQ paper](https://arxiv.org/abs/2405.12497)
+- [FAISS](https://github.com/facebookresearch/faiss)

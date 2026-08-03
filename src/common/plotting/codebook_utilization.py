@@ -1,8 +1,13 @@
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 import matplotlib.pyplot as plt
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
+from numpy.typing import NDArray
 
 from common.plotting.publication_style import configure_style
 
@@ -17,7 +22,7 @@ DATA_MODEL_LABELS = {
 }
 
 
-def create_codebook_utilization_figures(stats, output_dir):
+def create_codebook_utilization_figures(stats: Mapping[str, Any], output_dir: str | Path) -> None:
     configure_style()
 
     figures_dir = Path(output_dir) / "figures"
@@ -29,24 +34,25 @@ def create_codebook_utilization_figures(stats, output_dir):
     results_stats = stats["results_stats"]
 
     _figure_01_entropy(bitwidths, data_models, methods, results_stats, figures_dir)
-    _figure_02_effective_utilization(
-        bitwidths, data_models, methods, results_stats, figures_dir
-    )
-    _figure_03_mean_code_utilization(
-        bitwidths, data_models, methods, results_stats, figures_dir
-    )
-    _figure_04_quantization_efficiency(
-        bitwidths, data_models, methods, results_stats, figures_dir
-    )
+    _figure_02_effective_utilization(bitwidths, data_models, methods, results_stats, figures_dir)
+    _figure_03_mean_code_utilization(bitwidths, data_models, methods, results_stats, figures_dir)
+    _figure_04_quantization_efficiency(bitwidths, data_models, methods, results_stats, figures_dir)
 
 
-def _subplots_for_models(title: str):
+def _subplots_for_models(title: str) -> tuple[Figure, NDArray[Any]]:
     fig, axes = plt.subplots(1, 2, figsize=(14, 5.2), sharey=False)
     fig.suptitle(title, y=0.99, fontweight="bold")
     return fig, axes
 
 
-def _plot_model_lines(ax, bitwidths, model_stats, methods, metric_key, ylabel):
+def _plot_model_lines(
+    ax: Axes,
+    bitwidths: Sequence[int],
+    model_stats: Mapping[str, Any],
+    methods: Sequence[str],
+    metric_key: str,
+    ylabel: str,
+) -> None:
     for method in methods:
         values = [model_stats[method][str(bits)][metric_key]["mean"] for bits in bitwidths]
         ax.plot(bitwidths, values, "o-", label=METHOD_LABELS[method])
@@ -56,13 +62,19 @@ def _plot_model_lines(ax, bitwidths, model_stats, methods, metric_key, ylabel):
     ax.set_ylabel(ylabel)
 
 
-def _finish_figure(fig, figures_dir: Path, filename: str) -> None:
-    fig.tight_layout(rect=[0, 0, 1, 0.88])
+def _finish_figure(fig: Figure, figures_dir: Path, filename: str) -> None:
+    fig.tight_layout(rect=(0, 0, 1, 0.88))
     fig.savefig(str(figures_dir / filename))
     plt.close(fig)
 
 
-def _figure_01_entropy(bitwidths, data_models, methods, results_stats, figures_dir: Path):
+def _figure_01_entropy(
+    bitwidths: Sequence[int],
+    data_models: Sequence[str],
+    methods: Sequence[str],
+    results_stats: Mapping[str, Any],
+    figures_dir: Path,
+) -> None:
     fig, axes = _subplots_for_models("Figure 01: Code Entropy")
 
     for ax, model in zip(axes, data_models, strict=False):
@@ -98,8 +110,12 @@ def _figure_01_entropy(bitwidths, data_models, methods, results_stats, figures_d
 
 
 def _figure_02_effective_utilization(
-    bitwidths, data_models, methods, results_stats, figures_dir: Path
-):
+    bitwidths: Sequence[int],
+    data_models: Sequence[str],
+    methods: Sequence[str],
+    results_stats: Mapping[str, Any],
+    figures_dir: Path,
+) -> None:
     fig, axes = _subplots_for_models("Figure 02: Effective Code Utilization")
 
     for ax, model in zip(axes, data_models, strict=False):
@@ -128,8 +144,12 @@ def _figure_02_effective_utilization(
 
 
 def _figure_03_mean_code_utilization(
-    bitwidths, data_models, methods, results_stats, figures_dir: Path
-):
+    bitwidths: Sequence[int],
+    data_models: Sequence[str],
+    methods: Sequence[str],
+    results_stats: Mapping[str, Any],
+    figures_dir: Path,
+) -> None:
     fig, axes = _subplots_for_models("Figure 03: Mean Code Utilization")
 
     for ax, model in zip(axes, data_models, strict=False):
@@ -158,8 +178,12 @@ def _figure_03_mean_code_utilization(
 
 
 def _figure_04_quantization_efficiency(
-    bitwidths, data_models, methods, results_stats, figures_dir: Path
-):
+    bitwidths: Sequence[int],
+    data_models: Sequence[str],
+    methods: Sequence[str],
+    results_stats: Mapping[str, Any],
+    figures_dir: Path,
+) -> None:
     fig, axes = _subplots_for_models("Figure 04: Quantization Efficiency")
 
     for ax, model in zip(axes, data_models, strict=False):

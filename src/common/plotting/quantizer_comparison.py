@@ -1,13 +1,19 @@
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 import matplotlib.pyplot as plt
 
 from common.plotting.publication_style import configure_style
 
 
-def create_quantizer_comparison_figures(detailed_results, stats, output_dir):
+def create_quantizer_comparison_figures(
+    detailed_results: object,
+    stats: Mapping[str, Any],
+    output_dir: str | Path,
+) -> None:
     configure_style()
 
     output_dir = Path(output_dir) / "figures"
@@ -16,9 +22,7 @@ def create_quantizer_comparison_figures(detailed_results, stats, output_dir):
     methods = stats["methods"]
     bitwidths = [int(b) for b in stats["bitwidths"]]
 
-    metric_stats = {
-        method: stats["methods_stats"][method] for method in methods
-    }
+    metric_stats = {method: stats["methods_stats"][method] for method in methods}
 
     _figure_01_reconstruction_metrics(methods, bitwidths, metric_stats, output_dir)
     _figure_02_rate_distortion(methods, bitwidths, metric_stats, output_dir)
@@ -26,7 +30,12 @@ def create_quantizer_comparison_figures(detailed_results, stats, output_dir):
     _figure_04_reconstruction_levels(stats, output_dir)
 
 
-def _figure_01_reconstruction_metrics(methods, bitwidths, metric_stats, output_dir):
+def _figure_01_reconstruction_metrics(
+    methods: Sequence[str],
+    bitwidths: Sequence[int],
+    metric_stats: Mapping[str, Any],
+    output_dir: Path,
+) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(14, 5))
 
     for method in methods:
@@ -67,12 +76,17 @@ def _figure_01_reconstruction_metrics(methods, bitwidths, metric_stats, output_d
     axes[1].legend(frameon=False)
 
     fig.suptitle("Figure 01: Reconstruction Metrics", fontweight="bold")
-    fig.tight_layout(rect=[0, 0, 1, 0.95])
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
     fig.savefig(str(output_dir / "figure_01_reconstruction_metrics.png"))
     plt.close(fig)
 
 
-def _figure_02_rate_distortion(methods, bitwidths, metric_stats, output_dir):
+def _figure_02_rate_distortion(
+    methods: Sequence[str],
+    bitwidths: Sequence[int],
+    metric_stats: Mapping[str, Any],
+    output_dir: Path,
+) -> None:
     fig, ax = plt.subplots(figsize=(10, 6))
 
     for method in methods:
@@ -87,17 +101,26 @@ def _figure_02_rate_distortion(methods, bitwidths, metric_stats, output_dir):
     ax.legend(frameon=False)
 
     fig.suptitle("Figure 02: Rate-Distortion Tradeoff", fontweight="bold")
-    fig.tight_layout(rect=[0, 0, 1, 0.95])
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
     fig.savefig(str(output_dir / "figure_02_rate_distortion.png"))
     plt.close(fig)
 
 
-def _figure_03_code_utilization(methods, bitwidths, metric_stats, output_dir):
+def _figure_03_code_utilization(
+    methods: Sequence[str],
+    bitwidths: Sequence[int],
+    metric_stats: Mapping[str, Any],
+    output_dir: Path,
+) -> None:
     fig, ax = plt.subplots(figsize=(10, 6))
 
     for method in methods:
-        util_means = [metric_stats[method][str(bits)]["code_utilization"]["mean"] for bits in bitwidths]
-        util_stds = [metric_stats[method][str(bits)]["code_utilization"]["std"] for bits in bitwidths]
+        util_means = [
+            metric_stats[method][str(bits)]["code_utilization"]["mean"] for bits in bitwidths
+        ]
+        util_stds = [
+            metric_stats[method][str(bits)]["code_utilization"]["std"] for bits in bitwidths
+        ]
         ax.errorbar(
             bitwidths,
             util_means,
@@ -114,12 +137,12 @@ def _figure_03_code_utilization(methods, bitwidths, metric_stats, output_dir):
     ax.legend(frameon=False)
 
     fig.suptitle("Figure 03: Code Utilization", fontweight="bold")
-    fig.tight_layout(rect=[0, 0, 1, 0.95])
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
     fig.savefig(str(output_dir / "figure_03_code_utilization.png"))
     plt.close(fig)
 
 
-def _figure_04_reconstruction_levels(stats, output_dir):
+def _figure_04_reconstruction_levels(stats: Mapping[str, Any], output_dir: Path) -> None:
     reference_bitwidth = str(stats["reference_bitwidth"])
     profiles = {
         method: stats["quantizer_profiles"][method][reference_bitwidth]
@@ -130,7 +153,9 @@ def _figure_04_reconstruction_levels(stats, output_dir):
 
     for method, profile in profiles.items():
         levels = profile["reconstruction_levels"]
-        ax.plot(range(len(levels)), levels, marker="o", linewidth=1.2, label=method.replace("_", " "))
+        ax.plot(
+            range(len(levels)), levels, marker="o", linewidth=1.2, label=method.replace("_", " ")
+        )
 
     ax.set_xlabel("Code index")
     ax.set_ylabel("Reconstruction level")
@@ -140,6 +165,6 @@ def _figure_04_reconstruction_levels(stats, output_dir):
         f"Figure 04: Reconstruction Levels at {reference_bitwidth} bits",
         fontweight="bold",
     )
-    fig.tight_layout(rect=[0, 0, 1, 0.95])
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
     fig.savefig(str(output_dir / "figure_04_reconstruction_levels.png"))
     plt.close(fig)

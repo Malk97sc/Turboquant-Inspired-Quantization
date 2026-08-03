@@ -1,5 +1,9 @@
 # Phase 7 TurboQuant Reproduction -- Conclusion
 
+> **Archived legacy result:** the uniform baseline in this run used floor assignment. The corrected
+> nearest-level runner writes to a separate `_nearest` directory; the optimized-quantizer artifacts
+> remain preserved, but comparisons against uniform require a corrected rerun.
+
 - **Dimensions:** 128, 256, 512, 768, 1024, 1536
 - **Vectors per condition:** 1000
 - **Calibration vectors per condition:** 256

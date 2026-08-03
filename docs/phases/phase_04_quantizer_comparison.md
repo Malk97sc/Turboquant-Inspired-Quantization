@@ -1,5 +1,9 @@
 # Phase 4: Quantizer Comparison
 
+> Historical-result note: the preserved uniform-baseline measurements used legacy floor assignment.
+> The corrected runner uses nearest-level assignment and writes to a separate `_nearest` output
+> directory; no replacement measurements are claimed here.
+
 ## Introduction
 
 Phase 2 established the rate-distortion behavior of the uniform scalar quantizer used by TurboQuant Minimal. The next question is whether the uniform grid is actually the right scalar quantizer for the rotated coordinates, or whether a quantizer adapted to the source distribution can reduce distortion at the same bitrate.

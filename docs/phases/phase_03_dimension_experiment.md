@@ -1,5 +1,9 @@
 # Phase 3: Dimension Scaling Experiment
 
+> Historical-result note: the preserved reconstruction measurements used the legacy
+> floor-assignment uniform quantizer. The corrected runner writes to a separate `_nearest` output
+> directory; no replacement measurements are claimed here.
+
 ## Introduction
 
 TurboQuant relies on a central assumption: after applying a random orthogonal rotation to a normalized vector, the rotated coordinates behave approximately like samples from a Gaussian distribution with variance $1/d$, where $d$ is the vector dimension.
@@ -20,7 +24,10 @@ For a random vector uniformly distributed on the unit sphere $S^{d-1}$, any one-
 
 ### Random Rotation
 
-An orthogonal matrix $R$ applied to a normalized vector $x$ maps it to another point on the unit sphere. Because the spherical measure is rotation-invariant, the marginal statistics of the rotated coordinates remain centered and scale with dimension. In this implementation, $R$ is approximated with a QR decomposition of a Gaussian matrix.
+An orthogonal matrix $R$ applied to a normalized vector $x$ maps it to another point on the unit
+sphere. Because the spherical measure is rotation-invariant, the marginal statistics of the
+rotated coordinates remain centered and scale with dimension. The implementation samples $R$ from
+Haar $O(d)$ using Gaussian QR decomposition with diagonal sign correction.
 
 ### Quantization Implications
 
@@ -45,7 +52,7 @@ For each experiment:
 
 1. Generate a random vector $x \sim N(0, I_d)$.
 2. Normalize it to unit length: $x = x / \|x\|$.
-3. Apply a random orthogonal rotation via QR decomposition.
+3. Apply a random orthogonal transform via sign-corrected Gaussian QR decomposition.
 4. Quantize at 4 bits with the dimension-scaled range.
 5. Decode and compute reconstruction metrics.
 6. Compute Gaussianity statistics on the rotated coordinates.

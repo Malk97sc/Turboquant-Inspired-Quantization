@@ -1,16 +1,25 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 import matplotlib.pyplot as plt
 import numpy as np
+from numpy.typing import NDArray
 from scipy.stats import norm
 
 from common.plotting.publication_style import configure_style
 
+FloatArray = NDArray[np.floating[Any]]
 
-def create_gaussianity_analysis_figures(samples_by_dim, stats, output_dir):
+
+def create_gaussianity_analysis_figures(
+    samples_by_dim: Mapping[int, FloatArray],
+    stats: Mapping[str, Any],
+    output_dir: str | Path,
+) -> None:
     configure_style()
 
     figures_dir = Path(output_dir) / "figures"
@@ -25,7 +34,7 @@ def create_gaussianity_analysis_figures(samples_by_dim, stats, output_dir):
     _figure_05_qq_plots(samples_by_dim, dimensions, figures_dir)
 
 
-def _sample_for_plot(values: np.ndarray, limit: int = 20_000) -> np.ndarray:
+def _sample_for_plot(values: FloatArray, limit: int = 20_000) -> FloatArray:
     if values.size <= limit:
         return values
 
@@ -34,7 +43,11 @@ def _sample_for_plot(values: np.ndarray, limit: int = 20_000) -> np.ndarray:
     return values[indices]
 
 
-def _figure_01_histograms(samples_by_dim, dimensions, figures_dir: Path) -> None:
+def _figure_01_histograms(
+    samples_by_dim: Mapping[int, FloatArray],
+    dimensions: Sequence[int],
+    figures_dir: Path,
+) -> None:
     fig, axes = plt.subplots(4, 2, figsize=(13, 14))
     axes = axes.flatten()
 
@@ -51,18 +64,20 @@ def _figure_01_histograms(samples_by_dim, dimensions, figures_dir: Path) -> None
         ax.set_xlabel("Rotated coordinate")
         ax.set_ylabel("Density")
 
-    for ax in axes[len(dimensions):]:
+    for ax in axes[len(dimensions) :]:
         ax.axis("off")
 
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=2, frameon=False)
     fig.suptitle("Figure 01: Rotated Coordinate Histograms", fontweight="bold")
-    fig.tight_layout(rect=[0, 0, 1, 0.96])
+    fig.tight_layout(rect=(0, 0, 1, 0.96))
     fig.savefig(str(figures_dir / "figure_01_histogram_gaussian_overlay.png"))
     plt.close(fig)
 
 
-def _figure_02_skewness(dimensions, stats, figures_dir: Path) -> None:
+def _figure_02_skewness(
+    dimensions: Sequence[int], stats: Mapping[str, Any], figures_dir: Path
+) -> None:
     fig, ax = plt.subplots(figsize=(10, 5.5))
     values = [stats["dimension_stats"][str(dim)]["skewness"] for dim in dimensions]
 
@@ -75,12 +90,14 @@ def _figure_02_skewness(dimensions, stats, figures_dir: Path) -> None:
     ax.set_xticklabels([str(dim) for dim in dimensions])
 
     fig.suptitle("Figure 02: Dimension vs Skewness", fontweight="bold")
-    fig.tight_layout(rect=[0, 0, 1, 0.95])
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
     fig.savefig(str(figures_dir / "figure_02_dimension_vs_skewness.png"))
     plt.close(fig)
 
 
-def _figure_03_excess_kurtosis(dimensions, stats, figures_dir: Path) -> None:
+def _figure_03_excess_kurtosis(
+    dimensions: Sequence[int], stats: Mapping[str, Any], figures_dir: Path
+) -> None:
     fig, ax = plt.subplots(figsize=(10, 5.5))
     values = [stats["dimension_stats"][str(dim)]["excess_kurtosis"] for dim in dimensions]
 
@@ -93,12 +110,14 @@ def _figure_03_excess_kurtosis(dimensions, stats, figures_dir: Path) -> None:
     ax.set_xticklabels([str(dim) for dim in dimensions])
 
     fig.suptitle("Figure 03: Dimension vs Excess Kurtosis", fontweight="bold")
-    fig.tight_layout(rect=[0, 0, 1, 0.95])
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
     fig.savefig(str(figures_dir / "figure_03_dimension_vs_excess_kurtosis.png"))
     plt.close(fig)
 
 
-def _figure_04_standard_deviation(dimensions, stats, figures_dir: Path) -> None:
+def _figure_04_standard_deviation(
+    dimensions: Sequence[int], stats: Mapping[str, Any], figures_dir: Path
+) -> None:
     fig, ax = plt.subplots(figsize=(10, 5.5))
     empirical = [stats["dimension_stats"][str(dim)]["std"] for dim in dimensions]
     theoretical = [1.0 / math.sqrt(dim) for dim in dimensions]
@@ -114,12 +133,16 @@ def _figure_04_standard_deviation(dimensions, stats, figures_dir: Path) -> None:
     ax.legend(frameon=False)
 
     fig.suptitle("Figure 04: Empirical vs Theoretical Standard Deviation", fontweight="bold")
-    fig.tight_layout(rect=[0, 0, 1, 0.95])
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
     fig.savefig(str(figures_dir / "figure_04_empirical_vs_theoretical_std.png"))
     plt.close(fig)
 
 
-def _figure_05_qq_plots(samples_by_dim, dimensions, figures_dir: Path) -> None:
+def _figure_05_qq_plots(
+    samples_by_dim: Mapping[int, FloatArray],
+    dimensions: Sequence[int],
+    figures_dir: Path,
+) -> None:
     fig, axes = plt.subplots(4, 2, figsize=(13, 14))
     axes = axes.flatten()
 
@@ -137,10 +160,10 @@ def _figure_05_qq_plots(samples_by_dim, dimensions, figures_dir: Path) -> None:
         ax.set_xlabel("Theoretical quantile")
         ax.set_ylabel("Empirical quantile")
 
-    for ax in axes[len(dimensions):]:
+    for ax in axes[len(dimensions) :]:
         ax.axis("off")
 
     fig.suptitle("Figure 05: QQ Plot Against N(0, 1/d)", fontweight="bold")
-    fig.tight_layout(rect=[0, 0, 1, 0.96])
+    fig.tight_layout(rect=(0, 0, 1, 0.96))
     fig.savefig(str(figures_dir / "figure_05_qq_plot_gaussian.png"))
     plt.close(fig)
