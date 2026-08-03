@@ -67,6 +67,18 @@ Install FAISS for the retrieval benchmark:
 uv sync --frozen --group dev --group benchmarks
 ```
 
+## Quality checks
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy
+uv run pytest
+```
+
+CI runs the same checks on every push and pull request. All source modules, experiment runners,
+plotting code, and tests are checked in strict mypy mode.
+
 ## Public APIs
 
 The minimal API supports encoding, reconstruction, and compact exact search:
