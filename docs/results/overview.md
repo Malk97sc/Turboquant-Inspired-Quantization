@@ -1,0 +1,60 @@
+# Results Overview
+
+The project's experimental results are organized into a hierarchy:
+
+- **Result directories** under `results/turboquant_minimal/` contain raw
+  artifacts (JSON, CSV, PNG) with detailed `conclusion.md` reports.
+- **Experiment pages** under `docs/experiments/` provide curated explanations
+  and link to the detailed reports.
+- **Results synthesis pages** (this section) provide cross-experiment analysis.
+
+## Result Categories
+
+### Quantization
+
+Rotation, Gaussianity, quantizer comparison, codebook behavior, and
+calibration findings from Phases 1--5, 7, and 9.
+
+[Quantization results](quantization.md)
+
+### Compression
+
+Bit packing, storage reduction, and padding overhead from Phase 6.
+
+[Compression results](compression.md)
+
+### Retrieval
+
+Rate-matched FAISS evaluation against PQ/OPQ on normalized SIFT from
+Phase 8.
+
+[Retrieval results](retrieval.md)
+
+### Component Reproduction
+
+Multi-factor controlled sweep isolating the contribution of each
+TurboQuant component from Phase 9.
+
+[Reproduction results](reproduction.md)
+
+## Authoritative Result Directories
+
+| Experiment | Directory |
+|-----------|-----------|
+| Phase 1 -- Rotation Analysis | `phase_01_rotation_analysis_nearest_512d_4b/` |
+| Phase 2 -- Bitwidth Study | `phase_02_bitwidth_study_nearest/` |
+| Phase 3 -- Dimension Scaling | `phase_03_dimension_scaling_nearest/` |
+| Phase 4 -- Quantizer Comparison | `phase_04_quantizer_comparison_nearest/` |
+| Phase 5 -- Theory Validation | `phase_05_gaussianity_analysis/`, `phase_05_rotation_ablation_nearest/`, `phase_05_codebook_utilization_nearest/` |
+| Phase 6 -- Bit Packing | `phase_06_bit_packing/` |
+| Phase 7 -- TurboQuant Reproduction | `phase_07_turboquant_reproduction_nearest/` |
+| Phase 8 -- FAISS Evaluation | `phase_08_faiss_rate_matched/` |
+| Phase 9 -- Component Reproduction | `phase_09_component_reproduction/` |
+
+## Legacy and Pilot Results
+
+- `results/legacy/floor_assignment_bug/` -- Results generated with the
+  historical floor-assignment quantizer bug. Preserved for provenance only;
+  must not be used for current comparisons.
+- `results/runs/` -- Exploratory/preliminary runs preserved for development
+  provenance.
