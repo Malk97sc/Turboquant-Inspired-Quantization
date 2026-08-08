@@ -95,9 +95,6 @@ nav:
     - Compression: results/compression.md
     - Retrieval: results/retrieval.md
     - Component Reproduction: results/reproduction.md
-    - Cross-Experiment Synthesis: results/cross-experiment-synthesis.md
-    - Evidence Matrix: results/experiment-evidence-matrix.md
-    - Scientific Audit: results/scientific-audit.md
   - Reproduction Guide:
     - Getting Started: reproduction/getting-started.md
     - Running Experiments: reproduction/experiments.md
