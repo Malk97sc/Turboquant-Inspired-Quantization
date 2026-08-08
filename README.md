@@ -1,5 +1,8 @@
 # TurboQuant
 
+[![Documentation](https://img.shields.io/badge/docs-MkDocs-blue)](https://malk97sc.github.io/TurboQuant/)
+[![Tests](https://img.shields.io/badge/tests-99%20passed-success)](...)
+
 *From scratch implementation and empirical study of rotation-assisted scalar
 vector quantization, inspired by the TurboQuant paper (ICLR 2026).*
 
