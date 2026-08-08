@@ -66,7 +66,7 @@ These are **normalized-SIFT cosine/IP** results, not canonical SIFT1M L2.
 ## Reproducibility
 
 ```bash
-git clone https://github.com/Malk97sc/turboquant
+git clone git@github.com:Malk97sc/TurboQuant.git
 cd turboquant
 uv sync --frozen --group dev
 uv run pytest  # 99 tests
@@ -83,7 +83,7 @@ uv run --group benchmarks experiments/10_faiss_evaluation.py \
 
 ## Documentation
 
-Read the **[full documentation](https://malk97sc.github.io/turboquant)** or build
+Read the **[full documentation](https://malk97sc.github.io/TurboQuant/)** or build
 locally:
 
 ```bash
