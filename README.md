@@ -113,18 +113,17 @@ turboquant/
 ├── experiments/            # 11 experiment runners
 ├── docs/                   # Documentation + phase reports
 ├── tests/                  # 99 tests (pytest, strict mypy)
-├── results/                # Authoritative results
-│   └── legacy/             # Historical artifacts (preserved)
+├── results/                # Results Folder
 ├── pyproject.toml
 └── mkdocs.yml
 ```
 
 ## Scope
 
-This project **is**: a from-scratch implementation, an empirical validation study,
+This project is a from-scratch implementation, an empirical validation study,
 a component-level reproduction.
 
-This project **is NOT**: novel research, a full paper reproduction, a production
+This project **is NOT** novel research, a full paper reproduction, a production
 vector database, a claim of TurboQuant superiority.
 
 See [docs/research/scope.md](docs/research/scope.md) for full scope documentation.
