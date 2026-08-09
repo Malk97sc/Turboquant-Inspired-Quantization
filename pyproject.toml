@@ -28,6 +28,11 @@ benchmarks = [
     "seaborn>=0.13.2",
 ]
 
+docs = [
+    "mkdocs-material>=9.6.0",
+    "pymdown-extensions>=10.14.0",
+]
+
 [[tool.uv.index]]
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
@@ -42,6 +47,13 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/turboquant_minimal", "src/turboquant_paper", "src/common"]
+
+[tool.hatch.build.targets.sdist]
+exclude = [
+    "/data",
+    "/dist",
+    "/results",
+]
 
 [tool.ruff]
 line-length = 100

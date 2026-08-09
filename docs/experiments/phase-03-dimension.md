@@ -28,7 +28,7 @@ empirical-versus-theoretical standard deviation.
 
 ## Authoritative Result
 
-[experiment](results/turboquant_minimal/phase_03_dimension_scaling_nearest/conclusion.md)
+`results/turboquant_minimal/phase_03_dimension_scaling_nearest/conclusion.md`
 
 ## What This Experiment Establishes
 

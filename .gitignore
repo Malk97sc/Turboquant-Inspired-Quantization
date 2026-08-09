@@ -11,3 +11,21 @@ wheels/
 htmlcov/
 
 .venv
+
+.env
+.env.*
+*.token
+credentials*
+
+.vscode/
+*.swp
+*.swo
+
+.ipynb_checkpoints/
+*.ipynb
+.docker/
+
+data/sift/
+
+# Generated MkDocs output
+site/

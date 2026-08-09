@@ -25,9 +25,13 @@ class RunResult(TypedDict):
     bits_per_vector: int
     recall_at: dict[str, float]
     latency_ms_per_query: list[float]
-    build_latency_ms: float
+    throughput_queries_per_second: list[float]
+    training_latency_ms: float
+    construction_latency_ms: float
     compact_storage_bytes: int
     resident_index_bytes: int
+    process_rss_bytes: int
+    process_peak_rss_bytes: int
 
 
 class ResultSummary(TypedDict):
@@ -36,9 +40,13 @@ class ResultSummary(TypedDict):
     bits_per_vector: int
     recall_at: dict[str, DistributionStats]
     latency_ms_per_query: DistributionStats
-    build_latency_ms: DistributionStats
+    throughput_queries_per_second: DistributionStats
+    training_latency_ms: DistributionStats
+    construction_latency_ms: DistributionStats
     compact_storage_bytes: DistributionStats
     resident_index_bytes: DistributionStats
+    process_rss_bytes: DistributionStats
+    process_peak_rss_bytes: DistributionStats
 
 
 def build_rate_configurations(
@@ -107,14 +115,26 @@ def summarize_retrieval_results(
                 latency_ms_per_query=compute_distribution_stats(
                     [float(np.mean(run["latency_ms_per_query"])) for run in runs]
                 ),
-                build_latency_ms=compute_distribution_stats(
-                    [run["build_latency_ms"] for run in runs]
+                throughput_queries_per_second=compute_distribution_stats(
+                    [float(np.mean(run["throughput_queries_per_second"])) for run in runs]
+                ),
+                training_latency_ms=compute_distribution_stats(
+                    [run["training_latency_ms"] for run in runs]
+                ),
+                construction_latency_ms=compute_distribution_stats(
+                    [run["construction_latency_ms"] for run in runs]
                 ),
                 compact_storage_bytes=compute_distribution_stats(
                     [float(run["compact_storage_bytes"]) for run in runs]
                 ),
                 resident_index_bytes=compute_distribution_stats(
                     [float(run["resident_index_bytes"]) for run in runs]
+                ),
+                process_rss_bytes=compute_distribution_stats(
+                    [float(run["process_rss_bytes"]) for run in runs]
+                ),
+                process_peak_rss_bytes=compute_distribution_stats(
+                    [float(run["process_peak_rss_bytes"]) for run in runs]
                 ),
             )
         )

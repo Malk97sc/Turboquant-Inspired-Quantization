@@ -31,7 +31,7 @@ dimensions; real SIFT is evaluated at its native 128 dimensions.
 
 ## Authoritative Result
 
-[experiment](results/turboquant_minimal/phase_09_component_reproduction/phase09_full_components_sift_20260804/conclusion.md)
+`results/turboquant_minimal/phase_09_component_reproduction/phase09_full_components_sift_20260804/conclusion.md`
 
 ## What This Experiment Establishes
 

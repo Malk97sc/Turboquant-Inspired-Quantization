@@ -170,6 +170,17 @@ def _print_summary(stats: dict[str, Any]) -> None:
 
 
 def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
+    from common.reporting import (
+        classify_comparison,
+        classify_mse_reduction,
+        classify_relative_change,
+        comparison_phrase,
+        evidence_finding,
+        magnitude_phrase,
+        report_footer,
+        report_header,
+    )
+
     reference_dim = max(stats["dimensions"])
     reference_bits = 4 if 4 in stats["bitwidths"] else stats["bitwidths"][0]
     method_labels = {
@@ -198,7 +209,7 @@ def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
 
     required_bitwidths = {2, 4, 8}
     if set(stats["bitwidths"]) != required_bitwidths:
-        lines = [
+        header_lines = [
             "# Phase 7 TurboQuant Component Comparison -- Parameterized Run",
             "",
             f"Dimensions: {', '.join(str(dim) for dim in stats['dimensions'])}",
@@ -219,62 +230,87 @@ def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
             "interpretation requires the complete 2/4/8-bit sweep.",
             "",
         ]
-        (output_path / "conclusion.md").write_text("\n".join(lines), encoding="utf-8")
+        (output_path / "conclusion.md").write_text("\n".join(header_lines), encoding="utf-8")
         return
 
     aggregate = stats["results_stats"]
-    gaussian_uniform_2 = aggregate["gaussian"]["uniform"]["2"]
-    gaussian_tq_2 = aggregate["gaussian"]["turboquant"]["2"]
-    gaussian_uniform_4 = aggregate["gaussian"]["uniform"]["4"]
-    gaussian_tq_4 = aggregate["gaussian"]["turboquant"]["4"]
-    gaussian_uniform_8 = aggregate["gaussian"]["uniform"]["8"]
-    gaussian_tq_8 = aggregate["gaussian"]["turboquant"]["8"]
+    g_uniform = aggregate["gaussian"]["uniform"]
+    g_tq = aggregate["gaussian"]["turboquant"]
+    g_lm = aggregate["gaussian"]["lloyd_max"]
 
-    mse_gain_2 = gaussian_uniform_2["mse"]["mean"] / gaussian_tq_2["mse"]["mean"]
-    mse_gain_4 = gaussian_uniform_4["mse"]["mean"] / gaussian_tq_4["mse"]["mean"]
-    mse_gain_8 = gaussian_uniform_8["mse"]["mean"] / gaussian_tq_8["mse"]["mean"]
+    # ── Evidence: MSE gain over uniform ─────────────────────────────
+    mse_gain_2 = classify_mse_reduction(g_uniform["2"]["mse"]["mean"], g_tq["2"]["mse"]["mean"])
+    mse_gain_4 = classify_mse_reduction(g_uniform["4"]["mse"]["mean"], g_tq["4"]["mse"]["mean"])
+    mse_gain_8 = classify_mse_reduction(g_uniform["8"]["mse"]["mean"], g_tq["8"]["mse"]["mean"])
 
-    gaussian_tq_reference = _reference_result("gaussian", "turboquant")
-    gaussian_tq_plus_reference = _reference_result("gaussian", "turboquant_plus")
-    sparse_tq_reference = _reference_result("sparse", "turboquant")
-    sparse_tq_plus_reference = _reference_result("sparse", "turboquant_plus")
+    # ── Evidence: Lloyd-Max vs TurboQuant comparison ────────────────
+    lm_tq_4 = classify_comparison(
+        g_lm["4"]["mse"]["mean"],
+        g_tq["4"]["mse"]["mean"],
+        metric="MSE",
+        tolerance=0.03,
+    )
 
-    gaussian_scale_mse_gain = (
-        1.0 - gaussian_tq_plus_reference["mse"]["mean"] / gaussian_tq_reference["mse"]["mean"]
-    ) * 100.0
-    sparse_scale_mse_gain = (
-        1.0 - sparse_tq_plus_reference["mse"]["mean"] / sparse_tq_reference["mse"]["mean"]
-    ) * 100.0
+    # ── Evidence: TurboQuant+ calibration effect ────────────────────
+    gaussian_tq_ref = _reference_result("gaussian", "turboquant")
+    gaussian_tq_plus_ref = _reference_result("gaussian", "turboquant_plus")
+    sparse_tq_ref = _reference_result("sparse", "turboquant")
+    sparse_tq_plus_ref = _reference_result("sparse", "turboquant_plus")
 
-    lines = [
-        "# Phase 7 TurboQuant Reproduction -- Conclusion",
-        "",
-        f"- **Dimensions:** {', '.join(str(dim) for dim in stats['dimensions'])}",
-        f"- **Vectors per condition:** {stats['n_vectors']}",
-        f"- **Calibration vectors per condition:** {stats['n_calibration_vectors']}",
-        f"- **Bitwidths:** {', '.join(str(bits) for bits in stats['bitwidths'])}",
-        "- **Sources:** normalized Gaussian and normalized sparse vectors",
-        "- **Methods:** uniform, Gaussian Lloyd-Max, TurboQuant, and TurboQuant+",
-        "",
+    gaussian_cal_effect = classify_relative_change(
+        gaussian_tq_ref["mse"]["mean"],
+        gaussian_tq_plus_ref["mse"]["mean"],
+        higher_is_better=False,
+    )
+    sparse_cal_effect = classify_relative_change(
+        sparse_tq_ref["mse"]["mean"],
+        sparse_tq_plus_ref["mse"]["mean"],
+        higher_is_better=False,
+    )
+
+    # ── Evidence: Norm inflation for uniform at low bits ────────────
+    uniform_norm_2 = g_uniform["2"]["reconstruction_norm"]["mean"]
+    uniform_norm_4 = g_uniform["4"]["reconstruction_norm"]["mean"]
+
+    # ── Build report ────────────────────────────────────────────────
+    lines: list[str] = []
+    lines += report_header(
+        "Phase 7 TurboQuant Reproduction -- Conclusion",
+        {
+            "Dimensions": ", ".join(str(dim) for dim in stats["dimensions"]),
+            "Vectors per condition": str(stats["n_vectors"]),
+            "Calibration vectors per condition": str(stats["n_calibration_vectors"]),
+            "Bitwidths": ", ".join(str(bits) for bits in stats["bitwidths"]),
+            "Sources": "normalized Gaussian and normalized sparse vectors",
+            "Methods": "uniform, Gaussian Lloyd-Max, TurboQuant, and TurboQuant+",
+        },
+    )
+
+    lines += [
         "## 1. Main Result",
         "",
-        (
-            "The paper-style quantizers reproduce the expected rate-distortion "
-            "behavior and decisively outperform the uniform baseline, especially at "
-            "low precision. Lloyd-Max and TurboQuant are nearly indistinguishable "
-            "throughout the sweep, which shows that the exact spherical-coordinate "
-            "density and its Gaussian approximation lead to almost the same scalar "
-            "quantizer in the tested dimensions."
-        ),
-        "",
-        (
-            f"Across dimensions, TurboQuant reduces Gaussian-source MSE relative to "
-            f"uniform quantization by {mse_gain_2:.2f}x at 2 bits, "
-            f"{mse_gain_4:.2f}x at 4 bits, and {mse_gain_8:.2f}x at 8 bits. The "
-            "relative advantage narrows as resolution increases, but it remains "
-            "measurable even when all methods approach unit cosine similarity."
-        ),
-        "",
+    ]
+
+    # Rate-distortion gains
+    lines.append(
+        f"Paper-style quantizers {magnitude_phrase(mse_gain_2, context='MSE reduction at 2 bits')}"
+        f", {magnitude_phrase(mse_gain_4, context='at 4 bits')}, "
+        f"and {magnitude_phrase(mse_gain_8, context='at 8 bits')} "
+        f"relative to the uniform baseline. The relative advantage narrows as "
+        f"resolution increases but remains measurable at every tested bitrate."
+    )
+    lines.append("")
+
+    # Lloyd-Max vs TurboQuant
+    lines.append(
+        f"Lloyd-Max and TurboQuant are {lm_tq_4.label} at 4 bits "
+        f"({comparison_phrase(lm_tq_4)}). This indicates that the exact "
+        f"spherical-coordinate density and its Gaussian approximation lead to "
+        f"nearly identical scalar quantizers in the tested dimensions."
+    )
+    lines.append("")
+
+    lines += [
         f"## 2. Reference Summary at d = {reference_dim}, {reference_bits} Bits",
         "",
         (
@@ -291,127 +327,177 @@ def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
         "The table uses the actual per-dimension statistics for d = "
         f"{reference_dim}; the figures below aggregate all tested dimensions.",
         "",
+    ]
+
+    # ── Figure Analysis ────────────────────────────────────────────
+    lines += [
         "## 3. Figure Analysis",
         "",
         "### Reconstruction MSE",
         "",
         "![Reconstruction MSE](figures/figure_01_mse.png)",
         "",
-        (
-            "On the logarithmic scale, all methods exhibit monotonic distortion decay "
-            "as bitwidth increases. The three optimized curves overlap visually and "
-            "stay well below uniform quantization. The gap is largest at 2 bits, where "
-            "the uniform grid poorly allocates its four levels to the concentrated "
-            "rotated source. Gaussian and sparse panels are also nearly identical, "
-            "evidence that rotation has removed most of the original source-structure "
-            "difference before scalar quantization."
-        ),
-        "",
+    ]
+    lines.append(
+        f"On the logarithmic scale, all methods exhibit monotonic distortion decay "
+        f"as bitwidth increases. The three paper-style curves are {lm_tq_4.label} "
+        f"and remain well below uniform quantization. The gap is largest at 2 bits "
+        f"({g_tq['2']['mse']['mean']:.2e} vs {g_uniform['2']['mse']['mean']:.2e}). "
+        f"Gaussian and sparse panels produce nearly identical results after rotation."
+    )
+    lines.append("")
+
+    lines += [
         "### Cosine similarity",
         "",
         "![Cosine similarity](figures/figure_02_cosine_similarity.png)",
         "",
-        (
-            f"At 2 bits, aggregate cosine similarity rises from "
-            f"{gaussian_uniform_2['cosine_sim']['mean']:.4f} for uniform quantization "
-            f"to {gaussian_tq_2['cosine_sim']['mean']:.4f} for TurboQuant. At 4 bits "
-            f"the values are {gaussian_uniform_4['cosine_sim']['mean']:.4f} and "
-            f"{gaussian_tq_4['cosine_sim']['mean']:.4f}. Above 5 bits the curves "
-            "compress near 1.0, so MSE remains the more discriminating metric."
-        ),
-        "",
+    ]
+    lines.append(
+        f"At 2 bits, aggregate cosine similarity rises from "
+        f"{g_uniform['2']['cosine_sim']['mean']:.4f} (uniform) to "
+        f"{g_tq['2']['cosine_sim']['mean']:.4f} (TurboQuant). "
+        f"At 4 bits the values are {g_uniform['4']['cosine_sim']['mean']:.4f} and "
+        f"{g_tq['4']['cosine_sim']['mean']:.4f}. Above 5 bits the curves compress "
+        f"near 1.0, so MSE remains the more discriminating metric."
+    )
+    lines.append("")
+
+    lines += [
         "### MSE gain over uniform",
         "",
         "![MSE gain](figures/figure_03_mse_gain.png)",
         "",
-        (
-            f"The gain curve makes the diminishing relative advantage explicit: "
-            f"approximately {mse_gain_2:.0f}x at 2 bits, {mse_gain_4:.1f}x at 4 "
-            f"bits, and {mse_gain_8:.1f}x at 8 bits for the Gaussian source. The "
-            "Lloyd-Max, TurboQuant, and TurboQuant+ lines remain superimposed, so this "
-            "experiment validates the paper-style family against uniform quantization "
-            "but does not establish a meaningful winner within that family."
-        ),
-        "",
+    ]
+    lines.append(
+        f"The gain curve shows diminishing relative advantage: "
+        f"{g_tq['2']['mse']['mean'] / g_uniform['2']['mse']['mean']:.1f}x at 2 bits, "
+        f"{g_tq['4']['mse']['mean'] / g_uniform['4']['mse']['mean']:.1f}x at 4 bits, "
+        f"and {g_tq['8']['mse']['mean'] / g_uniform['8']['mse']['mean']:.1f}x at 8 bits. "
+        f"The Lloyd-Max, TurboQuant, and TurboQuant+ lines are {lm_tq_4.label}."
+    )
+    lines.append("")
+
+    lines += [
         "### Reconstruction norm",
         "",
         "![Reconstruction norm](figures/figure_04_reconstruction_norm.png)",
         "",
-        (
-            "Uniform quantization strongly inflates norm at low precision: the "
-            "aggregate mean is about 1.75 at 2 bits, 1.20 at 3 bits, and 1.05 at 4 "
-            "bits. The optimized quantizers stay much closer to the unit-norm target, "
-            "although they slightly undershoot at 2 bits. TurboQuant+ applies a fitted "
-            "global scale close to one; it changes MSE and norm only marginally and "
-            "cannot change cosine similarity because positive global scaling preserves "
-            "direction."
-        ),
-        "",
+    ]
+    lines.append(
+        f"Uniform quantization inflates reconstruction norm at low precision: "
+        f"mean {uniform_norm_2:.2f} at 2 bits, {uniform_norm_4:.2f} at 4 bits. "
+        f"The paper-style quantizers stay closer to the unit-norm target. "
+        f"TurboQuant+ applies a fitted global scale from the calibration set; "
+        f"it changes MSE {magnitude_phrase(gaussian_cal_effect)} "
+        f"and cannot change cosine similarity because positive global scaling "
+        f"preserves direction."
+    )
+    lines.append("")
+
+    # ── Calibration Effect ─────────────────────────────────────────
+    lines += [
         "## 4. TurboQuant+ Calibration Effect",
         "",
-        (
-            f"At d = {reference_dim} and {reference_bits} bits, the fitted scale is "
-            f"{gaussian_tq_plus_reference['norm_scale']['mean']:.4f} for Gaussian "
-            f"vectors and {sparse_tq_plus_reference['norm_scale']['mean']:.4f} for "
-            f"sparse vectors. It reduces MSE relative to unscaled TurboQuant by only "
-            f"{gaussian_scale_mse_gain:.3f}% and {sparse_scale_mse_gain:.3f}%, "
-            "respectively. The correction is behaving as implemented, but its effect "
-            "is a fine calibration rather than a second rate-distortion breakthrough."
-        ),
-        "",
+    ]
+    lines.append(
+        f"At d={reference_dim} and {reference_bits} bits, the fitted scale is "
+        f"{gaussian_tq_plus_ref['norm_scale']['mean']:.4f} (Gaussian) and "
+        f"{sparse_tq_plus_ref['norm_scale']['mean']:.4f} (sparse). "
+        f"The MSE change relative to unscaled TurboQuant is "
+        f"{magnitude_phrase(gaussian_cal_effect)} for Gaussian and "
+        f"{magnitude_phrase(sparse_cal_effect)} for sparse sources. "
+        f"The correction is functioning as implemented but its effect is "
+        f"a fine calibration rather than a primary rate-distortion mechanism."
+    )
+    lines.append("")
+
+    # ── Interpretation ─────────────────────────────────────────────
+    lines += [
         "## 5. Interpretation",
         "",
-        (
-            "The central reproduction result is agreement, not separation, between "
-            "Lloyd-Max and TurboQuant. At these dimensions, the marginal distribution "
-            "of a coordinate on the sphere is already close enough to Gaussian that "
-            "both quantizer designs converge to nearly the same reconstruction levels. "
-            "This is consistent with phases 3--5 and supports the implementation, but "
-            "it does not demonstrate superiority of the exact spherical model."
-        ),
-        "",
+    ]
+    lines.append(
+        f"The central result is {lm_tq_4.label} performance between "
+        f"Lloyd-Max and TurboQuant ({comparison_phrase(lm_tq_4)}). "
+        f"At these dimensions, the marginal coordinate distribution on the "
+        f"sphere is already close enough to Gaussian that both quantizer designs "
+        f"converge to nearly the same reconstruction levels. This is consistent "
+        f"with results from Phases 3-5."
+    )
+    lines.append("")
+
+    # ── Limitations ────────────────────────────────────────────────
+    lines += [
         "## 6. Limitations",
         "",
-        "- Both sources are synthetic and normalized; real embeddings may contain norm "
-        "variation, anisotropy, correlated dimensions, and heavier tails.",
-        "- The same fixed rotation family is used throughout, so rotation diversity is "
-        "not part of the uncertainty estimate.",
-        "- TurboQuant+ fits one global scalar per condition. Per-vector or grouped norm "
-        "correction could behave differently.",
-        "- The experiment evaluates reconstruction rather than retrieval; small MSE "
-        "differences do not automatically imply measurable recall changes.",
-        "- Figure-level curves aggregate dimensions. Per-dimension tables must be used "
-        "when making dimension-specific claims.",
-        "",
-        "## 7. Key Findings",
-        "",
-        "1. Paper-style quantization improves MSE by roughly 20x at 2 bits and 10x at "
-        "4 bits relative to the uniform baseline.",
-        "2. Lloyd-Max and TurboQuant are empirically equivalent in this controlled "
-        "normalized setting.",
-        "3. Rotation makes Gaussian and sparse source results nearly identical after encoding.",
-        "4. Uniform quantization introduces substantial low-bit norm inflation that is "
-        "largely absent from the optimized quantizers.",
-        "5. TurboQuant+ provides a small scale correction, not a meaningful cosine or "
-        "rate-distortion gain in this experiment.",
-        "",
-        "## 8. Conclusion",
-        "",
-        (
-            "Phase 7 successfully reproduces the intended hierarchy: source-matched "
-            "scalar quantizers materially outperform a uniform grid, while the exact "
-            "TurboQuant density agrees with the Gaussian Lloyd-Max approximation in "
-            "the high-dimensional regime. The evidence supports correctness of the "
-            "paper-oriented codec and clarifies that the dominant gain comes from "
-            "non-uniform level placement; calibrated norm correction is secondary."
-        ),
-        "",
-        (
-            f"*Generated on {datetime.now().isoformat()}. Reproducible via "
-            "`uv run experiments/09_turboquant_reproduction.py`.*"
-        ),
+        "- Both sources are synthetic and normalized; real embeddings may differ.",
+        "- The same fixed rotation seed is used throughout.",
+        "- TurboQuant+ fits one global scalar; per-vector correction may differ.",
+        "- Evaluates reconstruction, not retrieval.",
+        "- Figure curves aggregate dimensions.",
         "",
     ]
+
+    # ── Key Findings ───────────────────────────────────────────────
+    lines += [
+        "## 7. Key Findings",
+        "",
+    ]
+    findings = [
+        evidence_finding(
+            1,
+            f"Paper-style quantization "
+            f"{magnitude_phrase(mse_gain_2).replace('entropy ', '')} "
+            f"in MSE at 2 bits, "
+            f"{magnitude_phrase(mse_gain_4).replace('entropy ', '')} "
+            f"at 4 bits",
+            evidence=(
+                f"MSE reduced {g_uniform['2']['mse']['mean'] / g_tq['2']['mse']['mean']:.1f}x "
+                f"and {g_uniform['4']['mse']['mean'] / g_tq['4']['mse']['mean']:.1f}x"
+            ),
+        ),
+        evidence_finding(
+            2,
+            f"Lloyd-Max and TurboQuant are {lm_tq_4.label}",
+            evidence=comparison_phrase(lm_tq_4),
+        ),
+        evidence_finding(
+            3,
+            "Rotation makes Gaussian and sparse source results nearly identical",
+        ),
+        evidence_finding(
+            4,
+            f"Uniform quantization inflates reconstruction norm "
+            f"({uniform_norm_2:.2f} at 2 bits, {uniform_norm_4:.2f} at 4 bits)",
+        ),
+        evidence_finding(
+            5,
+            f"TurboQuant+ provides a {gaussian_cal_effect.label} MSE change",
+            evidence=magnitude_phrase(gaussian_cal_effect),
+        ),
+    ]
+    for f in findings:
+        lines.append(f)
+    lines.append("")
+
+    # ── Conclusion ──────────────────────────────────────────────────
+    lines += [
+        "## 8. Conclusion",
+        "",
+    ]
+    lines.append(
+        f"The experiment reproduces the expected hierarchy: source-matched "
+        f"scalar quantizers achieve {mse_gain_2.label} to {mse_gain_8.label} "
+        f"MSE reductions over uniform quantization, while Lloyd-Max and "
+        f"TurboQuant produce {lm_tq_4.label} results. The dominant gain "
+        f"comes from non-uniform level placement ({magnitude_phrase(mse_gain_4)}); "
+        f"calibrated norm correction contributes a "
+        f"{gaussian_cal_effect.label} additional MSE change."
+    )
+    lines.append("")
+
+    lines += report_footer("uv run experiments/09_turboquant_reproduction.py")
 
     (output_path / "conclusion.md").write_text("\n".join(lines), encoding="utf-8")
 

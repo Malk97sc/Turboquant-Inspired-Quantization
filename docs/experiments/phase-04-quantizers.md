@@ -26,7 +26,7 @@ quantizer design and bit budget.
 
 ## Authoritative Result
 
-[experiment](results/turboquant_minimal/phase_04_quantizer_comparison_nearest/conclusion.md)
+`results/turboquant_minimal/phase_04_quantizer_comparison_nearest/conclusion.md`
 
 ## What This Experiment Establishes
 

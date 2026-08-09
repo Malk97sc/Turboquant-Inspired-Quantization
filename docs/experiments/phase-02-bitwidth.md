@@ -27,7 +27,7 @@ similarity, relative L2 error, and mean per-vector code utilization.
 
 ## Authoritative Result
 
-[experiment](results/turboquant_minimal/phase_02_bitwidth_study_nearest/conclusion.md)
+`results/turboquant_minimal/phase_02_bitwidth_study_nearest/conclusion.md`
 
 ## What This Experiment Establishes
 

@@ -13,6 +13,7 @@ from common.faiss_evaluation import (  # noqa: E402
     normalize_rows,
     recall_at_k,
     serialized_index_size,
+    train_pq_index,
 )
 from common.retrieval import (  # noqa: E402
     RunResult,
@@ -20,7 +21,10 @@ from common.retrieval import (  # noqa: E402
     summarize_retrieval_results,
 )
 from turboquant_paper.codec import TurboQuantCodec  # noqa: E402
-from turboquant_paper.faiss_index import TurboQuantFaissIndex  # noqa: E402
+from turboquant_paper.faiss_index import (  # noqa: E402
+    TurboQuantFaissIndex,
+    TurboQuantPackedIndex,
+)
 
 
 def test_normalize_rows_returns_unit_vectors() -> None:
@@ -76,6 +80,27 @@ def test_turboquant_faiss_index_retains_packed_codes() -> None:
     torch.testing.assert_close(packed_labels, expected_labels)
 
 
+def test_packed_index_chunked_search_matches_explicit_reconstruction() -> None:
+    generator = torch.Generator().manual_seed(17)
+    database = torch.randn(13, 8, generator=generator)
+    queries = torch.randn(5, 8, generator=generator)
+    codec = TurboQuantCodec.turboquant(dim=8, bits=3, rotation_seed=17)
+    index = TurboQuantPackedIndex.build(codec, database)
+
+    scores, labels = index.search(
+        queries,
+        k=4,
+        query_batch_size=2,
+        database_batch_size=3,
+    )
+    normalized_queries = torch.nn.functional.normalize(queries, dim=-1)
+    reconstructed = codec.decode(codec.encode(database))
+    expected_scores, expected_labels = torch.topk(normalized_queries @ reconstructed.T, k=4, dim=1)
+
+    torch.testing.assert_close(scores, expected_scores, atol=1e-5, rtol=1e-5)
+    torch.testing.assert_close(labels, expected_labels)
+
+
 def test_faiss_helpers_validate_edge_cases() -> None:
     database = normalize_rows(np.eye(4, dtype=np.float32))
     index = build_flat_ip_index(database)
@@ -125,9 +150,13 @@ def test_retrieval_summary_separates_dimensions_and_seed_level_timing() -> None:
                 bits_per_vector=dimension,
                 recall_at={"1": 0.5},
                 latency_ms_per_query=latencies,
-                build_latency_ms=float(seed),
+                throughput_queries_per_second=[1000.0 / latency for latency in latencies],
+                training_latency_ms=float(seed),
+                construction_latency_ms=float(seed + 1),
                 compact_storage_bytes=dimension,
                 resident_index_bytes=dimension * 2,
+                process_rss_bytes=dimension * 3,
+                process_peak_rss_bytes=dimension * 4,
             )
         )
 
@@ -154,6 +183,20 @@ def test_pq_index_builds_with_valid_small_configuration() -> None:
 
     assert index.is_trained
     assert index.ntotal == 64
+
+    trained = train_pq_index(
+        database,
+        dimension=8,
+        subquantizers=2,
+        bits=2,
+        pq_iterations=2,
+        seed=7,
+        min_points_per_centroid=1,
+    )
+    assert trained.is_trained
+    assert trained.ntotal == 0
+    trained.add(database)
+    assert trained.ntotal == 64
 
 
 @pytest.mark.parametrize(

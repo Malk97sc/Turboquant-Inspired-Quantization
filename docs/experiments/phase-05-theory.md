@@ -42,9 +42,9 @@ dimensions.
 
 ## Authoritative Results
 
-- [experiment](results/turboquant_minimal/phase_05_gaussianity_analysis/conclusion.md)
-- [experiment](results/turboquant_minimal/phase_05_rotation_ablation_nearest/conclusion.md)
-- [experiment](results/turboquant_minimal/phase_05_codebook_utilization_nearest/conclusion.md)
+- `results/turboquant_minimal/phase_05_gaussianity_analysis/conclusion.md`
+- `results/turboquant_minimal/phase_05_rotation_ablation_nearest/conclusion.md`
+- `results/turboquant_minimal/phase_05_codebook_utilization_nearest/conclusion.md`
 
 ## What This Experiment Establishes
 

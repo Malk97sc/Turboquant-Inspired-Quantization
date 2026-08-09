@@ -32,9 +32,9 @@ behavior.
 
 ## Authoritative Results
 
-- [experiment](results/turboquant_minimal/phase_08_faiss_rate_matched/phase08_sift_validation_20k_20260804/conclusion.md)
-- [experiment](results/turboquant_minimal/phase_08_faiss_rate_matched/phase08_sift_intermediate_100k_20260804/conclusion.md)
-- [experiment](results/turboquant_minimal/phase_08_faiss_rate_matched/phase08_sift_large_1m_20260804/conclusion.md)
+- `results/turboquant_minimal/phase_08_faiss_rate_matched/phase08_sift_validation_20k_20260804/conclusion.md`
+- `results/turboquant_minimal/phase_08_faiss_rate_matched/phase08_sift_intermediate_100k_20260804/conclusion.md`
+- `results/turboquant_minimal/phase_08_faiss_rate_matched/phase08_sift_large_1m_20260804/conclusion.md`
 
 ## What This Experiment Establishes
 

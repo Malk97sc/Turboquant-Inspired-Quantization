@@ -29,7 +29,7 @@ calibration choices.
 
 ## Authoritative Result
 
-[experiment](results/turboquant_minimal/phase_07_turboquant_reproduction_nearest/conclusion.md)
+`results/turboquant_minimal/phase_07_turboquant_reproduction_nearest/conclusion.md`
 
 ## What This Experiment Establishes
 

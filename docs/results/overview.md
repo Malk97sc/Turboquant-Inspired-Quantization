@@ -9,7 +9,7 @@ The project's experimental results are organized into a hierarchy:
 - **Results synthesis pages** (this section) provide cross-experiment analysis.
 
 Single source of truth for experiment conclusions:
-[results](results/turboquant_minimal/)
+`results/turboquant_minimal/**/conclusion.md`
 
 ## Result Categories
 

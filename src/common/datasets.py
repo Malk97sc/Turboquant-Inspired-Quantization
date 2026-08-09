@@ -38,16 +38,27 @@ def generate_clustered_unit_vectors(
     return database, queries
 
 
-def load_vector_matrix(path: str | Path, *, limit: int | None = None) -> FloatMatrix:
+def load_vector_matrix(
+    path: str | Path,
+    *,
+    limit: int | None = None,
+    indices: NDArray[np.int64] | None = None,
+) -> FloatMatrix:
     """Load a two-dimensional float matrix from .npy or FAISS .fvecs data."""
     source = Path(path)
     if not source.is_file():
         raise FileNotFoundError(source)
     if limit is not None and limit <= 0:
         raise ValueError("limit must be positive")
+    if limit is not None and indices is not None:
+        raise ValueError("limit and indices are mutually exclusive")
+    if indices is not None:
+        indices = np.asarray(indices, dtype=np.int64)
+        if indices.ndim != 1 or indices.size == 0 or np.any(indices < 0):
+            raise ValueError("indices must be a non-empty vector of non-negative integers")
 
     if source.suffix == ".npy":
-        vectors = np.load(source, allow_pickle=False)
+        vectors = np.load(source, allow_pickle=False, mmap_mode="r")
     elif source.suffix == ".fvecs":
         vectors = _read_fvecs(source)
     else:
@@ -56,7 +67,11 @@ def load_vector_matrix(path: str | Path, *, limit: int | None = None) -> FloatMa
     matrix = np.asarray(vectors, dtype=np.float32)
     if matrix.ndim != 2 or matrix.shape[0] == 0 or matrix.shape[1] == 0:
         raise ValueError("dataset must be a non-empty two-dimensional matrix")
-    if limit is not None:
+    if indices is not None:
+        if int(np.max(indices)) >= matrix.shape[0]:
+            raise ValueError("indices contain a row outside the dataset")
+        matrix = matrix[indices]
+    elif limit is not None:
         matrix = matrix[:limit]
     if not np.isfinite(matrix).all():
         raise ValueError("dataset must contain only finite values")
@@ -64,7 +79,7 @@ def load_vector_matrix(path: str | Path, *, limit: int | None = None) -> FloatMa
 
 
 def _read_fvecs(path: Path) -> FloatMatrix:
-    raw = np.fromfile(path, dtype=np.int32)
+    raw = np.memmap(path, mode="r", dtype=np.int32)
     if raw.size == 0:
         raise ValueError("fvecs file is empty")
 
@@ -76,7 +91,31 @@ def _read_fvecs(path: Path) -> FloatMatrix:
     records = raw.reshape(-1, row_width)
     if not np.all(records[:, 0] == dimension):
         raise ValueError("fvecs records do not share one dimension")
-    return records[:, 1:].view(np.float32).copy()
+    return records[:, 1:].view(np.float32)
+
+
+def vector_matrix_shape(path: str | Path) -> tuple[int, int]:
+    """Return dataset rows and dimensions without copying the vector payload."""
+    source = Path(path)
+    if not source.is_file():
+        raise FileNotFoundError(source)
+    if source.suffix == ".npy":
+        matrix = np.load(source, allow_pickle=False, mmap_mode="r")
+        if matrix.ndim != 2:
+            raise ValueError("dataset must be a two-dimensional matrix")
+        return int(matrix.shape[0]), int(matrix.shape[1])
+    if source.suffix == ".fvecs":
+        matrix = _read_fvecs(source)
+        return int(matrix.shape[0]), int(matrix.shape[1])
+    raise ValueError("supported dataset formats are .npy and .fvecs")
+
+
+def deterministic_sample_indices(size: int, count: int, seed: int) -> NDArray[np.int64]:
+    """Select a reproducible unordered subset without favoring early file records."""
+    if size <= 0 or count <= 0 or count > size:
+        raise ValueError("count must be between 1 and size")
+    generator = np.random.default_rng(seed)
+    return generator.choice(size, size=count, replace=False).astype(np.int64, copy=False)
 
 
 def _normalize_rows(vectors: np.ndarray) -> FloatMatrix:

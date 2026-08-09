@@ -3,7 +3,7 @@
 The project includes 11 controlled experiment runners organized into nine
 conceptual phases. The pages in this section explain why each experiment was
 run and how to interpret it. The authoritative scientific interpretation lives
-in [results](results/turboquant_minimal/).
+in `results/turboquant_minimal/**/conclusion.md`.
 
 Runner numbers and conceptual phase numbers diverge after runner 05: runners
 05--07 correspond to the three Phase 5 sub-experiments, and runners 08--11

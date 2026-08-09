@@ -1,7 +1,7 @@
 # TurboQuant Minimal -- Project-Level Synthesis
 
 Single source of truth for experiment conclusions:
-[results](results/turboquant_minimal/)
+`results/turboquant_minimal/**/conclusion.md`
 
 ## Research Program
 

@@ -24,7 +24,7 @@ over aligned and deliberately misaligned dimensions.
 
 ## Authoritative Result
 
-[experiment](results/turboquant_minimal/phase_06_bit_packing/conclusion.md)
+`results/turboquant_minimal/phase_06_bit_packing/conclusion.md`
 
 ## What This Experiment Establishes
 
