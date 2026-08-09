@@ -1,44 +1,59 @@
 # Phase 4 -- Quantizer Comparison
 
-**Question:** How do uniform, optimized-uniform, and Lloyd-Max quantizers compare
-across bitrates?
+## Purpose
 
-**Pillar:** 2 -- Quantization Study
+Compare whether the major low-rate distortion gains come from non-uniform level
+placement, from range optimization, or from sample-fitted calibration.
 
-## Method
+## Research Question
 
-Compare four quantizer strategies on rotated 1536-dimensional Gaussian vectors:
-fixed-range uniform, optimized-range uniform (Monte Carlo range selection),
-Gaussian-fitted Lloyd-Max, and sample-fitted Lloyd-Max (256 calibration vectors).
-All methods share the same rotation matrix and evaluation vectors.
+How do fixed-range uniform, optimized-range uniform, Gaussian-density
+Lloyd-Max, and sample-fitted Lloyd-Max quantizers compare across bitrates?
 
-**Configuration:** 1536 dimensions, bitwidths [2, 3, 4, 5, 6, 8], 1000
-evaluation vectors, 256 calibration vectors.
+## Methodology Summary
 
-## Key Findings
+All methods are evaluated on the same rotated 1536-dimensional normalized
+Gaussian vectors. The study holds the evaluation vectors fixed while varying the
+quantizer design and bit budget.
 
-- Gaussian Lloyd-Max reduces MSE by 3.00x at 2 bits, 2.40x at 4 bits, and
-  1.00x at 8 bits (convergence at high rates) relative to fixed-range uniform.
-- Optimized-uniform captures most of the Lloyd-Max benefit through range
-  optimization alone: 2.96x at 2 bits vs 3.00x for Lloyd-Max.
-- Gaussian-fitted and sample-fitted Lloyd-Max produce MSE values within 1%
-  of each other at all bitwidths. The Gaussian model with variance 1/d is
-  accurate enough to design effective quantizers without calibration data.
-- All methods converge at 8 bits where quantization granularity is fine enough
-  that level placement no longer matters.
+## Protocol
 
-## Interpretation
+- 1,000 evaluation vectors
+- 256 calibration vectors for the sample-fitted method
+- 1536 dimensions
+- bitwidths `2, 3, 4, 5, 6, 8`
+- shared rotation matrix across methods
 
-Source-matched non-uniform quantization provides the dominant distortion
-reduction at low bitrates. The benefit decays smoothly with bitrate and
-disappears by 8 bits. Range optimization alone captures a substantial
-fraction of the benefit. The equivalence of Gaussian and learned Lloyd-Max
-supports the data-oblivious design principle: calibration data is unnecessary
-for quantizer design on this source distribution.
+## Authoritative Result
 
-## Detailed Report
+`results/turboquant_minimal/phase_04_quantizer_comparison_nearest/conclusion.md`
 
-Detailed report at `results/turboquant_minimal/phase_04_quantizer_comparison_nearest/conclusion.md`
+## What This Experiment Establishes
+
+- Gaussian Lloyd-Max reduces MSE by 3.00x at 2 bits and 2.40x at 4 bits
+  relative to the fixed-range uniform baseline.
+- Optimized-range uniform captures most of that low-rate gain through better
+  clipping alone: 2.96x at 2 bits versus 3.00x for Gaussian Lloyd-Max.
+- Gaussian-density and sample-fitted Lloyd-Max remain within 0.93% in mean MSE
+  across the full sweep.
+- By 8 bits, all four methods are close in mean MSE, so the low-rate advantage
+  does not persist indefinitely.
+
+## Limitations
+
+- One normalized-Gaussian source, one dimension, and one rotation seed.
+- The comparison is about current implemented quantizers, not every possible
+  uniform or non-uniform design.
+- The experiment measures reconstruction only, not downstream retrieval.
+
+## Representative Figure
+
+![Phase 4 rate-distortion tradeoff](../assets/figures/phase-04-rate-distortion.png)
+
+The horizontal axis is nominal compression ratio and the vertical axis is MSE on
+a log scale. The optimized-uniform and Lloyd-Max curves close most of the gap to
+the fixed-range uniform baseline at 2 to 4 bits, while the learned and
+Gaussian-density Lloyd-Max variants remain nearly identical.
 
 ## Artifacts
 

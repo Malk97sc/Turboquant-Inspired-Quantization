@@ -1,0 +1,167 @@
+{
+  "experiments": [
+    {
+      "cosine_sim": 0.9884988069534302,
+      "mse": 4.492688094615005e-05,
+      "unique_codes": 11,
+      "code_utilization": 0.6875,
+      "logical_storage_bits": 2048,
+      "fp32_storage_bits": 16384,
+      "compression_ratio": 8.0,
+      "seed": 0,
+      "dims": 512,
+      "n_bits": 4
+    },
+    {
+      "cosine_sim": 0.9877532720565796,
+      "mse": 4.78392030345276e-05,
+      "unique_codes": 12,
+      "code_utilization": 0.75,
+      "logical_storage_bits": 2048,
+      "fp32_storage_bits": 16384,
+      "compression_ratio": 8.0,
+      "seed": 1,
+      "dims": 512,
+      "n_bits": 4
+    },
+    {
+      "cosine_sim": 0.9883290529251099,
+      "mse": 4.558981163427234e-05,
+      "unique_codes": 12,
+      "code_utilization": 0.75,
+      "logical_storage_bits": 2048,
+      "fp32_storage_bits": 16384,
+      "compression_ratio": 8.0,
+      "seed": 2,
+      "dims": 512,
+      "n_bits": 4
+    },
+    {
+      "cosine_sim": 0.9880023002624512,
+      "mse": 4.686638567363843e-05,
+      "unique_codes": 14,
+      "code_utilization": 0.875,
+      "logical_storage_bits": 2048,
+      "fp32_storage_bits": 16384,
+      "compression_ratio": 8.0,
+      "seed": 3,
+      "dims": 512,
+      "n_bits": 4
+    },
+    {
+      "cosine_sim": 0.987943172454834,
+      "mse": 4.709743370767683e-05,
+      "unique_codes": 12,
+      "code_utilization": 0.75,
+      "logical_storage_bits": 2048,
+      "fp32_storage_bits": 16384,
+      "compression_ratio": 8.0,
+      "seed": 4,
+      "dims": 512,
+      "n_bits": 4
+    },
+    {
+      "cosine_sim": 0.9877119064331055,
+      "mse": 4.800015813088976e-05,
+      "unique_codes": 12,
+      "code_utilization": 0.75,
+      "logical_storage_bits": 2048,
+      "fp32_storage_bits": 16384,
+      "compression_ratio": 8.0,
+      "seed": 5,
+      "dims": 512,
+      "n_bits": 4
+    },
+    {
+      "cosine_sim": 0.9887029528617859,
+      "mse": 4.4129013986093923e-05,
+      "unique_codes": 13,
+      "code_utilization": 0.8125,
+      "logical_storage_bits": 2048,
+      "fp32_storage_bits": 16384,
+      "compression_ratio": 8.0,
+      "seed": 6,
+      "dims": 512,
+      "n_bits": 4
+    },
+    {
+      "cosine_sim": 0.988573431968689,
+      "mse": 4.463535879040137e-05,
+      "unique_codes": 12,
+      "code_utilization": 0.75,
+      "logical_storage_bits": 2048,
+      "fp32_storage_bits": 16384,
+      "compression_ratio": 8.0,
+      "seed": 7,
+      "dims": 512,
+      "n_bits": 4
+    },
+    {
+      "cosine_sim": 0.9877113103866577,
+      "mse": 4.800316673936322e-05,
+      "unique_codes": 13,
+      "code_utilization": 0.8125,
+      "logical_storage_bits": 2048,
+      "fp32_storage_bits": 16384,
+      "compression_ratio": 8.0,
+      "seed": 8,
+      "dims": 512,
+      "n_bits": 4
+    },
+    {
+      "cosine_sim": 0.9883303046226501,
+      "mse": 4.55851259175688e-05,
+      "unique_codes": 13,
+      "code_utilization": 0.8125,
+      "logical_storage_bits": 2048,
+      "fp32_storage_bits": 16384,
+      "compression_ratio": 8.0,
+      "seed": 9,
+      "dims": 512,
+      "n_bits": 4
+    }
+  ],
+  "statistics": {
+    "cosine_sim": {
+      "count": 10,
+      "mean": 0.9881556510925293,
+      "std": 0.0003767298775734675,
+      "standard_error": 0.00011913244757685448,
+      "ci95_low": 0.9878861547729216,
+      "ci95_high": 0.988425147412137,
+      "min": 0.9877113103866577,
+      "max": 0.9887029528617859,
+      "median": 0.9881656765937805,
+      "q25": 0.9878007471561432,
+      "q75": 0.9884566813707352
+    },
+    "mse": {
+      "count": 10,
+      "mean": 4.6267253856058234e-05,
+      "std": 1.4716396667012293e-06,
+      "standard_error": 4.6537332418269366e-07,
+      "ci95_low": 4.521450625738314e-05,
+      "ci95_high": 4.732000145473333e-05,
+      "min": 4.4129013986093923e-05,
+      "max": 4.800316673936322e-05,
+      "median": 4.6228098653955385e-05,
+      "q25": 4.509144218900474e-05,
+      "q75": 4.765376070281491e-05
+    },
+    "unique_codes": {
+      "count": 10,
+      "mean": 12.4,
+      "std": 0.8432740427115678,
+      "standard_error": 0.26666666666666666,
+      "ci95_low": 11.796758089920479,
+      "ci95_high": 13.003241910079522,
+      "min": 11,
+      "max": 14
+    },
+    "n_experiments": 10,
+    "dims": 512,
+    "n_bits": 4,
+    "timestamp": "2026-08-07T11:28:49.649606",
+    "uniform_assignment": "nearest_reconstruction_level"
+  }
+}

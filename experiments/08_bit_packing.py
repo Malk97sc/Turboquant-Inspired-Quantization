@@ -138,6 +138,13 @@ def _print_summary(stats: dict[str, Any]) -> None:
 
 
 def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
+    from common.reporting import (
+        classify_relative_change,
+        evidence_finding,
+        report_footer,
+        report_header,
+    )
+
     available_dimensions = set(stats["dimensions"])
     representative_dims = [dim for dim in (128, 1536, 1537) if dim in available_dimensions]
     if not representative_dims:
@@ -157,7 +164,7 @@ def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
 
     required_bitwidths = {2, 4, 8}
     if set(stats["bitwidths"]) != required_bitwidths:
-        lines = [
+        param_lines = [
             "# Phase 6 Bit Packing -- Parameterized Run",
             "",
             f"Dimensions: {', '.join(str(dim) for dim in stats['dimensions'])}",
@@ -172,7 +179,7 @@ def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
             "interpretation requires the complete 2/4/8-bit sweep.",
             "",
         ]
-        (output_path / "conclusion.md").write_text("\n".join(lines), encoding="utf-8")
+        (output_path / "conclusion.md").write_text("\n".join(param_lines), encoding="utf-8")
         return
 
     aggregate = {}
@@ -197,35 +204,45 @@ def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
         for dim in stats["dimensions"]
     )
 
-    lines = [
-        "# Phase 6 Bit Packing -- Conclusion",
-        "",
-        f"- **Dimensions:** {', '.join(str(dim) for dim in stats['dimensions'])}",
-        f"- **Vectors per condition:** {stats['n_vectors']}",
-        f"- **Bitwidths:** {', '.join(str(bits) for bits in stats['bitwidths'])}",
-        "- **Reference storage:** uint8 logical codes and FP32 vectors",
-        "- **Validation:** exact pack/unpack roundtrip",
-        "",
+    # ── Evidence ────────────────────────────────────────────────────
+    lossless = roundtrip_errors == 0
+    padding_2_class = classify_relative_change(
+        0.0, aggregate[2]["max_padding"] / 100.0, higher_is_better=False
+    )
+    padding_4_class = classify_relative_change(
+        0.0, aggregate[4]["max_padding"] / 100.0, higher_is_better=False
+    )
+
+    # ── Build report ────────────────────────────────────────────────
+    lines: list[str] = []
+    lines += report_header(
+        "Phase 6 Bit Packing -- Conclusion",
+        {
+            "Dimensions": ", ".join(str(dim) for dim in stats["dimensions"]),
+            "Vectors per condition": str(stats["n_vectors"]),
+            "Bitwidths": ", ".join(str(bits) for bits in stats["bitwidths"]),
+            "Reference storage": "uint8 logical codes and FP32 vectors",
+            "Validation": "exact pack/unpack roundtrip",
+        },
+    )
+
+    lines += [
         "## 1. Main Result",
         "",
-        (
-            "Bit packing realizes the theoretical storage cost of the scalar codes "
-            "without introducing any additional reconstruction error. Across all "
-            f"tested dimensions and bitwidths, the roundtrip check found "
-            f"{roundtrip_errors} mismatched codes. The operation is therefore a "
-            "lossless serialization layer placed after quantization, not another "
-            "lossy stage."
-        ),
-        "",
-        (
-            f"Averaged across aligned and deliberately misaligned dimensions, 2-bit "
-            f"codes compress uint8 storage by {aggregate[2]['compression_uint8']:.3f}x "
-            f"and 4-bit codes by {aggregate[4]['compression_uint8']:.3f}x. The small "
-            "gap from the ideal 4x and 2x ratios comes entirely from byte-boundary "
-            "padding. Eight-bit packing remains exactly 1x relative to uint8 because "
-            "each code already occupies one byte."
-        ),
-        "",
+    ]
+    lines.append(
+        f"Bit packing adds no reconstruction error: the roundtrip check found "
+        f"{roundtrip_errors} mismatched codes across all tested dimensions and bitwidths. "
+        f"The operation is {'lossless' if lossless else 'NOT LOSSLESS — see errors above'}. "
+        f"Averaged across aligned and misaligned dimensions, 2-bit codes compress uint8 "
+        f"storage by {aggregate[2]['compression_uint8']:.3f}x and 4-bit codes by "
+        f"{aggregate[4]['compression_uint8']:.3f}x. The gap from the ideal 4x and 2x "
+        f"ratios comes from byte-boundary padding. Eight-bit packing remains exactly 1x "
+        f"relative to uint8 since each code already occupies one byte."
+    )
+    lines.append("")
+
+    lines += [
         "## 2. Representative Results",
         "",
         (
@@ -236,113 +253,148 @@ def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
         *[_row(str(bits), dim) for bits in (2, 4, 8) for dim in representative_dims],
         "",
+    ]
+
+    # ── Figure Analysis ────────────────────────────────────────────
+    lines += [
         "## 3. Figure Analysis",
         "",
         "### Compression ratio",
         "",
         "![Compression ratio](figures/figure_01_compression_ratio.png)",
         "",
-        (
-            "The nearly horizontal 4x, 2x, and 1x bands show that compression is "
-            "governed by bitwidth rather than vector dimension. The only visible "
-            "departures occur in the small, misaligned dimensions, where rounding to "
-            "a whole byte is a larger fraction of the payload. At d = 1536, which is "
-            "divisible by every tested packing boundary, the exact ratios are 4x, 2x, "
-            "and 1x against uint8, or 16x, 8x, and 4x against FP32."
-        ),
-        "",
+    ]
+    lines.append(
+        "Compression is governed by bitwidth rather than vector dimension: "
+        "approximately 4x, 2x, and 1x bands against uint8. Departures occur "
+        "only in small, misaligned dimensions where byte rounding is a larger "
+        "fraction of payload. At d=1536 (aligned to every packing boundary) "
+        "the ratios are exactly 4x, 2x, 1x vs uint8 and 16x, 8x, 4x vs FP32."
+    )
+    lines.append("")
+
+    lines += [
         "### Padding overhead",
         "",
         "![Padding overhead](figures/figure_02_padding_overhead.png)",
         "",
-        (
-            f"Padding has the expected sawtooth pattern: aligned dimensions fall to "
-            f"zero, and nearby dimensions pay for the final partial byte. The maximum "
-            f"observed overhead is {aggregate[2]['max_padding']:.3f}% at 2 bits and "
-            f"{aggregate[4]['max_padding']:.3f}% at 4 bits; 8-bit codes require no "
-            "padding. The envelope decreases with dimension because at most one byte "
-            "is added while the useful payload grows linearly."
-        ),
-        "",
+    ]
+    lines.append(
+        f"Padding shows the expected sawtooth pattern: aligned dimensions fall to "
+        f"zero; others pay for the final partial byte. Max observed overhead: "
+        f"{aggregate[2]['max_padding']:.3f}% at 2 bits ({padding_2_class.label}), "
+        f"{aggregate[4]['max_padding']:.3f}% at 4 bits ({padding_4_class.label}); "
+        f"8-bit codes require no padding. Overhead decreases with dimension because "
+        f"at most one byte is added while useful payload grows linearly."
+    )
+    lines.append("")
+
+    lines += [
         "### Packed bytes per vector",
         "",
         "![Packed bytes](figures/figure_03_packed_bytes.png)",
         "",
-        (
-            "All three curves are linear, with slopes of approximately 0.25, 0.5, "
-            "and 1 byte per dimension. At d = 1536 this yields 384, 768, and 1536 "
-            "bytes per vector. The plot verifies that physical storage scales as "
-            "ceil(d * bits / 8), including the expected single-byte steps at boundary "
-            "crossings."
-        ),
-        "",
+    ]
+    lines.append(
+        "All three curves are linear with slopes of approximately 0.25, 0.5, "
+        "and 1 byte per dimension. At d=1536: 384, 768, and 1536 bytes per vector. "
+        "Physical storage scales as ceil(d * bits / 8) with single-byte steps."
+    )
+    lines.append("")
+
+    lines += [
         "### Pack and unpack latency",
         "",
         "![Packing latency](figures/figure_04_latency.png)",
         "",
-        (
-            f"Latency grows with vector length, but the local variations between "
-            f"neighboring dimensions show that this Python/NumPy microbenchmark is "
-            f"noisy and should not be read as a precise complexity fit. Across all "
-            f"dimensions, mean pack latency is {aggregate[2]['pack_latency']:.2f}, "
-            f"{aggregate[4]['pack_latency']:.2f}, and "
-            f"{aggregate[8]['pack_latency']:.2f} us per vector for 2, 4, and 8 bits; "
-            f"mean unpack latency is {aggregate[2]['unpack_latency']:.2f}, "
-            f"{aggregate[4]['unpack_latency']:.2f}, and "
-            f"{aggregate[8]['unpack_latency']:.2f} us. Unpacking is generally faster "
-            "than packing in this implementation."
-        ),
-        "",
+    ]
+    lines.append(
+        f"Latency grows with vector length but local variations between neighboring "
+        f"dimensions indicate measurement noise in the Python/NumPy microbenchmark. "
+        f"Mean pack latency: {aggregate[2]['pack_latency']:.2f} us (2-bit), "
+        f"{aggregate[4]['pack_latency']:.2f} us (4-bit), "
+        f"{aggregate[8]['pack_latency']:.2f} us (8-bit). "
+        f"Mean unpack latency: {aggregate[2]['unpack_latency']:.2f} us, "
+        f"{aggregate[4]['unpack_latency']:.2f} us, "
+        f"{aggregate[8]['unpack_latency']:.2f} us."
+    )
+    lines.append("")
+
+    # ── Interpretation ─────────────────────────────────────────────
+    lines += [
         "## 4. Practical Interpretation",
         "",
-        (
-            "The results close the gap between logical and physical compression. A "
-            "4-bit tensor stored naively in uint8 does not consume four bits per code; "
-            "it consumes eight. Packing is therefore required to realize the 8x "
-            "payload reduction relative to FP32 promised by 4-bit quantization. For "
-            "common embedding dimensions such as 128 and 1536, no padding penalty is "
-            "paid at 2 or 4 bits."
-        ),
-        "",
+    ]
+    lines.append(
+        "A 4-bit tensor stored naively in uint8 consumes 8 bits per code. "
+        "Packing is required to realize the 8x payload reduction relative to "
+        "FP32. For common embedding dimensions (128, 1536), no padding penalty "
+        "is paid at 2 or 4 bits."
+    )
+    lines.append("")
+
+    # ── Limitations ────────────────────────────────────────────────
+    lines += [
         "## 5. Limitations",
         "",
-        "- The latency measurements cover the Python/NumPy implementation and are not "
-        "representative of a vectorized C++, SIMD, or GPU kernel.",
-        "- Reported compression ratios cover the code payload only; container headers, "
-        "shape metadata, alignment, and index structures are excluded.",
-        "- Packing was benchmarked independently of quantization, disk I/O, and search, "
-        "so the values are not end-to-end serving latencies.",
-        "- Five timing repetitions are sufficient for an implementation check but not "
-        "for hardware-level performance claims.",
-        "",
-        "## 6. Key Findings",
-        "",
-        "1. Packing is exactly lossless for every tested condition.",
-        "2. Aligned 2-bit and 4-bit vectors achieve the theoretical 4x and 2x savings "
-        "against uint8 storage.",
-        "3. Padding is bounded by the final partial byte and becomes negligible as "
-        "dimension increases.",
-        "4. Physical size grows linearly with dimension at the expected bit-dependent slope.",
-        "5. The current implementation is suitable as a correctness baseline; optimized "
-        "kernels are required before drawing production latency conclusions.",
-        "",
-        "## 7. Conclusion",
-        "",
-        (
-            "Phase 6 demonstrates that TurboQuant's logical codes can be converted "
-            "into their intended physical representation with exact recovery and "
-            "predictable storage. The storage result is strong and dimension-stable; "
-            "the latency result is preliminary and implementation-dependent. This "
-            "distinction is important: the experiment validates the format and its "
-            "space savings, while leaving kernel optimization to the serving layer."
-        ),
-        "",
-        (
-            f"*Generated on {datetime.now().isoformat()}. Reproducible via "
-            "`uv run experiments/08_bit_packing.py`.*"
-        ),
+        "- Latency measurements cover Python/NumPy implementation only.",
+        "- Compression ratios cover code payload only; headers, shape metadata, "
+        "and index structures excluded.",
+        "- Packing benchmarked independently of quantization, I/O, and search.",
+        "- Five timing repetitions sufficient for correctness check, not hardware claims.",
         "",
     ]
+
+    # ── Key Findings ───────────────────────────────────────────────
+    lines += [
+        "## 6. Key Findings",
+        "",
+    ]
+    findings = [
+        evidence_finding(
+            1,
+            f"Packing is exactly lossless: {roundtrip_errors} roundtrip errors detected",
+        ),
+        evidence_finding(
+            2,
+            f"Aligned 2-bit and 4-bit vectors achieve compression within "
+            f"{padding_2_class.label} of theoretical ratios",
+            evidence=f"2-bit: {aggregate[2]['compression_uint8']:.3f}x vs ideal 4x; "
+            f"4-bit: {aggregate[4]['compression_uint8']:.3f}x vs ideal 2x",
+        ),
+        evidence_finding(
+            3,
+            f"Padding overhead is {padding_2_class.label} "
+            f"(max {aggregate[2]['max_padding']:.3f}% at 2 bits)",
+        ),
+        evidence_finding(
+            4,
+            "Physical size grows linearly with dimension at the expected bit-dependent slope",
+        ),
+        evidence_finding(
+            5,
+            "Latency measurements are correctness-level, not production-level",
+        ),
+    ]
+    for f in findings:
+        lines.append(f)
+    lines.append("")
+
+    # ── Conclusion ──────────────────────────────────────────────────
+    lines += [
+        "## 7. Conclusion",
+        "",
+    ]
+    lines.append(
+        f"Packing is verified lossless ({roundtrip_errors} errors) with predictable "
+        f"storage scaling. Padding is {padding_2_class.label} at 2 bits "
+        f"({aggregate[2]['max_padding']:.3f}% max) and decreases with dimension. "
+        f"The format and its space savings are validated; kernel optimization for "
+        f"production throughput is a separate concern."
+    )
+    lines.append("")
+
+    lines += report_footer("uv run experiments/08_bit_packing.py")
 
     (output_path / "conclusion.md").write_text("\n".join(lines), encoding="utf-8")
 

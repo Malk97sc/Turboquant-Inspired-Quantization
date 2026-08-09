@@ -32,14 +32,8 @@ def inner_product_scores(
     rotated_queries = queries @ rotation_matrix.to(device=device, dtype=dtype)
     levels = reconstruction_levels.to(device=device, dtype=dtype)
     device_codes = codes.to(device=device, dtype=torch.long)
-    scores = torch.zeros(
-        (queries.shape[0], codes.shape[0]),
-        device=device,
-        dtype=dtype,
-    )
-    for coordinate in range(codes.shape[1]):
-        database_values = levels[device_codes[:, coordinate]]
-        scores.add_(rotated_queries[:, coordinate : coordinate + 1] * database_values)
+    reconstructed = levels[device_codes]
+    scores = rotated_queries @ reconstructed.T
     return scores.squeeze(0) if query.ndim == 1 else scores
 
 

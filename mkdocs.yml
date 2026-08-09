@@ -6,7 +6,6 @@ edit_uri: edit/main/docs/
 
 exclude_docs: |
   reproduction_status.md
-  phases/*
   adr/*
   theory.md
   orthogonal_transf.md
@@ -95,6 +94,8 @@ nav:
     - Compression: results/compression.md
     - Retrieval: results/retrieval.md
     - Component Reproduction: results/reproduction.md
+    - Cross-Experiment Synthesis: results/cross-experiment-synthesis.md
+    - Experiment Evidence Matrix: results/experiment-evidence-matrix.md
   - Reproduction Guide:
     - Getting Started: reproduction/getting-started.md
     - Running Experiments: reproduction/experiments.md

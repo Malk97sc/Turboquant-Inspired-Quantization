@@ -13,19 +13,20 @@
    approximately 29x at 1 bit, 5.3x at 2 bits, 3.0x at 3 bits, and 2.3x at
    4 bits on real SIFT. Benefit decays with rate; converges at 8 bits.
 
-2. **Rotation:** Essential for sparse inputs (3.6x MSE increase when removed
-   at 1 bit, 30.9x at 4 bits). Neutral for isotropic Gaussian sources.
+2. **Rotation:** Large measured effect for the tested sparse source (3.6x MSE
+   increase when removed at 1 bit, 30.9x at 4 bits). Within about 1% of neutral
+   for isotropic Gaussian sources.
    Modest but measurable effect on SIFT: 1.89x MSE increase at 1 bit,
    1.22x at 4 bits.
 
-3. **Codebook convergence:** Spherical-density and Gaussian Lloyd-Max
-   quantizers produce MSE values within 0.1% across all sources and
-   dimensions. The specific quantizer design is not a distinguishing factor.
+3. **Codebook comparison:** Across 66 matched conditions, spherical-density and
+   Gaussian Lloyd-Max have a 0.074% mean absolute relative normalized-MSE
+   difference; individual values range from -0.65% to +0.47%.
 
 4. **Calibration:** Global norm calibration changes normalized MSE by less
-   than 0.12% on average. Per-vector unit renormalization provides a modest
-   benefit for cosine-preserving applications at 3+ bits but harms MSE at
-   1--2 bits.
+   than 0.12% on average. Per-vector unit renormalization preserves cosine and
+   eliminates norm error, but harms MSE at 1--2 bits, is mixed at 3 bits, and
+   helps across the tested conditions from 4 bits upward.
 
 ### Key Numerical Results (SIFT, 128 dimensions)
 
@@ -36,11 +37,16 @@
 | 4 | 0.0103 | 0.0237 | 2.3x |
 | 8 | 0.00011 | 0.00011 | 1.0x |
 
+![Phase 9 normalized MSE on real SIFT](../assets/figures/phase-09-real-sift-normalized-mse.png)
+
 ### Agreement Across Sources
 
-After rotation, Gaussian, sparse, and SIFT sources produce near-identical
-non-uniform quantizer behavior. The rotation step is effective at
-regularizing all three tested source distributions, not just synthetic ones.
+After rotation, Gaussian, sparse, and SIFT sources show numerically close
+Gaussian-versus-spherical codebook results on average, with finite individual
+differences. Phase 9 does not establish distributional equivalence or
+generalization beyond these sources.
+
+![Phase 9 sparse-source code entropy at 768 dimensions](../assets/figures/phase-09-sparse-768d-code-entropy.png)
 
 ## Scope
 

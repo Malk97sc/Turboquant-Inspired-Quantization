@@ -2,13 +2,15 @@
 
 ## What This Project Is
 
-This project is a **from-scratch implementation and empirical validation study** of
+This project is a **from-scratch implementation and empirical study** of
 rotation-assisted scalar vector quantization. It implements known algorithms and
 evaluates them systematically under controlled conditions.
 
 The project demonstrates:
 
-- Careful empirical methodology with multi-seed uncertainty quantification.
+- Controlled experiments, with multi-seed uncertainty quantification in the
+  retrieval and component-reproduction phases and explicit single-seed limits
+  in most earlier phases.
 - Understanding of concentration of measure and its implications for quantization.
 - Honest reporting of negative results.
 - Component-level reproduction of TurboQuant's core mechanisms.

@@ -41,8 +41,8 @@ See [Running Experiments](../reproduction/experiments.md) for the complete guide
 - Results include timestamps, git revision, and environment metadata.
 - External datasets are checksummed with SHA-256.
 - Seeds are documented and fixed.
-- Legacy results (floor-assignment bug) are preserved separately in
-  `results/legacy/`.
+- Published documentation refers only to the current authoritative result
+  directories under `results/turboquant_minimal/`.
 
 ## Quality Assurance
 

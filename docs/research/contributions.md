@@ -14,18 +14,19 @@ This project provides the following concrete artifacts:
 
 ## Experiments
 
-11 controlled experiments spanning mathematical validation, quantizer comparison,
-component ablation, physical compression, and retrieval evaluation. All experiments
-use multi-seed statistics with confidence intervals.
+11 experiment runners spanning mathematical diagnostics, quantizer comparison,
+component ablation, physical compression, and retrieval evaluation. Phases 8 and
+9 use multi-seed Student-t intervals; most earlier phases use a single fixed
+rotation and report cross-vector or descriptive variation instead.
 
 ## Findings
 
-- Random rotation produces approximately Gaussian coordinate distributions across
-  diverse input sources.
+- The tested rotated normalized sources have coordinate marginals close to the
+  finite-sphere law and its Gaussian approximation, with documented departures.
 - Source-matched quantization (Lloyd-Max, spherical-density) provides the dominant
   distortion reduction at low bitrates.
-- Rotation is critical for structured/sparse inputs but marginal for already-Gaussian
-  sources.
+- Rotation has a large measured benefit for the tested sparse/fixed-range condition
+  and is marginal for the isotropic Gaussian source.
 - On the evaluated normalized-SIFT cosine/IP benchmark, data-dependent PQ/OPQ achieve
   higher recall than the current data-oblivious TurboQuant implementation at matched
   bit budgets.

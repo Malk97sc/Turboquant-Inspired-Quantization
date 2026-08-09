@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 920" role="img" aria-labelledby="title desc">
+  <title id="title">TurboQuant Inspired Quantization Pipeline</title>
+  <desc id="desc">A research-oriented conceptual diagram showing the repository workflow from input embeddings through random rotation, coordinate distribution, scalar quantization, compact representation, reconstruction, and retrieval, plus the main experimental dimensions studied in the repository.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fbfd"/>
+      <stop offset="100%" stop-color="#eef4f8"/>
+    </linearGradient>
+    <linearGradient id="header" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#143d59"/>
+      <stop offset="100%" stop-color="#2a6f97"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#335c67"/>
+    </marker>
+    <style>
+      .title { font: 700 42px Georgia, "Times New Roman", serif; fill: #0f2942; }
+      .subtitle { font: 400 19px Georgia, "Times New Roman", serif; fill: #486581; }
+      .node-title { font: 700 22px Georgia, "Times New Roman", serif; fill: #102a43; text-anchor: middle; }
+      .node-sub { font: 400 16px Georgia, "Times New Roman", serif; fill: #486581; text-anchor: middle; }
+      .small-title { font: 700 20px Georgia, "Times New Roman", serif; fill: #102a43; text-anchor: middle; }
+      .small-sub { font: 400 15px Georgia, "Times New Roman", serif; fill: #486581; text-anchor: middle; }
+      .side-title { font: 700 24px Georgia, "Times New Roman", serif; fill: #102a43; }
+      .side-item { font: 400 18px Georgia, "Times New Roman", serif; fill: #243b53; }
+      .foot { font: 400 15px Georgia, "Times New Roman", serif; fill: #486581; }
+      .connector { stroke: #335c67; stroke-width: 3; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="1400" height="920" rx="28" fill="url(#bg)"/>
+
+  <rect x="54" y="44" width="1292" height="110" rx="22" fill="#ffffff" stroke="#d9e2ec"/>
+  <rect x="54" y="44" width="1292" height="12" rx="12" fill="url(#header)"/>
+  <text x="86" y="98" class="title">TurboQuant Inspired Quantization Pipeline</text>
+  <text x="86" y="130" class="subtitle">From-scratch implementation and empirical evaluation of rotation-assisted scalar quantization.</text>
+
+  <g filter="url(#shadow)">
+    <rect x="96" y="214" width="740" height="618" rx="28" fill="#ffffff" stroke="#d9e2ec"/>
+    <text x="466" y="258" class="side-title" text-anchor="middle">Conceptual Flow</text>
+
+    <rect x="296" y="286" width="340" height="64" rx="18" fill="#eef6fb" stroke="#bfd3e2"/>
+    <text x="466" y="313" class="node-title">Input Embeddings</text>
+    <text x="466" y="334" class="node-sub">Gaussian, sparse, normalized-SIFT</text>
+
+    <path d="M466 350 L466 374" class="connector" stroke-width="5" marker-end="url(#arrow)"/>
+
+    <rect x="296" y="374" width="340" height="64" rx="18" fill="#edf8f3" stroke="#c4e3d1"/>
+    <text x="466" y="401" class="node-title">Random Orthogonal Rotation</text>
+    <text x="466" y="422" class="node-sub">Coordinate mixing under a Haar draw</text>
+
+    <path d="M466 438 L466 462" class="connector" stroke-width="5" marker-end="url(#arrow)"/>
+
+    <rect x="296" y="462" width="340" height="76" rx="18" fill="#f9f4ea" stroke="#ead7b1"/>
+    <text x="466" y="491" class="node-title">Coordinate Distribution</text>
+    <text x="466" y="511" class="node-sub">Variance scaling, Gaussianity,</text>
+    <text x="466" y="529" class="node-sub">source mismatch</text>
+
+    <path d="M466 538 L466 562" class="connector" stroke-width="5" marker-end="url(#arrow)"/>
+
+    <rect x="296" y="562" width="340" height="64" rx="18" fill="#f4efff" stroke="#d9cdf4"/>
+    <text x="466" y="589" class="node-title">Scalar Quantization</text>
+    <text x="466" y="610" class="node-sub">Bitwidth and codebook design</text>
+
+    <path d="M466 626 L466 648" class="connector" stroke-width="4"/>
+    <line x1="195" y1="648" x2="738" y2="648" class="connector" stroke-width="4"/>
+    <path d="M195 648 L195 662" class="connector" stroke-width="3" marker-end="url(#arrow)"/>
+    <path d="M376 648 L376 662" class="connector" stroke-width="3" marker-end="url(#arrow)"/>
+    <path d="M557 648 L557 662" class="connector" stroke-width="3" marker-end="url(#arrow)"/>
+    <path d="M738 648 L738 662" class="connector" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <rect x="120" y="662" width="150" height="64" rx="16" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="195" y="700" class="small-title">Uniform</text>
+
+    <rect x="301" y="662" width="150" height="64" rx="16" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="376" y="689" class="small-title">Lloyd-Max</text>
+    <text x="376" y="709" class="small-sub">Gaussian fit</text>
+
+    <rect x="482" y="662" width="150" height="64" rx="16" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="557" y="689" class="small-title">TurboQuant</text>
+    <text x="557" y="709" class="small-sub">Spherical density</text>
+
+    <rect x="663" y="662" width="150" height="64" rx="16" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="738" y="700" class="small-title">Calibration</text>
+
+    <path d="M195 726 L195 740" class="connector" stroke-width="3"/>
+    <path d="M376 726 L376 740" class="connector" stroke-width="3"/>
+    <path d="M557 726 L557 740" class="connector" stroke-width="3"/>
+    <path d="M738 726 L738 740" class="connector" stroke-width="3"/>
+    <line x1="195" y1="740" x2="738" y2="740" class="connector" stroke-width="4"/>
+    <path d="M466 740 L466 762" class="connector" stroke-width="5" marker-end="url(#arrow)"/>
+
+    <rect x="296" y="762" width="340" height="60" rx="18" fill="#eef3ff" stroke="#cbdaf7"/>
+    <text x="466" y="789" class="node-title">Compact Representation</text>
+    <text x="466" y="808" class="node-sub">Packed scalar codes</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="916" y="214" width="334" height="286" rx="28" fill="#ffffff" stroke="#d9e2ec"/>
+    <text x="940" y="260" class="side-title">Outputs and Metrics</text>
+
+    <rect x="940" y="288" width="286" height="66" rx="18" fill="#eef6fb" stroke="#bfd3e2"/>
+    <text x="1083" y="316" class="small-title">Reconstruction</text>
+    <text x="1083" y="337" class="small-sub">MSE, cosine, norm</text>
+
+    <rect x="940" y="364" width="286" height="66" rx="18" fill="#eef6fb" stroke="#bfd3e2"/>
+    <text x="1083" y="392" class="small-title">Retrieval</text>
+    <text x="1083" y="413" class="small-sub">Recall, memory, latency</text>
+
+    <text x="940" y="452" class="foot">This repository evaluates component behavior.</text>
+    <text x="940" y="474" class="foot">It does not claim a full paper reproduction.</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="916" y="530" width="334" height="302" rx="28" fill="#ffffff" stroke="#d9e2ec"/>
+    <text x="940" y="568" class="side-title">Main Experimental</text>
+    <text x="940" y="596" class="side-title">Dimensions</text>
+    <text x="940" y="636" class="side-item">• Rotation</text>
+    <text x="940" y="666" class="side-item">• Quantization method</text>
+    <text x="940" y="696" class="side-item">• Bitwidth</text>
+    <text x="940" y="726" class="side-item">• Dimension</text>
+    <text x="940" y="756" class="side-item">• Physical compression</text>
+    <text x="940" y="786" class="side-item">• Retrieval</text>
+    <text x="940" y="816" class="side-item">• Component reproduction</text>
+  </g>
+
+  <text x="96" y="884" class="foot">Authoritative conclusions and figures remain under results/turboquant_minimal/.</text>
+</svg>

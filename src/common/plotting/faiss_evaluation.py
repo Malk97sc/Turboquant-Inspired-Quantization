@@ -75,11 +75,18 @@ def _plot_latency(summaries: Sequence[ResultSummary], figures_dir: Path, dimensi
     figure, axis = plt.subplots(figsize=(10, 5.5))
     for method in ("pq", "opq", "turboquant"):
         points = _method_points(summaries, method)
+        means = [point["latency_ms_per_query"]["mean"] for point in points]
         axis.plot(
             [point["bits_per_vector"] for point in points],
-            [point["latency_ms_per_query"]["mean"] for point in points],
+            means,
             marker="o",
             label=METHOD_LABELS[method],
+        )
+        axis.fill_between(
+            [point["bits_per_vector"] for point in points],
+            [point["latency_ms_per_query"]["ci95_low"] for point in points],
+            [point["latency_ms_per_query"]["ci95_high"] for point in points],
+            alpha=0.15,
         )
     axis.set_title(f"Figure 02: End-to-End Search Latency (d={dimension})")
     axis.set_xlabel("Nominal bits per vector")
@@ -119,10 +126,17 @@ def _plot_quality_storage(
     figure, axis = plt.subplots(figsize=(9, 5.5))
     for method in ("pq", "opq", "turboquant"):
         points = _method_points(summaries, method)
-        axis.plot(
-            [point["resident_index_bytes"]["mean"] / 2**20 for point in points],
-            [point["recall_at"]["10"]["mean"] for point in points],
+        x_values = [point["resident_index_bytes"]["mean"] / 2**20 for point in points]
+        y_values = [point["recall_at"]["10"]["mean"] for point in points]
+        axis.errorbar(
+            x_values,
+            y_values,
+            yerr=[
+                point["recall_at"]["10"]["ci95_high"] - mean
+                for point, mean in zip(points, y_values, strict=True)
+            ],
             marker="o",
+            capsize=3,
             label=METHOD_LABELS[method],
         )
     axis.set_title(f"Figure 04: Recall@10 vs Resident Footprint (d={dimension})")

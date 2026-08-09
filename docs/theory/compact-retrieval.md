@@ -19,6 +19,18 @@ $$\text{score}(q, \hat{v}) = (Rq)^T \cdot \text{decode}(\text{codes})$$
 The decode operation is a simple table lookup: each integer code maps to its
 corresponding reconstruction level. No FP32 database needs to be materialized.
 
+## Retrieval Intuition
+
+![Conceptual sketch of query-to-key similarity aggregation](../assets/figures/concept-query-key-similarity.png)
+
+![Conceptual sketch of a key-value cache layout](../assets/figures/concept-kv-cache.png)
+
+These two diagrams are general memory-lookup intuitions, not repository result
+figures and not claims that the project implements transformer KV-cache
+compression. They are useful because compact retrieval in this repository also
+depends on precomputed stored representations, query-time similarity evaluation,
+and lookup-friendly memory layouts.
+
 ## Storage
 
 Packed codes use $b$ bits per coordinate, so a $d$-dimensional vector at $b$ bits/coord
@@ -35,6 +47,15 @@ correctness-oriented rather than performance-optimized. It is 4--8x slower than
 FAISS-native PQ/OPQ scans after optimization.
 
 A native-kernel implementation would be required for competitive production throughput.
+
+## Quality-Storage Tradeoff
+
+![Phase 8 quality-storage tradeoff at 1M scale](../assets/figures/phase-08-1m-quality-storage-tradeoff.png)
+
+The x-axis is resident index size and the y-axis is Recall@10. This archived
+1M-scale result shows the systems tradeoff that matters in practice: at matched
+resident footprint, the current TurboQuant reference implementation trails PQ
+and OPQ on recall at 256 and 512 bits/vector.
 
 ## Experimental Validation
 

@@ -15,6 +15,8 @@ entirely from byte-boundary padding at deliberately misaligned dimensions.
 Aligned dimensions (128, 256, 512, 1024, 1536) achieve exact theoretical
 ratios with zero overhead.
 
+![Phase 6 compression ratio versus dimension](../assets/figures/phase-06-compression-ratio.png)
+
 ## Storage Example
 
 128-dimensional vectors at 4 bits/coord:
@@ -34,6 +36,8 @@ byte is added while the payload grows linearly. At all common embedding
 dimensions (128, 256, 512, 768, 1024, 1536), padding overhead is exactly
 zero at 2 and 4 bits.
 
+![Phase 6 padding overhead versus dimension](../assets/figures/phase-06-padding-overhead.png)
+
 ## Roundtrip Correctness
 
 Bit packing is exactly lossless: 0 mismatched codes across all tested
@@ -42,9 +46,10 @@ serialization transformation with no effect on reconstruction quality.
 
 ## Latency
 
-Python/NumPy reference implementation latency scales linearly with vector
-dimension. Mean pack latency: 29--42 us/vector. Mean unpack latency: 21--30
-us/vector. These are implementation-specific and not representative of
-optimized C++/SIMD/GPU kernels.
+Python/NumPy reference implementation latency generally increases with vector
+dimension; no parametric scaling law was fitted. Mean pack latency:
+29--42 us/vector. Mean unpack latency: 21--30 us/vector. These measurements are
+implementation-specific and not representative of optimized C++/SIMD/GPU
+kernels.
 
 Detailed report at `results/turboquant_minimal/phase_06_bit_packing/conclusion.md`

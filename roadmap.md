@@ -30,11 +30,13 @@ dimensions?
 | Gaussianity Analysis | `05_gaussianity_analysis.py` | Complete |
 
 Key findings:
-- Haar rotation produces approximately Gaussian coordinate distributions (N(0, 1/d)).
-- Reconstruction quality is dimension-invariant; higher dimensions improve codebook
-  coverage and reduce per-dimension error.
-- Gaussianity improves as dimension increases; empirical standard deviation matches
-  theory with sub-1% error.
+- For the tested normalized sources, rotated coordinate marginals are close to
+  the finite-sphere law and its Gaussian approximation.
+- Cosine similarity is approximately dimension-invariant for the normalized-Gaussian
+  4-bit sweep; per-coordinate MSE falls as `1/d` because vector norm is fixed.
+- Higher dimensions increase mean per-vector codebook coverage. The coordinate
+  standard deviation follows `1/sqrt(d)` by normalization, while higher moments
+  show finite-dimensional departures from Gaussianity.
 
 ## Pillar 2 — Quantization Study
 
@@ -52,7 +54,9 @@ Key findings:
   dominant low-rate distortion gain over uniform quantization.
 - The optimized-range uniform quantizer is a stronger baseline than the fixed 4-sigma
   version, particularly at low bitrates.
-- 5-bit quantization offers a strong balance between quality and compression.
+- The measured rate-distortion curve supports choosing a bitrate against an
+  application-specific quality or storage target; no universally best bitrate
+  is established.
 
 ## Pillar 3 — Component Ablations
 
@@ -66,9 +70,10 @@ Key findings:
 | Component Reproduction | `11_paper_reproduction.py` | Complete and reviewed |
 
 Key findings:
-- Rotation is critical for structured/sparse inputs, marginal for already-Gaussian
-  sources.
-- Spherical and Gaussian codebooks are effectively equivalent after rotation.
+- Rotation has a large measured effect for the tested sparse source under the
+  fixed-range quantizer and is marginal for the tested isotropic Gaussian source.
+- Spherical and Gaussian codebooks are numerically close after rotation, with
+  individual Phase 9 differences up to 0.65% in magnitude.
 - Global norm calibration has negligible average impact.
 - Unique-code occupancy overstates useful codebook usage for unrotated sparse vectors.
 
@@ -103,8 +108,9 @@ Key findings (rate-matched normalized SIFT, cosine/IP, 20k vectors, 5 seeds):
 | 512 | 0.817 | 0.831 | 0.684 |
 
 At 256 and 512 bits, data-dependent PQ/OPQ achieve higher recall than the current
-data-oblivious TurboQuant implementation. TurboQuant training is negligible
-(sub-second vs. tens of seconds), and resident storage is rate-matched, but its
+data-oblivious TurboQuant implementation. TurboQuant quantizer setup is
+sub-second versus seconds to minutes of PQ/OPQ training, and resident index
+storage is rate-matched, but its
 compact-code scan is slower than optimized FAISS kernels.
 
 **Important:** SIFT1M is canonically an L2 benchmark. These results use row-normalized
@@ -121,8 +127,7 @@ canonical SIFT1M L2 figures. Full results with uncertainty quantification are in
 | Linting (ruff) | Complete |
 | CI (tests, lint, type-check) | Complete |
 | Result persistence (JSON/JSONL/CSV) | Complete |
-| Multi-seed statistics with confidence intervals | Complete |
-| Legacy-result preservation (floor-assignment artifacts) | Complete |
+| Multi-seed statistics with confidence intervals | Phase 8 and Phase 9; earlier phases are mostly single-seed |
 | Corrected nearest-level reruns | Complete |
 
 ## Full paper reproduction remains open

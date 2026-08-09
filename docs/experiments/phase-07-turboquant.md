@@ -1,48 +1,63 @@
 # Phase 7 -- TurboQuant Component Comparison
 
-**Question:** How does the full TurboQuant pipeline (rotation + matched quantizer
-+ calibration) compare to uniform and Lloyd-Max baselines?
+## Purpose
 
-**Pillars:** 2 -- Quantization Study, 3 -- Component Ablations
+Test whether the full spherical-density TurboQuant pipeline and its held-out
+norm calibration provide measurable reconstruction gains beyond Gaussian
+Lloyd-Max and the fixed-range uniform baseline.
 
-## Method
+## Research Question
 
-Compare four methods in a fully crossed design (6 dimensions x 6 bitwidths x 2
-source distributions = 72 conditions):
+How do uniform, Gaussian Lloyd-Max, spherical-density TurboQuant, and
+TurboQuant+ compare across dimensions, bitwidths, and the two synthetic source
+families used in this study?
 
-- **Uniform:** Fixed-range +-4/sqrt(d) uniform scalar quantizer
-- **Lloyd-Max:** Gaussian-fitted non-uniform quantizer with variance 1/d
-- **TurboQuant:** Spherical-density quantizer
-- **TurboQuant+:** TurboQuant with global norm calibration (256 vectors)
+## Methodology Summary
 
-All methods share the same rotation matrix.
+The experiment evaluates four methods over a fully crossed synthetic design:
+six dimensions, six bitwidths, and two normalized source models. All methods
+share the same rotation matrix so the comparison isolates quantizer and
+calibration choices.
 
-## Key Findings
+## Protocol
 
-- The three non-uniform methods (Lloyd-Max, TurboQuant, TurboQuant+) produce
-  effectively identical reconstruction quality. Across all 72 conditions, MSE
-  values differ by at most 0.2%.
-- Lloyd-Max/TurboQuant reduces MSE by 2.4--5.4x relative to uniform at low
-  bitrates (2--4 bits), converging at 8 bits.
-- Norm calibration has negligible effect: calibration scale factors cluster
-  within 0.3% of unity, and TurboQuant+ MSE differs from TurboQuant by at most
-  0.16%.
-- After rotation, Gaussian and sparse source distributions produce nearly
-  identical results for all non-uniform methods.
+- dimensions `128, 256, 512, 768, 1024, 1536`
+- bitwidths `2, 3, 4, 5, 6, 8`
+- normalized Gaussian and normalized sparse sources
+- 72 total conditions
+- 256 calibration vectors for TurboQuant+
 
-## Interpretation
+## Authoritative Result
 
-The TurboQuant pipeline achieves its reconstruction quality through two
-components: random rotation (which regularizes the source distribution)
-and non-uniform scalar quantization (which exploits the resulting approximately
-Gaussian marginals). The specific TurboQuant quantizer design and calibration
-step provide no measurable benefit over a simple Gaussian Lloyd-Max quantizer
-in this implementation. The dominant performance lever is the choice between
-uniform and non-uniform quantization, not among non-uniform quantizer designs.
+`results/turboquant_minimal/phase_07_turboquant_reproduction_nearest/conclusion.md`
 
-## Detailed Report
+## What This Experiment Establishes
 
-Detailed report at `results/turboquant_minimal/phase_07_turboquant_reproduction_nearest/conclusion.md`
+- The large low-rate gap is between fixed-range uniform and the non-uniform
+  quantizers, not between Gaussian and spherical density weighting.
+- Gaussian Lloyd-Max and spherical-density TurboQuant differ by at most 0.22%
+  in mean MSE across the 72 measured conditions.
+- Held-out global norm calibration has negligible average effect, with
+  condition-level MSE changes bounded between a 0.20% reduction and a 0.01%
+  increase.
+- The measured source dependence among the non-uniform methods is small over
+  most of the sweep and grows modestly at 8 bits.
+
+## Limitations
+
+- Synthetic sources only, with one shared rotation seed.
+- Reconstruction metrics only; no downstream retrieval is measured here.
+- Close numerical behavior does not by itself establish algorithmic
+  equivalence.
+
+## Representative Figure
+
+![Phase 7 MSE gain over the uniform baseline](../assets/figures/phase-07-mse-gain.png)
+
+The y-axis is `uniform MSE / method MSE`, so larger values mean larger
+improvement over the fixed-range baseline. The main gain is the move to any of
+the three non-uniform methods at low rate; the differences among Lloyd-Max,
+TurboQuant, and TurboQuant+ are visually negligible at this scale.
 
 ## Artifacts
 

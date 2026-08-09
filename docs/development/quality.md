@@ -33,4 +33,4 @@ These checks run in CI on every push and pull request.
 - Multi-seed uncertainty quantification (mean, std, std error, 95% CI).
 - Reproducible: fixed seeds, deterministic random number generation.
 - Negative results preserved and honestly reported.
-- Legacy artifacts preserved with provenance documentation.
+- Public-facing documentation points to current authoritative result artifacts only.

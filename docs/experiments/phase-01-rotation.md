@@ -1,36 +1,57 @@
 # Phase 1 -- Rotation Analysis
 
-**Question:** Does random rotation make coordinate distributions more predictable
-for scalar quantization?
+## Purpose
 
-**Pillar:** 1 -- Mathematical Foundations
+Establish how much combined input-draw and rotation-seed variation appears at a
+single operating point before interpreting later mostly single-seed phases.
 
-## Method
+## Research Question
 
-Apply the TurboQuant pipeline (normalize, rotate, quantize at 4 bits) to Gaussian
-vectors and measure reconstruction quality across 10 independent rotation seeds.
+How stable is reconstruction quality across repeated 512-dimensional, 4-bit
+uniform runs when both the sampled Gaussian input and the codec seed change?
 
-**Configuration:** 512 dimensions, 4-bit uniform quantization, nearest-level
-assignment, dimension-scaled range +-4/sqrt(d).
+## Methodology Summary
 
-## Key Findings
+The experiment applies normalization, random rotation, and nearest-level
+uniform scalar quantization in 10 trials. Each trial redraws the Gaussian input
+vector and uses a different codec seed, so the result is a combined
+input-and-rotation variation check rather than a pure seed-isolation study.
 
-- Cosine similarity of 0.9882 +/- 0.0004 across 10 seeds. No trial deviates
-  from the mean by more than one standard deviation.
-- MSE standard deviation is approximately 3% of the mean: the pipeline is
-  highly seed-stable.
-- Unique codes range from 11 to 14 out of 16 available levels (77--88%
-  utilization), consistently high across seeds.
-- No systematic relationship between code utilization and reconstruction quality.
+## Protocol
 
-## Interpretation
+- 10 trials
+- 512 dimensions
+- 4-bit fixed-range uniform quantization
+- nearest-level assignment
+- dimension-scaled range `+-4/sqrt(d)`
 
-The experiment establishes that reconstruction quality is stable across random
-rotation seeds for this operating point. The low seed sensitivity justifies the
-use of a single fixed rotation seed in subsequent experiments where other
-variables (bitwidth, dimension, quantizer) are the focus.
+## Authoritative Result
 
-Detailed report at `results/turboquant_minimal/phase_01_rotation_analysis_nearest_512d_4b/conclusion.md`
+`results/turboquant_minimal/phase_01_rotation_analysis_nearest_512d_4b/conclusion.md`
+
+## What This Experiment Establishes
+
+- Reconstruction quality is tightly clustered at this operating point: mean
+  cosine similarity is 0.98816 and mean MSE is 4.63e-05 across the 10 trials.
+- Mean unique-code counts span 11 to 14 of 16 levels, with no clear monotonic
+  relationship between code use and reconstruction quality.
+- The result supports local stability at this specific 512d/4b condition.
+
+## Limitations
+
+- Input variation and rotation variation are confounded.
+- Only one dimension, one bitrate, and one quantizer are tested.
+- The result does not justify general single-seed uncertainty claims for later
+  phases.
+
+## Representative Figure
+
+![Phase 1 reconstruction quality histogram](../assets/figures/phase-01-reconstruction-quality.png)
+
+The left histogram shows cosine similarity and the right histogram shows MSE
+across the 10 archived trials. Both distributions are narrow, which supports
+local stability at this operating point without isolating the rotation seed as a
+separate causal factor.
 
 ## Artifacts
 

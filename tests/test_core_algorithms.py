@@ -55,6 +55,17 @@ def test_uniform_quantizer_roundtrip_and_boundaries() -> None:
     assert quantizer.encode(torch.tensor([-0.5, 0.5])).tolist() == [1, 2]
 
 
+def test_uniform_quantizer_round_trips_all_eight_bit_codes() -> None:
+    quantizer = UniformQuantizer(bits=8, min_val=-1.0, max_val=1.0)
+    codes = torch.arange(256, dtype=torch.int64).to(torch.uint8)
+
+    reconstructed = quantizer.decode(codes)
+
+    assert reconstructed.shape == (256,)
+    assert reconstructed[0].item() == pytest.approx(-1.0)
+    assert reconstructed[-1].item() == pytest.approx(1.0)
+
+
 @pytest.mark.parametrize(
     ("bits", "minimum", "maximum"),
     [(0, -1.0, 1.0), (9, -1.0, 1.0), (4, 1.0, 1.0), (4, math.nan, 1.0)],

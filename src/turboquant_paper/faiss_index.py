@@ -95,7 +95,11 @@ class TurboQuantFaissIndex:
 
 @dataclass(slots=True)
 class TurboQuantPackedIndex:
-    """Compact TurboQuant index with asymmetric inner-product search."""
+    """Compact TurboQuant index with asymmetric inner-product search.
+
+    Stores packed codes for accurate storage metrics and pre-unpacked codes
+    as a torch tensor to eliminate per-block NumPy bit-unpacking overhead.
+    """
 
     packed_codes: NDArray[np.uint8]
     dimensions: int
@@ -103,6 +107,7 @@ class TurboQuantPackedIndex:
     rotation_matrix: torch.Tensor
     reconstruction_levels: torch.Tensor
     build_latency_ms: float
+    _unpacked_codes: torch.Tensor
 
     @classmethod
     def build(cls, codec: TurboQuantCodec, database: torch.Tensor) -> TurboQuantPackedIndex:
@@ -110,7 +115,9 @@ class TurboQuantPackedIndex:
             raise ValueError(f"database must have shape (n, {codec.dim})")
 
         start = perf_counter()
-        packed_codes = _pack_code_matrix(codec.encode(database), codec.bits)
+        codes = codec.encode(database)
+        packed_codes = _pack_code_matrix(codes, codec.bits)
+        unpacked_codes = _unpack_code_matrix(packed_codes, codec.bits, codec.dim)
         build_latency_ms = (perf_counter() - start) * 1000.0
         return cls(
             packed_codes=packed_codes,
@@ -119,6 +126,7 @@ class TurboQuantPackedIndex:
             rotation_matrix=codec.rotation.matrix,
             reconstruction_levels=codec.quantizer.reconstruction_levels(),
             build_latency_ms=build_latency_ms,
+            _unpacked_codes=unpacked_codes,
         )
 
     @property
@@ -133,15 +141,50 @@ class TurboQuantPackedIndex:
         )
         return self.compact_storage_bytes + model_bytes
 
-    def search(self, queries: torch.Tensor, *, k: int) -> tuple[torch.Tensor, torch.Tensor]:
-        codes = _unpack_code_matrix(self.packed_codes, self.bits, self.dimensions)
-        return top_k_inner_product(
-            normalize_vectors(queries),
-            codes,
-            self.reconstruction_levels,
-            self.rotation_matrix,
-            k=k,
-        )
+    def search(
+        self,
+        queries: torch.Tensor,
+        *,
+        k: int,
+        query_batch_size: int = 64,
+        database_batch_size: int = 8192,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        if queries.ndim != 2 or queries.shape[1] != self.dimensions:
+            raise ValueError(f"queries must have shape (n, {self.dimensions})")
+        if k <= 0 or k > self.packed_codes.shape[0]:
+            raise ValueError("k must be between 1 and the number of database vectors")
+        if query_batch_size <= 0 or database_batch_size <= 0:
+            raise ValueError("search batch sizes must be positive")
+
+        normalized = normalize_vectors(queries).to(dtype=torch.float32)
+        rotated = normalized @ self.rotation_matrix.to(dtype=torch.float32)
+        levels = self.reconstruction_levels.to(dtype=torch.float32)
+        all_scores: list[torch.Tensor] = []
+        all_labels: list[torch.Tensor] = []
+
+        for query_start in range(0, rotated.shape[0], query_batch_size):
+            query_block = rotated[query_start : query_start + query_batch_size]
+            best_scores = torch.empty((query_block.shape[0], 0), dtype=torch.float32)
+            best_labels = torch.empty((query_block.shape[0], 0), dtype=torch.long)
+
+            for database_start in range(0, self._unpacked_codes.shape[0], database_batch_size):
+                codes = self._unpacked_codes[database_start : database_start + database_batch_size]
+                reconstructed_rotated = levels[codes.to(dtype=torch.long)]
+                block_scores = query_block @ reconstructed_rotated.T
+                block_k = min(k, block_scores.shape[1])
+                candidate_scores, candidate_labels = torch.topk(block_scores, k=block_k, dim=1)
+                candidate_labels += database_start
+
+                merged_scores = torch.cat((best_scores, candidate_scores), dim=1)
+                merged_labels = torch.cat((best_labels, candidate_labels), dim=1)
+                keep = min(k, merged_scores.shape[1])
+                best_scores, positions = torch.topk(merged_scores, k=keep, dim=1)
+                best_labels = torch.gather(merged_labels, 1, positions)
+
+            all_scores.append(best_scores)
+            all_labels.append(best_labels)
+
+        return torch.cat(all_scores, dim=0), torch.cat(all_labels, dim=0)
 
 
 def _pack_code_matrix(codes: torch.Tensor, bits: int) -> NDArray[np.uint8]:

@@ -1,101 +1,125 @@
-# TurboQuant Minimal Project Overview
+# TurboQuant Minimal -- Project-Level Synthesis
 
-> **Historical uniform-baseline note:** Phase 1–5 and Phase 7 measurements involving the uniform
-> quantizer used the legacy floor-assignment rule. The corrected nearest-level implementation writes
-> to separate `_nearest` directories; no replacement measurements are claimed here.
+Single source of truth for experiment conclusions:
+`results/turboquant_minimal/**/conclusion.md`
 
-TurboQuant Minimal is organized as a research-first evaluation of rotation-assisted uniform quantization. The project validates the compression pipeline empirically before extending it to more advanced quantizers.
+## Research Program
 
-## Phase 1: Rotation Analysis
+The current experimental program investigates how rotation, scalar quantizer
+choice, calibration, packing, and compact retrieval affect reconstruction,
+storage, and search quality in the implemented TurboQuant pipeline. The
+repository is a from-scratch implementation and empirical component study, not a
+full paper reproduction.
 
-Phase 1 established the baseline behavior of the pipeline at 4 bits with random rotation. The experiment showed stable reconstruction quality, consistent code utilization, and low sensitivity to the random rotation seed.
+## Strongest Findings
 
-Artifacts:
+- Source-matched non-uniform quantizers provide the dominant low-rate
+  reconstruction gain relative to the fixed-range uniform baseline used here.
+- For the tested `sqrt(d)`-sparse source and fixed `+-4/sqrt(d)` range,
+  rotation can reduce MSE by very large factors; for the tested isotropic
+  Gaussian source, rotation is close to neutral.
+- Gaussian Lloyd-Max and spherical-density codebooks are numerically close in
+  mean reconstruction error across both the synthetic Phase 7 sweep and the
+  broader Phase 9 component sweep.
+- Held-out global norm calibration has little average effect on reconstruction
+  error in the evaluated regimes.
+- Bit packing is exactly reversible in all tested conditions and realizes the
+  expected aligned storage savings.
+- On normalized-SIFT cosine/IP retrieval, PQ or OPQ achieves higher Recall@10
+  than the current TurboQuant implementation at 256 and 512 bits/vector across
+  the archived 20k, 100k, and 1M database scales.
 
-- [Conclusions](phase_01_rotation_analysis/conclusion.md)
-- [Statistics](phase_01_rotation_analysis/statistics_summary.json)
-- [Detailed results](phase_01_rotation_analysis/detailed_results.json)
-- [Figures](phase_01_rotation_analysis/figures/)
+## Representative Evidence
 
-## Phase 2: Bitwidth Study
+### Figure A -- Quantizer design dominates the low-rate distortion gap
 
-Phase 2 swept bitwidths from 2 to 8 bits on a fixed dataset of normalized 1536-dimensional random vectors. The results show a clear rate-distortion tradeoff: cosine similarity increases monotonically, MSE decays rapidly, and 5-bit quantization offers a strong balance between quality and compression.
+![Phase 4 rate-distortion comparison across uniform, optimized uniform, and Lloyd-Max quantizers.](phase_04_quantizer_comparison_nearest/figures/figure_02_rate_distortion.png)
 
-Artifacts:
+**What to look at.** The x-axis is nominal compression ratio, and the y-axis
+is MSE on a log scale.
 
-- [Conclusion](phase_02_bitwidth_study/conclusion.md)
-- [Statistics](phase_02_bitwidth_study/statistics_summary.json)
-- [Detailed results](phase_02_bitwidth_study/detailed_results.json)
-- [Figures](phase_02_bitwidth_study/figures/)
+**Observed pattern.** At low rates, the fixed-range uniform baseline sits above
+the optimized-uniform and Lloyd-Max alternatives, while the two Lloyd-Max
+variants nearly overlap.
 
-## Phase 3: Dimension Scaling
+**Interpretation.** The biggest low-rate reconstruction improvement comes from
+better scalar quantizer design rather than from the specific Gaussian versus
+sample-fitted Lloyd-Max choice.
 
-Phase 3 evaluated the same 4-bit pipeline across dimensions from 128 to 3072. The results confirm that reconstruction quality is dimension-invariant, the theoretical standard deviation scaling holds with sub-1% error, and Gaussianity improves as dimension increases.
+### Figure B -- Rotation matters when it corrects source mismatch
 
-Artifacts:
+![Phase 5 rotation ablation rate-distortion comparison for the tested sparse source.](phase_05_rotation_ablation_nearest/figures/figure_04_rate_distortion_comparison.png)
 
-- [Conclusion](phase_03_dimension_scaling/conclusion.md)
-- [Statistics](phase_03_dimension_scaling/statistics_summary.json)
-- [Detailed results](phase_03_dimension_scaling/detailed_results.json)
-- [Figures](phase_03_dimension_scaling/figures/)
+**What to look at.** Each panel fixes a dimension. The x-axis is compression
+ratio, and the y-axis is MSE on a log scale for rotated and unrotated sparse
+pipelines.
 
-## Phase 4: Quantizer Comparison
+**Observed pattern.** The rotated curves remain far below the unrotated curves,
+and the gap grows with dimension.
 
-Phase 4 compares the uniform baseline with Gaussian and sample-fitted Lloyd–Max scalar quantizers
-at fixed rates. The archived report contains the original measurements and their limitations.
+**Interpretation.** For the tested sparse source and fixed quantizer range,
+rotation is a large practical effect because it redistributes energy into a
+better-matched coordinate distribution.
 
-Artifacts:
+### Figure C -- Retrieval recall favors the trained PQ or OPQ baselines
 
-- [Conclusion](phase_04_quantizer_comparison/conclusion.md)
-- [Statistics](phase_04_quantizer_comparison/statistics_summary.json)
-- [Detailed results](phase_04_quantizer_comparison/detailed_results.json)
-- [Figures](phase_04_quantizer_comparison/figures/)
+![Phase 8 recall versus resident footprint at 1M scale.](phase_08_faiss_rate_matched/phase08_sift_large_1m_20260804/figures/figure_04_quality_storage_tradeoff.png)
 
-## Phase 5: Theory Validation
+**What to look at.** The x-axis is resident index size in MiB, and the y-axis
+is Recall@10. Error bars show uncertainty across archived seeds.
 
-Phase 5 validates the source-model assumptions behind TurboQuant Minimal and isolates the role of random rotation. The Gaussianity analysis confirms the $N(0, 1/d)$ coordinate law, the rotation ablation shows that rotation improves reconstruction for sparse structured inputs, and the codebook utilization study shows that sparse inputs only approach balanced code usage after rotation.
+**Observed pattern.** At matched storage points, PQ and OPQ occupy roughly the
+magnitude of footprint while reaching higher recall than TurboQuant at 256 and
+512 bits/vector.
 
-Artifacts:
+**Interpretation.** The current data-oblivious TurboQuant implementation does
+not outperform the trained FAISS baselines on the normalized-SIFT cosine/IP
+retrieval benchmark archived in this repository.
 
-- [Gaussianity Conclusion](phase_05_gaussianity_analysis/conclusion.md)
-- [Rotation Ablation Conclusion](phase_05_rotation_ablation/conclusion.md)
-- [Codebook Utilization Conclusion](phase_05_codebook_utilization/conclusion.md)
+## What the Program Establishes
 
-## Phase 6: Physical Compression
+Collectively, the experiments support a consistent current research story:
 
-Phase 6 measures the practical storage cost of packing quantized codes into compact byte streams. The bit packing study shows that 2-bit and 4-bit packing deliver the expected reductions against `uint8` storage, 8-bit packing is neutral, and padding overhead only appears when dimensions are not aligned with the packing boundary.
+1. Rotation mainly matters when it changes how well a fixed scalar quantizer
+   matches the coordinate distribution of the source.
+2. Most low-rate reconstruction improvement comes from moving from a mismatched
+   fixed-range uniform quantizer to a source-matched non-uniform design.
+3. Within the implemented non-uniform family, spherical-density weighting and
+   held-out norm calibration add little mean-MSE separation from Gaussian
+   Lloyd-Max.
+4. Logical rate reductions carry through to compact physical storage via
+   lossless bit packing.
+5. Faster data-oblivious setup does not imply higher retrieval recall on the
+   normalized-SIFT cosine/IP benchmark used here.
 
-Artifacts:
+## What the Program Does Not Establish
 
-- [Bit Packing Conclusion](phase_06_bit_packing/conclusion.md)
+The current artifacts do not prove Gaussianity, theoretical optimality,
+algorithmic equivalence, universal rotation benefit, canonical SIFT1M L2
+retrieval performance, or full TurboQuant-paper reproduction. Phases 2--7 are
+mostly single-seed studies, and the TurboQuant retrieval timings come from a
+reference PyTorch implementation rather than matched production kernels.
 
-## Phase 7: TurboQuant Reproduction
+## Authoritative Conclusions
 
-Phase 7 reproduces the full TurboQuant quantization pipeline using a uniform baseline, a Gaussian Lloyd-Max baseline, a theory-driven TurboQuant quantizer, and a calibrated TurboQuant+ variant. The dominant gain comes from source-matched non-uniform quantization: Lloyd-Max and TurboQuant substantially outperform the uniform baseline and remain nearly equivalent to each other, while the global TurboQuant+ scale produces only a fine MSE and norm adjustment.
+- [Phase 1](phase_01_rotation_analysis_nearest_512d_4b/conclusion.md)
+- [Phase 2](phase_02_bitwidth_study_nearest/conclusion.md)
+- [Phase 3](phase_03_dimension_scaling_nearest/conclusion.md)
+- [Phase 4](phase_04_quantizer_comparison_nearest/conclusion.md)
+- [Phase 5a](phase_05_gaussianity_analysis/conclusion.md)
+- [Phase 5b](phase_05_rotation_ablation_nearest/conclusion.md)
+- [Phase 5c](phase_05_codebook_utilization_nearest/conclusion.md)
+- [Phase 6](phase_06_bit_packing/conclusion.md)
+- [Phase 7](phase_07_turboquant_reproduction_nearest/conclusion.md)
+- [Phase 8 20k validation run](phase_08_faiss_rate_matched/phase08_sift_validation_20k_20260804/conclusion.md)
+- [Phase 8 100k intermediate run](phase_08_faiss_rate_matched/phase08_sift_intermediate_100k_20260804/conclusion.md)
+- [Phase 8 1M large run](phase_08_faiss_rate_matched/phase08_sift_large_1m_20260804/conclusion.md)
+- [Phase 9](phase_09_component_reproduction/phase09_full_components_sift_20260804/conclusion.md)
 
-Artifacts:
+## Documentation Hierarchy
 
-- [TurboQuant Reproduction Conclusion](phase_07_turboquant_reproduction/conclusion.md)
-- [Statistics](phase_07_turboquant_reproduction/statistics_summary.json)
-- [Compressed detailed results](phase_07_turboquant_reproduction/detailed_results.json.gz)
-- [Figures](phase_07_turboquant_reproduction/figures/)
-
-## Phase 8: FAISS Evaluation
-
-The archived Phase 8 run measured downstream retrieval behavior with FAISS, but it allocated 128
-bits/vector to PQ/OPQ and 512 bits/vector to TurboQuant. Its numerical artifacts are retained for
-provenance, not as a valid algorithm comparison. The corrected benchmark now performs an exactly
-rate-matched sweep over multiple seeds and writes new results to a separate directory.
-
-Artifacts:
-
-- [FAISS Evaluation Conclusion](phase_08_faiss_evaluation/conclusion.md)
-- [Statistics](phase_08_faiss_evaluation/statistics_summary.json)
-- [Detailed results](phase_08_faiss_evaluation/detailed_results.json)
-- [Figures](phase_08_faiss_evaluation/figures/)
-
-## Next Steps
-
-The Phase 9 component-reproduction runner is implemented. Full paper reproduction still requires
-external datasets, RaBitQ, and paper-specific production kernels; no results are fabricated for
-those missing components.
+```
+results/turboquant_minimal/**/conclusion.md   authoritative experiment interpretation
+docs/experiments/*.md                         experiment purpose, protocol, and result pointer
+docs/results/*.md                             cross-experiment synthesis
+```

@@ -46,10 +46,15 @@ class UniformQuantizer:
         """Map integer codes to uniformly spaced reconstruction levels."""
         if codes.is_floating_point() or codes.dtype == torch.bool:
             raise TypeError("codes must use an integer dtype")
-        if codes.numel() and (torch.any(codes < 0) or torch.any(codes >= self.levels)):
+        integer_codes = codes.to(dtype=torch.long)
+        if integer_codes.numel() and (
+            torch.any(integer_codes < 0) or torch.any(integer_codes >= self.levels)
+        ):
             raise ValueError("codes contain a value outside the quantizer range")
         return (
-            codes.to(dtype=torch.float32) / (self.levels - 1) * (self.max_val - self.min_val)
+            integer_codes.to(dtype=torch.float32)
+            / (self.levels - 1)
+            * (self.max_val - self.min_val)
             + self.min_val
         )
 

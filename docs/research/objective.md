@@ -15,9 +15,11 @@ without requiring per-dataset training:
 vector -> normalize -> Haar orthogonal rotation -> scalar quantization -> packed codes
 ```
 
-The rotation step is the key enabler: by applying a random orthogonal transformation,
-the coordinates of any normalized vector become approximately Gaussian with variance
-$1/d$, making simple scalar quantization surprisingly effective.
+For a fixed normalized vector and a Haar-random orthogonal transformation, each
+rotated coordinate has the finite-dimensional sphere marginal with variance
+$1/d$ over rotation randomness; that marginal approaches a Gaussian as dimension
+increases. A single fixed rotation and arbitrary source distribution need not
+produce independent or exactly Gaussian coordinates.
 
 This project started as an attempt to understand TurboQuant by implementing it from
 first principles. It evolved into a controlled empirical study of its mathematical

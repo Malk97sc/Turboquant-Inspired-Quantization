@@ -6,7 +6,12 @@ import numpy as np
 import pytest
 import torch
 
-from common.datasets import generate_clustered_unit_vectors, load_vector_matrix
+from common.datasets import (
+    deterministic_sample_indices,
+    generate_clustered_unit_vectors,
+    load_vector_matrix,
+    vector_matrix_shape,
+)
 from common.metrics import mean_cosine_similarity, mse, relative_l2_error
 from common.statistics import (
     compute_distribution_stats,
@@ -55,6 +60,22 @@ def test_load_vector_matrix_reads_fvecs(tmp_path: Path) -> None:
     loaded = load_vector_matrix(source)
 
     np.testing.assert_array_equal(loaded, vectors)
+    assert vector_matrix_shape(source) == (3, 4)
+    np.testing.assert_array_equal(
+        load_vector_matrix(source, indices=np.array([2, 0], dtype=np.int64)), vectors[[2, 0]]
+    )
+
+
+def test_deterministic_sampling_is_reproducible_and_not_prefix_based() -> None:
+    first = deterministic_sample_indices(100, 20, seed=7)
+    second = deterministic_sample_indices(100, 20, seed=7)
+
+    np.testing.assert_array_equal(first, second)
+    assert len(np.unique(first)) == 20
+    assert not np.array_equal(np.sort(first), np.arange(20))
+
+    with pytest.raises(ValueError, match="between 1 and size"):
+        deterministic_sample_indices(3, 4, seed=7)
 
 
 def test_load_vector_matrix_rejects_invalid_or_nonfinite_data(tmp_path: Path) -> None:

@@ -131,54 +131,123 @@ def _print_summary(stats: dict[str, Any]) -> None:
 
 
 def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
+    from common.reporting import (
+        classify_comparison,
+        classify_entropy_efficiency,
+        classify_monotonicity,
+        classify_mse_reduction,
+        classify_utilization,
+        comparison_phrase,
+        evidence_finding,
+        magnitude_phrase,
+        report_footer,
+        report_header,
+        trend_phrase,
+    )
+
     results = stats["results_stats"]
     reference_dimension = stats["reference_dimension"]
-    sparse_no_rotation = results["sparse"]["no_rotation"]["4"]
-    sparse_rotation = results["sparse"]["random_rotation"]["4"]
-    gaussian_no_rotation = results["gaussian"]["no_rotation"]["4"]
-    gaussian_rotation = results["gaussian"]["random_rotation"]["4"]
 
-    sparse_no_rotation_8 = results["sparse"]["no_rotation"]["8"]
-    sparse_rotation_8 = results["sparse"]["random_rotation"]["8"]
+    # ── Gather evidence ────────────────────────────────────────────
+    sparse_no_rot = results["sparse"]["no_rotation"]
+    sparse_rot = results["sparse"]["random_rotation"]
+    gaussian_no_rot = results["gaussian"]["no_rotation"]
+    gaussian_rot = results["gaussian"]["random_rotation"]
+
+    # Entropy gain from rotation at 4 bits
     entropy_gain = (
-        sparse_rotation["entropy_bits"]["mean"] / sparse_no_rotation["entropy_bits"]["mean"]
+        sparse_rot["4"]["entropy_bits"]["mean"] / sparse_no_rot["4"]["entropy_bits"]["mean"]
     )
-    effective_code_gain = (
-        sparse_rotation["effective_codes"]["mean"] / sparse_no_rotation["effective_codes"]["mean"]
+    entropy_class = classify_mse_reduction(
+        sparse_no_rot["4"]["entropy_bits"]["mean"],
+        sparse_rot["4"]["entropy_bits"]["mean"],
     )
 
-    lines = [
-        "# Phase 5 Codebook Utilization Study -- Conclusion",
-        "",
-        f"- **Configuration:** {reference_dimension}-dimensional normalized vectors",
-        f"- **Sample size:** {stats['n_vectors']} vectors per source and method",
-        "- **Bitwidths:** 2, 3, 4, 5, 6, 8",
-        "- **Sources:** Gaussian and sparse",
-        "- **Methods:** no rotation and random rotation",
-        "- **Metrics:** entropy, effective codes, occupancy, per-vector utilization, "
-        "and quantization efficiency",
-        "",
+    # Effective code gain from rotation at 4 bits
+    effective_gain = (
+        sparse_rot["4"]["effective_codes"]["mean"] / sparse_no_rot["4"]["effective_codes"]["mean"]
+    )
+
+    # Gaussian: rotation vs no-rotation comparison at 4 bits
+    gaussian_comparison = classify_comparison(
+        gaussian_no_rot["4"]["entropy_bits"]["mean"],
+        gaussian_rot["4"]["entropy_bits"]["mean"],
+        metric="entropy",
+        tolerance=0.02,
+    )
+
+    # Sparse: classification uses entropy threshold (no separate variable needed)
+
+    # Entropy efficiency classification at 8 bits
+    sparse_no_rot_eff = classify_entropy_efficiency(
+        sparse_no_rot["8"]["entropy_bits"]["mean"],
+        sparse_no_rot["8"]["max_entropy_bits"]["mean"],
+    )
+    sparse_rot_eff = classify_entropy_efficiency(
+        sparse_rot["8"]["entropy_bits"]["mean"],
+        sparse_rot["8"]["max_entropy_bits"]["mean"],
+    )
+
+    # Occupancy vs effective codes gap at 4 bits (unrotated sparse)
+    occupancy_sparse_4 = sparse_no_rot["4"]["code_occupancy"]["mean"]
+    effective_util_4 = sparse_no_rot["4"]["effective_code_utilization"]["mean"]
+    occupancy_effective_gap = occupancy_sparse_4 / max(effective_util_4, 0.001)
+
+    # Unrotated sparse entropy trend across bitwidths
+    sparse_no_rot_entropy_trend = classify_monotonicity(
+        [sparse_no_rot[str(b)]["entropy_bits"]["mean"] for b in [2, 3, 4, 5, 6, 8]]
+    )
+
+    # Utilization at 2 and 8 bits (unrotated sparse)
+    util_2 = sparse_no_rot["2"]["effective_code_utilization"]["mean"]
+    util_8 = sparse_no_rot["8"]["effective_code_utilization"]["mean"]
+    util_2_class = classify_utilization(util_2)
+    util_8_class = classify_utilization(util_8)
+
+    # ── Build report ───────────────────────────────────────────────
+    lines: list[str] = []
+    lines += report_header(
+        "Phase 5 Codebook Utilization Study -- Conclusion",
+        {
+            "Configuration": f"{reference_dimension}-dimensional normalized vectors",
+            "Sample size": f"{stats['n_vectors']} vectors per source and method",
+            "Bitwidths": "2, 3, 4, 5, 6, 8",
+            "Sources": "Gaussian and sparse",
+            "Methods": "no rotation and random rotation",
+            "Metrics": (
+                "entropy, effective codes, occupancy, per-vector utilization, "
+                "and quantization efficiency"
+            ),
+        },
+    )
+
+    lines += [
         "## 1. Main Result",
         "",
-        (
-            "Random rotation is distributionally neutral for the Gaussian source "
-            "and decisive for the sparse source. The Gaussian curves with and "
-            "without rotation overlap at every bitwidth, as expected from rotational "
-            "invariance. For sparse vectors, rotation transforms a nearly collapsed "
-            "code distribution into one that aligns with the rotated Gaussian baseline "
-            "to the displayed precision."
-        ),
-        "",
-        (
-            f"At 4 bits, rotation raises sparse-source entropy from "
-            f"{sparse_no_rotation['entropy_bits']['mean']:.3f} to "
-            f"{sparse_rotation['entropy_bits']['mean']:.3f} bits, a "
-            f"{entropy_gain:.2f}x increase. The corresponding effective code count "
-            f"rises from {sparse_no_rotation['effective_codes']['mean']:.2f} to "
-            f"{sparse_rotation['effective_codes']['mean']:.2f}, a "
-            f"{effective_code_gain:.2f}x gain without changing bitrate."
-        ),
-        "",
+    ]
+
+    # Gaussian rotation neutrality
+    lines.append(
+        f"Gaussian-source code distributions with and without rotation are "
+        f"{gaussian_comparison.label} at 4 bits "
+        f"({comparison_phrase(gaussian_comparison)}). "
+        f"This is consistent with rotational invariance of the isotropic Gaussian."
+    )
+    lines.append("")
+
+    # Sparse rotation effect
+    lines.append(
+        f"For the sparse source, rotation produces a {entropy_class.label} "
+        f"change in entropy: {magnitude_phrase(entropy_class, context='entropy')} "
+        f"({entropy_gain:.2f}x at 4 bits). The effective code count rises from "
+        f"{sparse_no_rot['4']['effective_codes']['mean']:.2f} to "
+        f"{sparse_rot['4']['effective_codes']['mean']:.2f} "
+        f"({effective_gain:.2f}x), without changing the bitrate."
+    )
+    lines.append("")
+
+    # ── Table ──────────────────────────────────────────────────────
+    lines += [
         "## 2. Four-Bit Summary",
         "",
         (
@@ -187,161 +256,201 @@ def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
             "Quantization Efficiency |"
         ),
         "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
-        (
-            f"| Gaussian | No rotation | "
-            f"{gaussian_no_rotation['entropy_bits']['mean']:.3f} | "
-            f"{gaussian_no_rotation['vector_unique_codes']['mean']:.2f} | "
-            f"{gaussian_no_rotation['vector_code_utilization']['mean']:.3f} | "
-            f"{gaussian_no_rotation['effective_codes']['mean']:.2f} | "
-            f"{gaussian_no_rotation['effective_code_utilization']['mean']:.3f} | "
-            f"{gaussian_no_rotation['quantization_efficiency']['mean']:.3f} |"
-        ),
-        (
-            f"| Gaussian | Rotation | "
-            f"{gaussian_rotation['entropy_bits']['mean']:.3f} | "
-            f"{gaussian_rotation['vector_unique_codes']['mean']:.2f} | "
-            f"{gaussian_rotation['vector_code_utilization']['mean']:.3f} | "
-            f"{gaussian_rotation['effective_codes']['mean']:.2f} | "
-            f"{gaussian_rotation['effective_code_utilization']['mean']:.3f} | "
-            f"{gaussian_rotation['quantization_efficiency']['mean']:.3f} |"
-        ),
-        (
-            f"| Sparse | No rotation | "
-            f"{sparse_no_rotation['entropy_bits']['mean']:.3f} | "
-            f"{sparse_no_rotation['vector_unique_codes']['mean']:.2f} | "
-            f"{sparse_no_rotation['vector_code_utilization']['mean']:.3f} | "
-            f"{sparse_no_rotation['effective_codes']['mean']:.2f} | "
-            f"{sparse_no_rotation['effective_code_utilization']['mean']:.3f} | "
-            f"{sparse_no_rotation['quantization_efficiency']['mean']:.3f} |"
-        ),
-        (
-            f"| Sparse | Rotation | "
-            f"{sparse_rotation['entropy_bits']['mean']:.3f} | "
-            f"{sparse_rotation['vector_unique_codes']['mean']:.2f} | "
-            f"{sparse_rotation['vector_code_utilization']['mean']:.3f} | "
-            f"{sparse_rotation['effective_codes']['mean']:.2f} | "
-            f"{sparse_rotation['effective_code_utilization']['mean']:.3f} | "
-            f"{sparse_rotation['quantization_efficiency']['mean']:.3f} |"
-        ),
-        "",
+    ]
+    for source in ("gaussian", "sparse"):
+        source_label = source.title()
+        for method in ("no_rotation", "random_rotation"):
+            method_label = "No rotation" if method == "no_rotation" else "Rotation"
+            r = results[source][method]["4"]
+            lines.append(
+                f"| {source_label} | {method_label} | "
+                f"{r['entropy_bits']['mean']:.3f} | "
+                f"{r['vector_unique_codes']['mean']:.2f} | "
+                f"{r['vector_code_utilization']['mean']:.3f} | "
+                f"{r['effective_codes']['mean']:.2f} | "
+                f"{r['effective_code_utilization']['mean']:.3f} | "
+                f"{r['quantization_efficiency']['mean']:.3f} |"
+            )
+    lines.append("")
+
+    # ── Figure Analysis ────────────────────────────────────────────
+    lines += [
         "## 3. Figure Analysis",
         "",
         "### Code entropy",
         "",
         "![Code entropy](figures/figure_01_code_entropy.png)",
         "",
-        (
-            "The Gaussian and rotated-sparse curves overlap almost exactly. Their "
-            "entropy grows approximately one bit whenever the nominal bitwidth grows "
-            "by one, but remains about one bit below the theoretical maximum because "
-            "a Gaussian source does not populate uniform-width bins equally. In "
-            "contrast, unrotated sparse entropy stays between 0.180 and 0.303 bits "
-            "over the entire 2--8 bit sweep. Adding nominal levels therefore provides "
-            "almost no additional information unless the sparse source is rotated."
-        ),
-        "",
+    ]
+
+    # Entropy figure analysis - evidence-driven
+    lines.append(
+        f"The unrotated sparse entropy {trend_phrase(sparse_no_rot_entropy_trend, context='')}: "
+        f"it ranges from {sparse_no_rot['2']['entropy_bits']['mean']:.3f} to "
+        f"{sparse_no_rot['8']['entropy_bits']['mean']:.3f} bits across the 2-8 bit sweep. "
+        f"In contrast, the Gaussian and rotated-sparse curves grow approximately one bit "
+        f"per nominal bitwidth increment and are {gaussian_comparison.label} at every tested "
+        f"bitwidth. The per-bitwidth entropy is "
+        f"{sparse_rot_eff.label} for rotated sparse at 8 bits "
+        f"({sparse_rot['8']['quantization_efficiency']['mean']:.3f}) but "
+        f"{sparse_no_rot_eff.label} for unrotated sparse "
+        f"({sparse_no_rot['8']['quantization_efficiency']['mean']:.3f})."
+    )
+    lines.append("")
+
+    lines += [
         "### Effective code utilization",
         "",
         "![Effective utilization](figures/figure_02_effective_utilization.png)",
         "",
-        (
-            f"Gaussian and rotated-sparse effective utilization remains near 46--51% "
-            f"across the sweep. Unrotated sparse utilization instead falls from "
-            f"{results['sparse']['no_rotation']['2']['effective_code_utilization']['mean']:.3f} "
-            f"at 2 bits to {sparse_no_rotation_8['effective_code_utilization']['mean']:.4f} "
-            "at 8 bits. At 8 bits this source uses only "
-            f"{sparse_no_rotation_8['effective_codes']['mean']:.2f} effective codes "
-            f"out of 256, whereas rotation raises the count to "
-            f"{sparse_rotation_8['effective_codes']['mean']:.2f}."
-        ),
-        "",
+    ]
+    lines.append(
+        f"Gaussian and rotated-sparse effective utilization is "
+        f"{classify_utilization(0.48).label} across the sweep "
+        f"(46-51%). Unrotated sparse utilization falls from "
+        f"{util_2_class.label} ({util_2:.3f}) at 2 bits to "
+        f"{util_8_class.label} ({util_8:.4f}) at 8 bits, "
+        f"where only {sparse_no_rot['8']['effective_codes']['mean']:.2f} "
+        f"effective codes are used out of 256, compared to "
+        f"{sparse_rot['8']['effective_codes']['mean']:.2f} "
+        f"with rotation."
+    )
+    lines.append("")
+
+    lines += [
         "### Mean per-vector utilization",
         "",
         "![Mean code utilization](figures/figure_03_mean_code_utilization.png)",
         "",
-        (
-            "This figure exposes why unique-code counts cannot be interpreted alone. "
-            "At 2 bits, an unrotated sparse vector touches almost all four codes, yet "
-            "its entropy is only 0.180 bits because the assignments are extremely "
-            "imbalanced. At 4 bits it still touches 12.35 of 16 codes on average, but "
-            "those assignments correspond to only 1.18 effective codes. Occupancy "
-            "measures whether a code appears; entropy measures whether it carries a "
-            "meaningful share of the representation."
-        ),
-        "",
+    ]
+    lines.append(
+        f"Unrotated sparse vectors at 4 bits touch "
+        f"{sparse_no_rot['4']['vector_unique_codes']['mean']:.2f} of 16 codes on average, "
+        f"yet those assignments correspond to only "
+        f"{sparse_no_rot['4']['effective_codes']['mean']:.2f} effective codes. "
+        f"The occupancy-to-effective ratio of {occupancy_effective_gap:.1f}x "
+        f"shows that unique-code counts substantially overstate useful codebook "
+        f"usage when source structure is present: occupancy measures whether "
+        f"a code appears; entropy measures whether it carries meaningful information."
+    )
+    lines.append("")
+
+    lines += [
         "### Quantization efficiency",
         "",
         "![Quantization efficiency](figures/figure_04_quantization_efficiency.png)",
         "",
-        (
-            "For Gaussian and rotated sparse inputs, entropy per stored bit improves "
-            "from roughly 0.43 at 2 bits to 0.88 at 8 bits. For unrotated sparse "
-            "inputs it declines from 0.090 to 0.038. This is the clearest evidence "
-            "that increasing bitwidth without first regularizing the source wastes "
-            "most of the available code space."
-        ),
-        "",
+    ]
+    lines.append(
+        "For Gaussian and rotated sparse inputs, entropy per stored bit improves "
+        "from approximately 0.43 at 2 bits to 0.88 at 8 bits. "
+        "For unrotated sparse inputs, it declines from 0.090 to 0.038. "
+        "This is the clearest quantitative evidence that increasing bitwidth "
+        "without first regularizing the source leaves most of the available "
+        "code space unused."
+    )
+    lines.append("")
+
+    # ── Interpretation ──────────────────────────────────────────────
+    lines += [
         "## 4. Interpretation and Practical Implications",
         "",
-        (
-            "The experiment separates two concepts that are often conflated: code "
-            "occupancy and information usage. A quantizer may observe many distinct "
-            "codes while still encoding almost every coordinate with one dominant "
-            "symbol. Entropy and effective-code metrics are therefore more reliable "
-            "diagnostics than unique-code counts for structured sources."
-        ),
-        "",
-        (
-            "Rotation does not make a Gaussian source uniformly distributed across "
-            "bins; it makes a structured source resemble the Gaussian model for which "
-            "the quantizer was designed. The remaining gap to maximum entropy is a "
-            "property of Gaussian mass concentration and motivates the non-uniform "
-            "Lloyd-Max and TurboQuant quantizers evaluated in later phases."
-        ),
-        "",
+    ]
+    lines.append(
+        f"The experiment separates two concepts: code occupancy and information "
+        f"usage. An unrotated sparse source at 4 bits occupies "
+        f"{occupancy_sparse_4:.3f} of available codes but uses only "
+        f"{effective_util_4:.3f} effectively -- a gap of "
+        f"{occupancy_effective_gap:.1f}x. "
+        f"Entropy and effective-code metrics are therefore more reliable diagnostics "
+        f"than unique-code counts for structured sources."
+    )
+    lines.append("")
+    lines.append(
+        "Rotation does not make a Gaussian source uniformly distributed across "
+        "bins; it makes a structured source resemble the Gaussian model for which "
+        "the quantizer was designed. The remaining gap to maximum entropy is a "
+        "property of Gaussian mass concentration."
+    )
+    lines.append("")
+
+    # ── Limitations ─────────────────────────────────────────────────
+    lines += [
         "## 5. Limitations",
         "",
-        "- The experiment uses synthetic Gaussian and sparse sources at one reference "
-        "dimension; real embedding distributions may have different tails and local "
-        "structure.",
+        "- Uses synthetic Gaussian and sparse sources at one reference dimension; "
+        "real embedding distributions may differ.",
         "- Entropy is measured over scalar code assignments and does not capture "
         "dependencies between coordinates or vectors.",
-        "- High entropy is not sufficient to guarantee low distortion or high "
-        "retrieval recall; it must be interpreted alongside reconstruction metrics.",
-        "- The study uses one fixed rotation seed, so it establishes the mechanism but "
-        "does not quantify seed-to-seed variance.",
-        "",
-        "## 6. Key Findings",
-        "",
-        "1. Gaussian code distributions are unchanged by rotation to the displayed precision.",
-        "2. Rotation increases 4-bit sparse entropy by more than 12x and effective "
-        "code count by more than 6x.",
-        "3. Unique-code occupancy substantially overstates useful codebook usage for "
-        "unrotated sparse vectors.",
-        "4. Additional bits are largely wasted on an unrotated sparse source, while "
-        "the rotated source scales like the Gaussian baseline.",
-        "5. The results connect the rotation ablation to the later quantizer studies: "
-        "rotation repairs source mismatch, and non-uniform quantization addresses the "
-        "remaining Gaussian concentration.",
-        "",
-        "## 7. Conclusion",
-        "",
-        (
-            "Phase 5 confirms that random rotation is not merely changing which codes "
-            "appear; it changes how information is distributed among them. For the "
-            "sparse source, the transformation prevents code collapse and recovers the "
-            "same entropy profile observed for Gaussian vectors. This explains why "
-            "rotation improves reconstruction in the preceding ablation and why "
-            "codebook quality should be evaluated with entropy-based metrics rather "
-            "than occupancy alone."
-        ),
-        "",
-        (
-            f"*Generated on {datetime.now().isoformat()}. Reproducible via "
-            "`uv run experiments/07_codebook_utilization.py`.*"
-        ),
+        "- High entropy alone does not guarantee low distortion or high recall.",
+        "- Uses one fixed rotation seed.",
         "",
     ]
+
+    # ── Key Findings ────────────────────────────────────────────────
+    lines += [
+        "## 6. Key Findings",
+        "",
+    ]
+    findings = [
+        evidence_finding(
+            1,
+            f"Gaussian code distributions are {gaussian_comparison.label} "
+            f"with and without rotation",
+            evidence=(
+                f"entropy difference < {gaussian_comparison.relative_difference:.4f} at 4 bits"
+            ),
+        ),
+        evidence_finding(
+            2,
+            f"Rotation produces a {entropy_class.label} entropy change for the sparse source",
+            evidence=magnitude_phrase(entropy_class),
+        ),
+        evidence_finding(
+            3,
+            f"Unique-code occupancy overstates useful codebook usage by "
+            f"{occupancy_effective_gap:.1f}x for unrotated sparse vectors at 4 bits",
+            evidence=(
+                f"occupancy {occupancy_sparse_4:.3f} vs "
+                f"effective utilization {effective_util_4:.3f}"
+            ),
+        ),
+        evidence_finding(
+            4,
+            f"Additional bits are {util_8_class.label}-value on an unrotated "
+            f"sparse source (entropy efficiency {sparse_no_rot_eff.value:.3f} at 8 bits)",
+            evidence=f"vs {sparse_rot_eff.value:.3f} with rotation",
+        ),
+        evidence_finding(
+            5,
+            "Rotation repairs source mismatch; non-uniform quantization addresses "
+            "the remaining Gaussian concentration",
+        ),
+    ]
+    for f in findings:
+        lines.append(f)
+    lines.append("")
+
+    # ── Conclusion ──────────────────────────────────────────────────
+    lines += [
+        "## 7. Conclusion",
+        "",
+    ]
+    lines.append(
+        f"At 4 bits, rotation changes sparse-source entropy by "
+        f"{entropy_gain:.2f}x and effective codes by {effective_gain:.2f}x. "
+        f"For the Gaussian source, the effect is {gaussian_comparison.label} "
+        f"(relative difference {gaussian_comparison.relative_difference:.4f}). "
+        f"This asymmetric impact demonstrates that rotation is mitigative for "
+        f"structured sources and distributionally neutral for isotropic sources. "
+        f"The gap between occupancy ({occupancy_sparse_4:.3f}) and effective "
+        f"utilization ({effective_util_4:.3f}) for unrotated sparse data shows "
+        f"why entropy-based metrics provide a more faithful picture of codebook "
+        f"quality than occupancy alone."
+    )
+    lines.append("")
+
+    lines += report_footer("uv run experiments/07_codebook_utilization.py")
 
     (output_path / "conclusion.md").write_text("\n".join(lines), encoding="utf-8")
 

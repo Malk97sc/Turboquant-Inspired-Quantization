@@ -11,6 +11,7 @@ import torch
 from common.cli import create_experiment_parser, positive_int
 from common.io import save_experiment_results
 from common.metrics import cosine_similarity, mse, relative_l2_error
+from common.optimized_uniform import build_optimized_uniform_quantizer
 from common.plotting import create_quantizer_comparison_figures
 from common.statistics import compute_distribution_stats
 from turboquant_minimal.codec import MinTurboQuant
@@ -18,7 +19,7 @@ from turboquant_minimal.rotation import RandomRotation
 from turboquant_paper.lloyd_max import LloydMaxQuantizer
 
 BITWIDTHS = [2, 3, 4, 5, 6, 8]
-METHODS = ["uniform", "lloyd_max_gaussian", "lloyd_max_learned"]
+METHODS = ["uniform", "uniform_optimized", "lloyd_max_gaussian", "lloyd_max_learned"]
 
 
 class QuantizerResult(TypedDict):
@@ -54,6 +55,9 @@ def _fit_quantizer(
     max_val = 4.0 * sigma
 
     if method == "uniform":
+        return None
+
+    if method == "uniform_optimized":
         return None
 
     if method == "lloyd_max_gaussian":
@@ -102,13 +106,20 @@ def _build_codec(
     rotation_seed: int,
     calibration_dataset: list[torch.Tensor] | None,
 ) -> MinTurboQuant:
-    quantizer = _fit_quantizer(
+    from common.quantization import ScalarQuantizer
+
+    lloyd_quantizer = _fit_quantizer(
         method=method,
         bits=bits,
         dims=dims,
         rotation_seed=rotation_seed,
         calibration_dataset=calibration_dataset,
     )
+
+    quantizer: ScalarQuantizer | None = lloyd_quantizer
+
+    if method == "uniform_optimized":
+        quantizer = build_optimized_uniform_quantizer(bits=bits, dims=dims)
 
     return MinTurboQuant(
         dim=dims,

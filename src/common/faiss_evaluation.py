@@ -62,8 +62,40 @@ def build_pq_index(
     database = as_float32_matrix(database_vectors)
     dimension = database.shape[1]
 
-    if training.shape[0] == 0 or database.shape[0] == 0 or dimension == 0:
-        raise ValueError("training and database matrices must be non-empty")
+    index = train_pq_index(
+        training,
+        dimension=dimension,
+        subquantizers=subquantizers,
+        bits=bits,
+        use_opq=use_opq,
+        pq_iterations=pq_iterations,
+        opq_iterations=opq_iterations,
+        seed=seed,
+        min_points_per_centroid=min_points_per_centroid,
+    )
+    if database.shape[0] == 0:
+        raise ValueError("database matrices must be non-empty")
+    index.add(database)
+    return index
+
+
+def train_pq_index(
+    training_vectors: np.ndarray,
+    *,
+    dimension: int,
+    subquantizers: int,
+    bits: int,
+    use_opq: bool = False,
+    pq_iterations: int = 25,
+    opq_iterations: int = 10,
+    seed: int = 42,
+    min_points_per_centroid: int = FAISS_RECOMMENDED_POINTS_PER_CENTROID,
+) -> faiss.Index:
+    """Create and train a PQ or OPQ index without adding database vectors."""
+    training = as_float32_matrix(training_vectors)
+
+    if training.shape[0] == 0 or dimension <= 0:
+        raise ValueError("training matrix and dimension must be non-empty")
     if subquantizers <= 0:
         raise ValueError("subquantizers must be positive")
     if not 1 <= bits <= 8:
@@ -73,7 +105,7 @@ def build_pq_index(
     if min_points_per_centroid <= 0:
         raise ValueError("min_points_per_centroid must be positive")
     if training.shape[1] != dimension:
-        raise ValueError("training and database vectors must have the same dimension")
+        raise ValueError("training vectors must have the configured dimension")
     if dimension % subquantizers != 0:
         raise ValueError("dimension must be divisible by the number of subquantizers")
     if dimension // subquantizers == 2 and bits < 3:
@@ -104,7 +136,6 @@ def build_pq_index(
         index = faiss.IndexPreTransform(rotation, product_quantizer)
 
     index.train(training)
-    index.add(database)
     return index
 
 

@@ -1,44 +1,57 @@
 # Phase 6 -- Bit Packing
 
-**Question:** What is the actual storage reduction from bit packing, accounting
-for padding overhead?
+## Purpose
 
-**Pillar:** 4 -- Physical Compression
+Translate nominal quantization rate into actual packed storage and isolate the
+cost of byte-alignment padding.
 
-## Method
+## Research Question
 
-Pack quantized codes into compact byte arrays at 2, 4, and 8 bits per coordinate
-across dimensions 127--1537 (including deliberately misaligned dimensions 127,
-129, 255, 257, etc.) to measure padding overhead. Validate exact roundtrip.
+What physical storage reduction does bit packing deliver at 2, 4, and 8 bits
+per coordinate, and how much overhead appears for misaligned dimensions?
 
-**Configuration:** 256 vectors per condition, bitwidths [2, 4, 8], dimensions
-spanning aligned and unaligned cases.
+## Methodology Summary
 
-## Key Findings
+The experiment packs quantized code arrays into byte-aligned storage, checks
+exact roundtrip recovery, and records packed size plus pack or unpack latency
+over aligned and deliberately misaligned dimensions.
 
-- Roundtrip validation: 0 mismatched codes across all conditions. Packing is an
-  exact lossless serialization layer.
-- 2-bit packing: 3.984x average compression vs uint8 (ideal: 4x). Aligned
-  dimensions achieve exact 4x.
-- 4-bit packing: 1.996x average compression vs uint8 (ideal: 2x). Aligned
-  dimensions achieve exact 2x.
-- 8-bit packing: exactly 1x vs uint8 (neutral).
-- Padding overhead is bounded by the final partial byte: at most 2.3% for 2-bit
-  and 0.8% for 4-bit across tested dimensions. Overhead decreases as dimension
-  increases.
-- Latency scales linearly with dimension but is Python/NumPy implementation
-  specific and not representative of optimized kernels.
+## Protocol
 
-## Interpretation
+- 256 vectors per condition
+- dimensions `127, 128, 129, 255, 256, 257, 511, 512, 513, 1023, 1024, 1025, 1535, 1536, 1537`
+- bitwidths `2, 4, 8`
 
-Bit packing realizes the theoretical storage reduction from logical quantization.
-At aligned dimensions (128, 256, 512, 1024, 1536), the full 4x (2-bit) and 2x
-(4-bit) savings are achieved with zero padding overhead. The packing layer is
-lossless: it affects storage format only, not reconstruction quality.
+## Authoritative Result
 
-## Detailed Report
+`results/turboquant_minimal/phase_06_bit_packing/conclusion.md`
 
-Detailed report at `results/turboquant_minimal/phase_06_bit_packing/conclusion.md`
+## What This Experiment Establishes
+
+- Packing is lossless in every tested condition: zero roundtrip code errors.
+- Aligned dimensions achieve the exact expected savings: 4x versus uint8 at
+  2 bits and 2x at 4 bits.
+- Padding overhead is small and confined to the final partial byte; it shrinks
+  with dimension and disappears at aligned sizes.
+- The measured latency curves describe the current Python/NumPy
+  implementation, not a fitted hardware-scaling law.
+
+## Limitations
+
+- The experiment measures packed payload only, not container metadata or file
+  system overhead.
+- It does not evaluate production-native implementations.
+- Reconstruction quality is unaffected by design and is therefore not a target
+  metric here.
+
+## Representative Figure
+
+![Phase 6 compression ratio versus dimension](../assets/figures/phase-06-compression-ratio.png)
+
+The x-axis is dimension and the y-axis is compression ratio versus `uint8`
+storage. At aligned dimensions, 2-bit and 4-bit packing hit the expected `4x`
+and `2x` savings almost exactly; the small deviations at unaligned sizes are
+padding effects rather than packing errors.
 
 ## Artifacts
 

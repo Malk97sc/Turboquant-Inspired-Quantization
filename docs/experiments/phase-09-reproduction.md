@@ -1,47 +1,77 @@
 # Phase 9 -- Component Reproduction
 
-**Question:** Which TurboQuant components matter most under a controlled
-multi-factor sweep?
+## Purpose
 
-**Pillar:** 3 -- Component Ablations
+Decompose which implemented TurboQuant components materially change measured
+error and code behavior when the source, rate, and dimension vary together.
 
-## Method
+## Research Question
 
-1,980-observation sweep over dimensions 64--768, rates 1--8 bits/dim, five seeds
-(40--44), Gaussian/sparse/real SIFT sources. Compares nearest-level uniform,
-optimized-uniform, Gaussian Lloyd-Max, spherical-density quantization, plus
-rotation, calibration, and unit-renormalization ablations. 2,048 evaluation
-vectors and 512 calibration vectors per synthetic condition.
+Across Gaussian, sparse, and real SIFT inputs, which components dominate the
+measured outcome: quantizer choice, rotation, held-out calibration, or
+per-vector unit renormalization?
 
-## Key Findings
+## Methodology Summary
 
-- Source-matched Lloyd-Max quantization provides the dominant low-rate gain:
-  29.0x, 5.3x, 3.0x, and 2.3x normalized-MSE reduction at 1, 2, 3, and 4 bits
-  on real SIFT (relative to rotated uniform).
-- Spherical and Gaussian codebooks are effectively equivalent after rotation:
-  mean normalized-MSE difference within 0.1% across Gaussian, sparse, and SIFT
-  workloads.
-- Random rotation is essential for sparse and structured inputs but neutral for
-  isotropic Gaussian data. Removing rotation raises sparse normalized MSE by
-  3.6x at 1 bit and 30.9x at 4 bits.
-- Global norm calibration changes normalized MSE by less than 0.12% on average.
-- Unit renormalization eliminates norm error and preserves cosine but harms MSE
-  at 1--2 bits and modestly helps from 3 bits upward.
+This phase runs a multi-factor sweep over six pipelines: rotated uniform,
+rotated Gaussian Lloyd-Max, spherical without rotation, spherical with
+rotation, spherical with held-out calibration, and spherical with unit
+renormalization. Synthetic Gaussian and sparse sources are tested over five
+dimensions; real SIFT is evaluated at its native 128 dimensions.
 
-## Scope
+## Protocol
 
-This is a **component reproduction**, not a full paper reproduction. The
-following are explicitly outside scope and not represented as complete:
+- datasets: normalized Gaussian, normalized sparse, real SIFT
+- dimensions `64, 128, 256, 512, 768` for synthetic sources
+- 128 dimensions for real SIFT
+- bitwidths `1, 2, 3, 4, 6, 8`
+- seeds `40, 41, 42, 43, 44`
+- 2,048 evaluation vectors per run
+- 512 calibration vectors for synthetic calibration steps
 
-- RaBitQ implementation and comparison
-- Paper-specific optimized asymmetric-distance kernels
-- Production latency measurements
-- Canonical SIFT1M L2 evaluation
-- Reproduction of named paper figures and tables against exact protocols
+## Authoritative Result
 
-## Detailed Report
+`results/turboquant_minimal/phase_09_component_reproduction/phase09_full_components_sift_20260804/conclusion.md`
 
-Detailed report at `results/turboquant_minimal/phase_09_component_reproduction/phase09_full_components_sift_20260804/conclusion.md`
+## What This Experiment Establishes
+
+- On real SIFT, the dominant low-rate gain is the move from rotated uniform to
+  source-matched non-uniform quantization: 29.0x, 5.3x, 3.0x, and 2.3x
+  normalized-MSE improvement at 1, 2, 3, and 4 bits.
+- Rotated spherical and rotated Gaussian Lloyd-Max codebooks remain extremely
+  close in mean normalized MSE: signed mean relative difference `-0.054%`, mean
+  absolute difference `0.074%`, condition range `-0.65%` to `+0.47%`.
+- Removing rotation has little effect for the tested isotropic Gaussian source
+  but large effects for the tested sparse source and measurable penalties on
+  real SIFT.
+- Held-out global calibration changes normalized MSE very little on average,
+  while unit renormalization trades MSE for norm preservation at low rates and
+  begins helping consistently only from 4 bits upward.
+
+## Limitations
+
+- This is a component reproduction, not a full paper reproduction.
+- RaBitQ, canonical SIFT1M L2, paper-specific kernels, and named paper
+  figure/table protocols are out of scope.
+- The large sparse rotation gains are specific to the tested sparse generator
+  and implemented quantizer family.
+
+## Representative Figures
+
+### Real SIFT normalized MSE
+
+![Phase 9 normalized MSE for real SIFT](../assets/figures/phase-09-real-sift-normalized-mse.png)
+
+This figure shows the main component hierarchy on the real-vector condition:
+moving away from rotated uniform is the large low-rate improvement, while the
+rotated Gaussian and rotated spherical codebooks remain extremely close.
+
+### Sparse-source code entropy
+
+![Phase 9 code entropy for the sparse 768-dimensional condition](../assets/figures/phase-09-sparse-768d-code-entropy.png)
+
+The entropy panel complements the MSE view by showing how strongly rotation
+changes the effective use of the scalar alphabet for sparse vectors.
 
 ## Artifacts
 
