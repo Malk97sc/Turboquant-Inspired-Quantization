@@ -1,0 +1,44 @@
+# Experiments Overview
+
+The project includes 11 controlled experiment runners organized into nine
+conceptual phases. The pages in this section explain why each experiment was
+run and how to interpret it. The authoritative scientific interpretation lives
+in [results](results/turboquant_minimal/).
+
+Runner numbers and conceptual phase numbers diverge after runner 05: runners
+05--07 correspond to the three Phase 5 sub-experiments, and runners 08--11
+produce conceptual Phases 6--9.
+
+| Exp | Script | Phase | Pillar | Primary question |
+| --- | --- | --- | --- | --- |
+| 01 | `01_rotation_analysis.py` | 1 | 1 | How much combined input-and-rotation variation appears at one operating point? |
+| 02 | `02_bitwidth_study.py` | 2 | 2 | How does distortion change as bitrate increases? |
+| 03 | `03_dimension_scaling.py` | 3 | 1 | How does dimension affect distortion, code use, and coordinate diagnostics? |
+| 04 | `04_quantizer_comparison.py` | 4 | 2 | How do fixed-range uniform, optimized uniform, and Lloyd-Max quantizers compare? |
+| 05 | `05_gaussianity_analysis.py` | 5a | 1 | How close are rotated normalized-Gaussian coordinates to the finite-sphere or Gaussian model? |
+| 06 | `06_rotation_ablation.py` | 5b | 3 | How much does rotation matter for the tested sparse source? |
+| 07 | `07_codebook_utilization.py` | 5c | 3 | How does rotation change entropy and effective code use? |
+| 08 | `08_bit_packing.py` | 6 | 4 | How much physical storage reduction does bit packing deliver? |
+| 09 | `09_turboquant_reproduction.py` | 7 | 2, 3 | How close are Gaussian Lloyd-Max, spherical-density, and calibrated variants? |
+| 10 | `10_faiss_evaluation.py` | 8 | 5 | How does TurboQuant retrieval compare with rate-matched PQ and OPQ? |
+| 11 | `11_paper_reproduction.py` | 9 | 3 | Which implemented TurboQuant components change the measured outcome most? |
+
+## Navigation
+
+- [Phase 1 -- Rotation Analysis](phase-01-rotation.md)
+- [Phase 2 -- Bitwidth Study](phase-02-bitwidth.md)
+- [Phase 3 -- Dimension Scaling](phase-03-dimension.md)
+- [Phase 4 -- Quantizer Comparison](phase-04-quantizers.md)
+- [Phase 5 -- Theory Validation](phase-05-theory.md)
+- [Phase 6 -- Bit Packing](phase-06-packing.md)
+- [Phase 7 -- TurboQuant Component Comparison](phase-07-turboquant.md)
+- [Phase 8 -- Retrieval Evaluation](phase-08-retrieval.md)
+- [Phase 9 -- Component Reproduction](phase-09-reproduction.md)
+
+## Running
+
+```bash
+uv run experiments/01_rotation_analysis.py
+```
+
+All runners accept `--output-dir`. Use `--help` for parameters.

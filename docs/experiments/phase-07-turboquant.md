@@ -1,0 +1,55 @@
+# Phase 7 -- TurboQuant Component Comparison
+
+## Purpose
+
+Test whether the full spherical-density TurboQuant pipeline and its held-out
+norm calibration provide measurable reconstruction gains beyond Gaussian
+Lloyd-Max and the fixed-range uniform baseline.
+
+## Research Question
+
+How do uniform, Gaussian Lloyd-Max, spherical-density TurboQuant, and
+TurboQuant+ compare across dimensions, bitwidths, and the two synthetic source
+families used in this study?
+
+## Methodology Summary
+
+The experiment evaluates four methods over a fully crossed synthetic design:
+six dimensions, six bitwidths, and two normalized source models. All methods
+share the same rotation matrix so the comparison isolates quantizer and
+calibration choices.
+
+## Protocol
+
+- dimensions `128, 256, 512, 768, 1024, 1536`
+- bitwidths `2, 3, 4, 5, 6, 8`
+- normalized Gaussian and normalized sparse sources
+- 72 total conditions
+- 256 calibration vectors for TurboQuant+
+
+## Authoritative Result
+
+[experiment](results/turboquant_minimal/phase_07_turboquant_reproduction_nearest/conclusion.md)
+
+## What This Experiment Establishes
+
+- The large low-rate gap is between fixed-range uniform and the non-uniform
+  quantizers, not between Gaussian and spherical density weighting.
+- Gaussian Lloyd-Max and spherical-density TurboQuant differ by at most 0.22%
+  in mean MSE across the 72 measured conditions.
+- Held-out global norm calibration has negligible average effect, with
+  condition-level MSE changes bounded between a 0.20% reduction and a 0.01%
+  increase.
+- The measured source dependence among the non-uniform methods is small over
+  most of the sweep and grows modestly at 8 bits.
+
+## Limitations
+
+- Synthetic sources only, with one shared rotation seed.
+- Reconstruction metrics only; no downstream retrieval is measured here.
+- Close numerical behavior does not by itself establish algorithmic
+  equivalence.
+
+## Artifacts
+
+`results/turboquant_minimal/phase_07_turboquant_reproduction_nearest/`

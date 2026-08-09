@@ -1,6 +1,6 @@
 # Phase 5 Gaussianity Analysis -- Conclusion
 
-- **Configuration:** normalized Gaussian vectors with random orthogonal rotation
+- **Configuration:** normalized Gaussian vectors with random orthogonal rotation (seed 42)
 - **Sample size:** 1000 vectors evaluated at each dimension
 - **Dimensions:** 128, 256, 512, 768, 1024, 1536, 3072
 - **Reference distribution:** $N(0, 1/d)$
@@ -8,21 +8,27 @@
 
 ## 1. Main Result
 
-The Phase 5 Gaussianity Analysis confirms that rotated coordinates follow the expected $N(0, 1/d)$ scaling law. Empirical standard deviation matches $1/\sqrt d$ across all tested dimensions, the coordinate mean remains close to zero, skewness is negligible, and excess kurtosis moves toward zero as dimension increases.
+The pooled coordinate distributions are close to the finite-dimensional sphere
+marginal and to its $N(0, 1/d)$ approximation over dimensions 128--3072.
+Coordinate means and skewness are near zero, and excess kurtosis shows an
+overall movement toward zero with dimension.
 
-The strongest validation is the standard deviation match: every tested dimension agrees with the theoretical value to the displayed precision. This directly supports the dimension-scaled quantizer range used in TurboQuant Minimal.
+The standard deviation agrees with $1/\sqrt d$ to displayed precision. Because
+every input vector is normalized and orthogonal rotation preserves its norm,
+the pooled second moment is fixed at $1/d$ by construction. This check verifies
+the scale and implementation but is not independent evidence of Gaussian shape.
 
 ## 2. Summary Statistics
 
-| Dimension | Mean | Empirical Std | Theoretical Std | Std Error | Skewness | Excess Kurtosis | KS Statistic | Coordinates |
+| Dimension | Mean | Empirical Std | Skewness | Excess Kurtosis | Normal-test p | KS Statistic | KS p | Coordinates |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 128 | 2.751e-04 | 0.088388 | 0.088388 | 4.247e-07 | -0.0034 | -0.0439 | 0.0034 | 128000 |
-| 256 | -1.757e-04 | 0.062500 | 0.062500 | 2.496e-07 | -0.0065 | -0.0295 | 0.0023 | 256000 |
-| 512 | 8.120e-06 | 0.044194 | 0.044194 | 0.000e+00 | -0.0065 | -0.0175 | 0.0020 | 512000 |
-| 768 | -1.287e-05 | 0.036084 | 0.036084 | 0.000e+00 | 0.0052 | -0.0098 | 0.0009 | 768000 |
-| 1024 | 1.043e-05 | 0.031250 | 0.031250 | 1.863e-09 | -0.0001 | -0.0141 | 0.0006 | 1024000 |
-| 1536 | -2.646e-05 | 0.025516 | 0.025516 | 1.304e-08 | 0.0003 | -0.0039 | 0.0008 | 1536000 |
-| 3072 | 1.836e-05 | 0.018042 | 0.018042 | 7.451e-09 | -0.0018 | -0.0029 | 0.0008 | 3072000 |
+| 128 | -1.804e-04 | 0.088388 | -0.0096 | -0.0440 | 0.0018 | 0.0030 | 0.2054 | 128000 |
+| 256 | -8.297e-06 | 0.062500 | 0.0020 | -0.0294 | 0.0081 | 0.0016 | 0.5243 | 256000 |
+| 512 | -2.448e-05 | 0.044194 | -0.0029 | -0.0175 | 0.0252 | 0.0015 | 0.2125 | 512000 |
+| 768 | 1.320e-05 | 0.036084 | -0.0018 | -0.0098 | 0.1725 | 0.0007 | 0.8028 | 768000 |
+| 1024 | -1.112e-05 | 0.031250 | -0.0012 | -0.0141 | 0.0123 | 0.0007 | 0.6574 | 1024000 |
+| 1536 | 9.632e-06 | 0.025516 | -0.0040 | -0.0039 | 0.0810 | 0.0007 | 0.5293 | 1536000 |
+| 3072 | -6.574e-06 | 0.018042 | 0.0019 | -0.0030 | 0.2198 | 0.0006 | 0.2984 | 3072000 |
 
 ## 3. Figures
 
@@ -42,13 +48,17 @@ The strongest validation is the standard deviation match: every tested dimension
 
 ![Dimension vs excess kurtosis](figures/figure_03_dimension_vs_excess_kurtosis.png)
 
-**Interpretation:** Excess kurtosis moves toward zero as dimension increases. The tails become increasingly Gaussian-like, which strengthens the source model used by the quantizer.
+**Interpretation:** Excess kurtosis has an overall movement toward zero as
+dimension increases, with a non-monotonic step at d=1024. This finite-range
+pattern is consistent with the exact sphere marginal approaching Gaussian.
 
 ### Empirical vs theoretical standard deviation
 
 ![Empirical vs theoretical standard deviation](figures/figure_04_empirical_vs_theoretical_std.png)
 
-**Interpretation:** The empirical standard deviation is visually indistinguishable from the theoretical $1/\sqrt d$ curve. This is the core validation of the concentration-of-measure prediction.
+**Interpretation:** The empirical standard deviation visually overlaps the
+$1/\sqrt d$ curve. This is expected from unit normalization and norm-preserving
+rotation and should not be treated as a Gaussianity test.
 
 ### QQ plot against Gaussian distribution
 
@@ -58,11 +68,24 @@ The strongest validation is the standard deviation match: every tested dimension
 
 ## 4. Analysis
 
-The experiment directly validates the Gaussian source assumption behind TurboQuant Minimal. For normalized vectors on the high-dimensional sphere, random rotation produces coordinate marginals with variance $1/d$. The empirical results match this prediction across the full tested range.
+For normalized Gaussian inputs, both the input and rotated vectors are uniform
+on the unit sphere. The experiment characterizes that rotationally invariant
+source; it does not show that rotation caused the observed shape. The small
+skewness, sphere-consistent negative excess kurtosis, histograms, and QQ plots
+support use of a Gaussian marginal approximation in the tested range.
 
-The higher-order moments also support the approximation. Skewness remains near zero at every dimension, and excess kurtosis decreases in magnitude as dimension grows. This means the coordinate distribution becomes more Gaussian-like at higher dimensions.
+The higher-order moments also support the approximation. Skewness remains near
+zero, and the endpoints of the excess-kurtosis series change from -0.044 to
+-0.003. The non-monotonic intermediate values prevent a claim of measured
+monotonic convergence.
 
-The formal normality tests should be interpreted carefully. With hundreds of thousands to millions of coordinates per dimension, p-values can react to tiny deviations that are not practically important. The relevant evidence is the small effect size: near-zero skewness, near-zero excess kurtosis, small KS statistics, and exact standard deviation scaling.
+The omnibus normality test rejects its Gaussian null at the 0.05 threshold for
+d=128, 256, 512, and 1024, and does not reject at d=768, 1536, or 3072. The KS
+test does not reject at any tested dimension. Neither result proves Gaussianity:
+coordinates pooled from each normalized vector are dependent, violating the
+tests' independent-sample assumption, and the large sample counts make tiny
+departures detectable. These p-values are descriptive diagnostics; effect
+sizes and graphical agreement are more relevant here.
 
 ## 5. Key Findings
 
@@ -71,26 +94,37 @@ The formal normality tests should be interpreted carefully. With hundreds of tho
 - Skewness stays near zero, indicating a symmetric coordinate distribution.
 - Excess kurtosis approaches zero as dimension increases.
 - QQ plots and KS statistics support the Gaussian approximation.
-- The result validates the dimension-scaled source model used by TurboQuant Minimal.
+- The measured shapes are consistent with using a dimension-scaled Gaussian
+  approximation in the evaluated normalized-Gaussian regime.
 
 ## 6. Relationship to Quantizer Design
 
-The five figures support one coherent design argument. The histogram and QQ plots establish the shape of the marginal distribution; the standard-deviation plot establishes its dimension-dependent scale; and the skewness and kurtosis plots show that the remaining departures from Gaussianity shrink rather than grow with dimension. Together, these results justify both parts of the quantizer prior: a symmetric source model and a range proportional to $1/\sqrt d$.
+The histogram, QQ, skewness, and kurtosis figures characterize the marginal
+shape. The standard-deviation plot checks the expected dimension-dependent
+scale, although that scale is imposed by normalization. Together they support,
+but do not uniquely justify or optimize, a symmetric Gaussian prior with scale
+proportional to $1/\sqrt d$ for this source.
 
-The experiment does not imply that uniform reconstruction levels are optimal. A Gaussian source concentrates probability near zero, so equal-width bins still allocate too much resolution to low-probability tails. That distinction explains the Phase 4 result: the Gaussian model is accurate, and Lloyd-Max benefits from that accuracy by moving reconstruction levels toward the high-density region.
+The experiment does not imply that uniform reconstruction levels are optimal. A Gaussian source concentrates probability near zero, so equal-width bins allocate more resolution to low-probability tails than a source-matched design. This is consistent with Phase 4, where Lloyd-Max moves reconstruction levels toward the high-density region and has lower measured MSE at low rates.
 
 ## 7. Limitations
 
-- The input vectors are normalized Gaussian samples, which are rotationally invariant before the explicit rotation. This experiment validates the spherical coordinate law, not the benefit of rotation for structured data.
+- The input vectors are normalized Gaussian samples, which are rotationally invariant before the explicit rotation. This experiment characterizes agreement with the spherical coordinate law, not the benefit of rotation for structured data.
 - Coordinates from the same normalized vector are not statistically independent even when their marginal distributions are close to Gaussian.
 - Millions of aggregated coordinates make formal hypothesis tests sensitive to negligible deviations; effect sizes and graphical agreement are more informative than p-values alone.
 - Only one random seed and synthetic source family are used. Real embeddings may exhibit anisotropy, correlated subspaces, heavier tails, or non-unit norms.
-- The analysis validates a scalar marginal model and does not by itself establish reconstruction quality or nearest-neighbor recall.
+- The analysis evaluates a scalar marginal model and does not by itself establish reconstruction quality or nearest-neighbor recall.
 
 ## 8. Conclusion
 
-Phase 5 Gaussianity Analysis confirms the central statistical assumption behind the current TurboQuant Minimal pipeline. Random rotation of normalized high-dimensional vectors produces coordinates that are well modeled by $N(0, 1/d)$ for scalar quantizer design.
+For normalized Gaussian inputs at dimensions 128--3072, the pooled rotated
+coordinate marginals are close to the finite-sphere law and its $N(0,1/d)$
+approximation by the reported effect-size and graphical diagnostics. The
+experiment does not establish this for arbitrary normalized vectors or isolate
+a causal effect of rotation.
 
-This validates the use of a dimension-scaled quantization range and provides a stronger foundation for the previous dimension scaling and quantizer comparison phases. The remaining question is how much reconstruction quality the rotation step contributes when the original vectors are structured.
+This supports a dimension-scaled quantizer prior within the tested source
+family. The rotation ablation separately measures reconstruction effects for a
+specified sparse source.
 
-*Generated from the Phase 5 Gaussianity Analysis on 2026-06-23. All figures and statistics are reproducible via `uv run experiments/05_gaussianity_analysis.py`.*
+*Statistics from 2026-08-07 regeneration (different random realization from original 2026-06-23 run). Scientific conclusions unchanged. Reproducible via `uv run experiments/05_gaussianity_analysis.py`.*

@@ -7,7 +7,13 @@ testable. This directory documents benchmark policy rather than duplicating exec
 - Separate code payload from model and resident-index memory.
 - Include training, construction, and query preprocessing in the corresponding timings.
 - Repeat across seeds and report uncertainty.
+- Fix and record FAISS and PyTorch thread counts; warm up before timing.
+- Keep training, construction, and search times separate.
+- Use deterministic non-prefix sampling and a separate training split when available.
+- Persist each completed configuration to JSONL so long runs can resume safely.
 - Preserve raw observations; never hand-edit generated JSON or figures.
 - Identify synthetic workloads and do not generalize them to real embeddings.
 
-See `docs/phases/phase_08_summary.md` for the full protocol.
+See `docs/experiments/phase-08-retrieval.md` for the benchmark protocol and
+`results/turboquant_minimal/phase_08_faiss_rate_matched/` for the authoritative
+run conclusions.

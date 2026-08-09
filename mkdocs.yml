@@ -1,0 +1,111 @@
+site_name: TurboQuant
+site_description: From-scratch implementation and empirical study of rotation-assisted scalar vector quantization
+repo_url: https://github.com/Malk97sc/turboquant
+repo_name: Malk97sc/turboquant
+edit_uri: edit/main/docs/
+
+exclude_docs: |
+  reproduction_status.md
+  adr/*
+  theory.md
+  orthogonal_transf.md
+  future_work.md
+
+theme:
+  name: material
+  palette:
+    primary: indigo
+    accent: indigo
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.sections
+    - navigation.expand
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+  - pymdownx.inlinehilite
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.details
+  - pymdownx.tabbed:
+      alternate_style: true
+  - admonition
+  - footnotes
+  - toc:
+      permalink: true
+
+extra_javascript:
+  - javascripts/katex.js
+  - https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js
+  - https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js
+
+extra_css:
+  - https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css
+
+plugins:
+  - search
+
+validation:
+  links:
+    not_found: warn
+    absolute_links: warn
+  unrecognized_links: warn
+
+nav:
+  - Home: index.md
+  - Research:
+    - Objective: research/objective.md
+    - Research Questions: research/questions.md
+    - Scope: research/scope.md
+    - Contributions: research/contributions.md
+  - Theory:
+    - Overview: theory/overview.md
+    - Random Rotation: theory/random-rotation.md
+    - Scalar Quantization: theory/scalar-quantization.md
+    - Gaussianity: theory/gaussianity.md
+    - Rate-Distortion: theory/rate-distortion.md
+    - Compact Retrieval: theory/compact-retrieval.md
+  - Methodology:
+    - Experimental Design: methodology/experimental-design.md
+    - Datasets: methodology/datasets.md
+    - Metrics: methodology/metrics.md
+    - Baselines: methodology/baselines.md
+    - Reproducibility: methodology/reproducibility.md
+  - Experiments:
+    - Overview: experiments/overview.md
+    - Phase 1 - Rotation: experiments/phase-01-rotation.md
+    - Phase 2 - Bitwidth: experiments/phase-02-bitwidth.md
+    - Phase 3 - Dimension: experiments/phase-03-dimension.md
+    - Phase 4 - Quantizers: experiments/phase-04-quantizers.md
+    - Phase 5 - Theory Validation: experiments/phase-05-theory.md
+    - Phase 6 - Bit Packing: experiments/phase-06-packing.md
+    - Phase 7 - TurboQuant Reproduction: experiments/phase-07-turboquant.md
+    - Phase 8 - Retrieval: experiments/phase-08-retrieval.md
+    - Phase 9 - Component Reproduction: experiments/phase-09-reproduction.md
+  - Results:
+    - Overview: results/overview.md
+    - Quantization: results/quantization.md
+    - Compression: results/compression.md
+    - Retrieval: results/retrieval.md
+    - Component Reproduction: results/reproduction.md
+    - Cross-Experiment Synthesis: results/cross-experiment-synthesis.md
+    - Experiment Evidence Matrix: results/experiment-evidence-matrix.md
+    - Scientific Audit: results/scientific-audit.md
+  - Reproduction Guide:
+    - Getting Started: reproduction/getting-started.md
+    - Running Experiments: reproduction/experiments.md
+    - Troubleshooting: reproduction/troubleshooting.md
+  - Architecture:
+    - Overview: architecture/overview.md
+    - API Summary: architecture/api.md
+    - API Reference (full): api.md
+  - Development:
+    - Contributing: development/contributing.md
+    - Quality: development/quality.md
+  - Future Work: future-work.md
