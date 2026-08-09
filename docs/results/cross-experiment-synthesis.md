@@ -69,6 +69,8 @@ exact marginal distribution after rotation for real
 embeddings (beyond SIFT) is not characterized. The degree to which real
 embeddings are already "Gaussian enough" without rotation is not measured.
 
+![Phase 5 rotation ablation rate-distortion comparison](../assets/figures/phase-05-rotation-rate-distortion.png)
+
 ---
 
 ## B. Quantization
@@ -124,6 +126,8 @@ tested non-uniform designs are much smaller in mean MSE.
 **Moderate:** The exact crossover point where quantizer design becomes
 irrelevant depends on source distribution and dimension; the observed
 convergence at 8 bits may not hold for all distributions.
+
+![Phase 4 quantizer rate-distortion tradeoff](../assets/figures/phase-04-rate-distortion.png)
 
 ---
 
@@ -252,6 +256,8 @@ The distinction between logical and physical compression is resolved:
 **Strong:** Packing achieves theoretical compression ratios with exact
 roundtrip correctness.
 
+![Phase 6 compression ratio versus dimension](../assets/figures/phase-06-compression-ratio.png)
+
 ---
 
 ## F. Retrieval
@@ -305,6 +311,8 @@ and 512 bits/vector on normalized-SIFT cosine/IP.
 
 **Moderate:** The 128-bit regime and the effect of PQ training set size
 deserve further investigation.
+
+![Phase 8 recall versus resident footprint at 1M scale](../assets/figures/phase-08-1m-quality-storage-tradeoff.png)
 
 ---
 

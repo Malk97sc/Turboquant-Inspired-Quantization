@@ -15,6 +15,8 @@ entirely from byte-boundary padding at deliberately misaligned dimensions.
 Aligned dimensions (128, 256, 512, 1024, 1536) achieve exact theoretical
 ratios with zero overhead.
 
+![Phase 6 compression ratio versus dimension](../assets/figures/phase-06-compression-ratio.png)
+
 ## Storage Example
 
 128-dimensional vectors at 4 bits/coord:
@@ -33,6 +35,8 @@ overhead across tested dimensions (127--1537): 2.33% for 2-bit, 0.79% for
 byte is added while the payload grows linearly. At all common embedding
 dimensions (128, 256, 512, 768, 1024, 1536), padding overhead is exactly
 zero at 2 and 4 bits.
+
+![Phase 6 padding overhead versus dimension](../assets/figures/phase-06-padding-overhead.png)
 
 ## Roundtrip Correctness
 

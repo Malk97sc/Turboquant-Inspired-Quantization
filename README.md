@@ -1,15 +1,17 @@
 # TurboQuant
 
 [![Documentation](https://img.shields.io/badge/docs-MkDocs-blue)](https://malk97sc.github.io/TurboQuant/)
-[![Tests](https://img.shields.io/badge/tests-99%20passed-success)](...)
+[![Tests](https://img.shields.io/badge/tests-99%20passed-success)](https://github.com/Malk97sc/turboquant/actions)
 
-*From scratch implementation and empirical study of rotation-assisted scalar
-vector quantization, inspired by the TurboQuant paper (ICLR 2026).* - [Arxiv](https://arxiv.org/abs/2504.19874)
+*From-scratch implementation and empirical study of rotation-assisted scalar
+vector quantization, inspired by TurboQuant.* [arXiv:2504.19874](https://arxiv.org/abs/2504.19874)
 
 This project implements the TurboQuant pipeline from first principles and
 experimentally investigates its mathematical assumptions, quantization behavior,
 compression characteristics, and retrieval performance. It is a systematic
 empirical study, not a claim of superiority or a full paper reproduction.
+
+![TurboQuant pipeline diagram](docs/assets/diagrams/turboquant-pipeline.svg)
 
 ## Research Objective
 
@@ -17,18 +19,32 @@ Investigate how TurboQuant's rotation, scalar quantization, and calibration
 mechanisms affect distortion, compression, and vector-search performance across
 different data distributions, dimensionalities, and bitrates.
 
+The authoritative scientific conclusions live in
+`results/turboquant_minimal/**/conclusion.md`. Documentation pages summarize and
+curate those result artifacts without replacing them.
+
+## Mathematical Foundations
+
+- Random orthogonal rotation preserves norms and dot products while changing how
+  vector energy is distributed across coordinates.
+- After normalization and rotation, coordinate scale follows the `1/sqrt(d)`
+  law that motivates dimension-aware scalar quantizer ranges.
+- Low-rate performance depends strongly on codebook placement: source-matched
+  non-uniform scalar quantizers allocate more resolution where probability mass
+  is concentrated.
+
 ## What Is Implemented
 
 | Component | Status |
 |-----------|--------|
-| Haar-uniform random rotation (QR + sign correction) | Done |
-| Uniform scalar quantization (fixed-range, optimized-range) | Done |
-| Gaussian Lloyd-Max quantization | Done |
-| Spherical-density (TurboQuant) quantization | Done |
-| Global norm calibration (TurboQuant+) | Done |
-| Bit packing for compact storage | Done |
-| Asymmetric inner-product compact search | Done |
-| Rate-matched PQ/OPQ baselines (FAISS) | Done |
+| Haar-uniform random rotation (QR + sign correction) | Implemented |
+| Uniform scalar quantization (fixed-range, optimized-range) | Implemented |
+| Gaussian Lloyd-Max quantization | Implemented |
+| Spherical-density (TurboQuant) quantization | Implemented |
+| Global norm calibration (TurboQuant+) | Implemented |
+| Bit packing for compact storage | Implemented |
+| Asymmetric inner-product compact search | Implemented |
+| Rate-matched PQ/OPQ baselines (FAISS) | Implemented |
 
 ## Experimental Structure
 
@@ -54,6 +70,36 @@ Five research pillars, 11 controlled experiments:
 - On the evaluated normalized-SIFT cosine/IP benchmark, data-dependent PQ/OPQ
   achieve higher retrieval recall than the current data-oblivious TurboQuant
   implementation at matched bit budgets.
+
+## Representative Evidence
+
+### Rotation corrects a severe sparse-source mismatch
+
+![Phase 5 rotation ablation rate-distortion comparison](docs/assets/figures/phase-05-rotation-rate-distortion.png)
+
+Across the tested `sqrt(d)`-sparse source, the rotated pipeline maintains a
+consistent rate-distortion profile while the unrotated baseline degrades
+rapidly with dimension.
+
+### Quantizer design drives the main low-rate gain
+
+![Phase 4 quantizer rate-distortion comparison](docs/assets/figures/phase-04-rate-distortion.png)
+
+At low bitrates, optimized uniform and Lloyd-Max quantizers materially reduce
+distortion relative to the fixed `+-4/sqrt(d)` uniform baseline; by 8 bits the
+gap largely closes.
+
+### Retrieval remains behind trained PQ and OPQ baselines
+
+![Phase 8 quality-storage tradeoff at 1M scale](docs/assets/figures/phase-08-1m-quality-storage-tradeoff.png)
+
+On the archived normalized-SIFT cosine/IP benchmark, PQ and OPQ achieve higher
+Recall@10 than the current TurboQuant implementation at matched storage points
+for 256 and 512 bits/vector.
+
+Selected files under `docs/assets/figures/` are presentation copies for the
+documentation and README. The authoritative experimental figures remain under
+`results/turboquant_minimal/**/figures/`.
 
 ## Retrieval Benchmark
 
@@ -135,13 +181,33 @@ MIT -- see [LICENSE](LICENSE).
 
 ## References
 
-- [TurboQuant: Online Vector Quantization with Near-Optimal Distortion Rate](https://arxiv.org/abs/2504.19874) (ICLR 2026)
+### Core Paper
+
+- [TurboQuant: Online Vector Quantization with Near-Optimal Distortion Rate](https://arxiv.org/abs/2504.19874)
+
+### Random Rotation and High-Dimensional Geometry
+
 - [Total Variation Approximation of Random Orthogonal Matrices by Gaussian Matrices](https://arxiv.org/pdf/1704.06641)
-- [Restructuring Vector Quantization With The Rotation Trick](https://arxiv.org/pdf/2410.06424)
-- [Lloyd-Max Quantization](https://www.khoury.northeastern.edu/home/gsharp/csg142-fall-2006/Lloyd-Max-Quant.pdf)
-- [The Haar Measure | PennyLane Tutorial ](https://www.youtube.com/watch?v=d4tdGeqcEZs)
+- [Johnson-Lindenstrauss Lemma, Linear and Nonlinear Random Projections, Random Fourier Features, and Random Kitchen Sinks: Tutorial and Survey](https://arxiv.org/abs/2108.04172)
+- [An Introduction to Johnson–Lindenstrauss Transforms](https://arxiv.org/pdf/2103.00564)
 - [The Statistics and Mathematics of High Dimension Low Sample Size Asymptotics](https://www3.stat.sinica.edu.tw/statistica/oldpdf/A26n420.pdf)
-- [What is Residual Vector Quantization?](https://www.assemblyai.com/blog/what-is-residual-vector-quantization)
-- [Is Hierarchical Quantization Essential for Optimal Reconstruction?](https://arxiv.org/pdf/2601.22244)
-- [RaBitQ](https://arxiv.org/abs/2405.12497)
+
+### Classical Quantization Foundations
+
+- [Quantization for Minimum Distortion](https://ieeexplore.ieee.org/iel5/18/22725/01056471.pdf)
+- [Least Squares Quantization in PCM](https://ieeexplore.ieee.org/iel1/18/12145/00556623.pdf)
+- [Quantization (Gray and Neuhoff tutorial overview)](https://infolab.stanford.edu/~jiali/pub/it_trans.pdf)
+- [Fundamentals of Data Compression](https://www-ee.stanford.edu/~gray/fundcom.pdf)
+
+### Vector Search and Compact Retrieval Baselines
+
+- [Product Quantization for Nearest Neighbor Search](https://hal.inria.fr/inria-00514462/)
+- [Optimized Product Quantization for Approximate Nearest Neighbor Search](https://www.cv-foundation.org/openaccess/content_cvpr_2013/html/Ge_Optimized_Product_Quantization_2013_CVPR_paper.html)
+- [Billion-Scale Similarity Search with GPUs](https://arxiv.org/abs/1702.08734)
 - [FAISS](https://github.com/facebookresearch/faiss)
+
+### Related Quantization Context
+
+- [RaBitQ](https://arxiv.org/abs/2405.12497)
+- [Restructuring Vector Quantization With The Rotation Trick](https://arxiv.org/pdf/2410.06424)
+- [Is Hierarchical Quantization Essential for Optimal Reconstruction?](https://arxiv.org/pdf/2601.22244)

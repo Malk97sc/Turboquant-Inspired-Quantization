@@ -29,6 +29,53 @@ full paper reproduction.
   than the current TurboQuant implementation at 256 and 512 bits/vector across
   the archived 20k, 100k, and 1M database scales.
 
+## Representative Evidence
+
+### Figure A -- Quantizer design dominates the low-rate distortion gap
+
+![Phase 4 rate-distortion comparison across uniform, optimized uniform, and Lloyd-Max quantizers.](phase_04_quantizer_comparison_nearest/figures/figure_02_rate_distortion.png)
+
+**What to look at.** The x-axis is nominal compression ratio, and the y-axis
+is MSE on a log scale.
+
+**Observed pattern.** At low rates, the fixed-range uniform baseline sits above
+the optimized-uniform and Lloyd-Max alternatives, while the two Lloyd-Max
+variants nearly overlap.
+
+**Interpretation.** The biggest low-rate reconstruction improvement comes from
+better scalar quantizer design rather than from the specific Gaussian versus
+sample-fitted Lloyd-Max choice.
+
+### Figure B -- Rotation matters when it corrects source mismatch
+
+![Phase 5 rotation ablation rate-distortion comparison for the tested sparse source.](phase_05_rotation_ablation_nearest/figures/figure_04_rate_distortion_comparison.png)
+
+**What to look at.** Each panel fixes a dimension. The x-axis is compression
+ratio, and the y-axis is MSE on a log scale for rotated and unrotated sparse
+pipelines.
+
+**Observed pattern.** The rotated curves remain far below the unrotated curves,
+and the gap grows with dimension.
+
+**Interpretation.** For the tested sparse source and fixed quantizer range,
+rotation is a large practical effect because it redistributes energy into a
+better-matched coordinate distribution.
+
+### Figure C -- Retrieval recall favors the trained PQ or OPQ baselines
+
+![Phase 8 recall versus resident footprint at 1M scale.](phase_08_faiss_rate_matched/phase08_sift_large_1m_20260804/figures/figure_04_quality_storage_tradeoff.png)
+
+**What to look at.** The x-axis is resident index size in MiB, and the y-axis
+is Recall@10. Error bars show uncertainty across archived seeds.
+
+**Observed pattern.** At matched storage points, PQ and OPQ occupy roughly the
+magnitude of footprint while reaching higher recall than TurboQuant at 256 and
+512 bits/vector.
+
+**Interpretation.** The current data-oblivious TurboQuant implementation does
+not outperform the trained FAISS baselines on the normalized-SIFT cosine/IP
+retrieval benchmark archived in this repository.
+
 ## What the Program Establishes
 
 Collectively, the experiments support a consistent current research story:

@@ -45,39 +45,77 @@ to within 0.4% at d=128, improving to 0.02% at d=3072.
 
 ## Figure guide
 
-### Figure 1: Dimension vs distortion (figure_01_dimension_vs_distortion.png)
+### Figure 1 -- Dimension versus distortion
 
-Cosine similarity (top panel) is approximately constant near 0.9884 across
-all dimensions. MSE (bottom panel) decreases approximately as 1/d. Here MSE
-is the squared L2 error divided by d; the roughly constant cosine and relative
-L2 error imply a roughly constant vector-level error whose per-coordinate
-average therefore scales as 1/d. Absolute per-coordinate squared error is not
-constant.
+![Cosine similarity and MSE versus dimension at fixed 4-bit rate.](figures/figure_01_dimension_vs_distortion.png)
 
-The important observation is the flat cosine curve: normalized vector
-similarity is dimension-invariant under this quantization scheme.
+**What to look at.** The top panel plots mean cosine similarity against
+dimension with error bars. The bottom panel plots mean MSE against dimension.
 
-### Figure 2: Dimension vs Gaussianity (figure_02_dimension_vs_gaussianity.png)
+**Observed pattern.** Cosine similarity stays nearly flat around `0.9884`
+across the full 128 to 3072 dimension sweep. MSE decreases steadily as
+dimension increases.
 
-Plots empirical per-vector coordinate standard deviation against 1/sqrt(d) on
-logarithmic axes. The curves closely overlap. Because every input is normalized
-and rotation preserves norm, the 1/d coordinate second moment is largely an
-algebraic consequence of the protocol rather than an independent Gaussianity
-test.
+**Interpretation.** Relative reconstruction quality is approximately
+dimension-invariant for this normalized-Gaussian 4-bit setup, while the
+reported per-coordinate MSE falls because the same vector-level error is being
+averaged over more coordinates.
 
-### Figure 3: Dimension vs utilization (figure_03_dimension_vs_utilization.png)
+**Caveat.** The declining MSE should not be interpreted as a separate gain in
+vector-level fidelity.
 
-Code utilization improves with dimension: from 65% at d=128 to 89% at
-d=3072. At higher dimensions the rotated coordinates span the quantization
-range more completely because the Gaussian distribution has more samples to
-populate each bin region.
+### Figure 2 -- Dimension versus Gaussianity scale
 
-### Figure 4: Gaussianity moments (figure_04_gaussianity_moments.png)
+![Empirical coordinate standard deviation versus the theoretical 1/sqrt(d) scale.](figures/figure_02_dimension_vs_gaussianity.png)
 
-Detailed per-vector moment analysis: mean remains centered near zero,
-standard deviation follows the theoretical scale closely, and skewness and
-excess kurtosis are near zero. Excess kurtosis shows an overall movement
-toward zero with a non-monotonic step between d=768 and d=1024.
+**What to look at.** The x-axis is dimension, and the y-axis is coordinate
+standard deviation on log-scaled axes. The two curves compare the empirical
+rotated-coordinate standard deviation with the theoretical `1/sqrt(d)` value.
+
+**Observed pattern.** The empirical and theoretical curves lie almost exactly on
+top of each other across the full sweep.
+
+**Interpretation.** The implementation preserves the expected dimension-scaled
+coordinate variance after normalization and rotation.
+
+**Caveat.** Agreement in second-moment scale is largely enforced by the
+normalize-then-rotate protocol and is not by itself a full Gaussianity test.
+
+### Figure 3 -- Dimension versus utilization
+
+![Mean code utilization versus dimension.](figures/figure_03_dimension_vs_utilization.png)
+
+**What to look at.** The x-axis is dimension, and the y-axis is mean per-vector
+code utilization with error bars.
+
+**Observed pattern.** Utilization rises from about `0.65` at `d=128` to about
+`0.89` at `d=3072`.
+
+**Interpretation.** Larger vectors provide more coordinate samples from the same
+marginal distribution, so more of the uniform codebook is touched within a
+single vector.
+
+**Caveat.** This occupancy result is specific to the fixed-range 4-bit uniform
+quantizer and need not transfer to non-uniform quantizers.
+
+### Figure 4 -- Higher-order Gaussianity moments
+
+![Skewness and excess kurtosis versus dimension.](figures/figure_04_gaussianity_moments.png)
+
+**What to look at.** The upper panel plots skewness against dimension, and the
+lower panel plots excess kurtosis against dimension. The dashed horizontal line
+marks zero for each moment.
+
+**Observed pattern.** Skewness stays close to zero throughout. Excess kurtosis
+moves overall toward zero as dimension grows, but the finite-sample sequence is
+not perfectly monotonic.
+
+**Interpretation.** Higher-order diagnostics are broadly consistent with
+increasingly Gaussian-looking coordinate marginals at larger dimensions.
+
+**Caveat.** The error bars remain wide at lower dimensions, so the figure
+supports qualitative compatibility with the theory rather than a formal
+convergence claim.
 
 ## Interpretation
 

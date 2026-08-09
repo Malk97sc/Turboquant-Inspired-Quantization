@@ -66,6 +66,32 @@ dimensions.
 - Phase 5c provides descriptive diagnostics, not a formal equivalence test
   between sparse and Gaussian rotated coordinates.
 
+## Representative Figures
+
+### Phase 5a -- Gaussianity scale
+
+![Phase 5a empirical versus theoretical standard deviation](../assets/figures/phase-05-gaussianity-empirical-vs-theoretical-std.png)
+
+This figure checks the `1/sqrt(d)` scale law directly. The overlap between
+empirical and theoretical standard deviation supports the dimension-scaled
+quantizer design used elsewhere in the repository.
+
+### Phase 5b -- Rotation ablation
+
+![Phase 5b rate-distortion comparison](../assets/figures/phase-05-rotation-rate-distortion.png)
+
+The rotated sparse pipeline remains far below the unrotated one in MSE across
+all dimensions. This is the clearest visual evidence that rotation matters when
+it corrects a strong source-quantizer mismatch.
+
+### Phase 5c -- Code-use efficiency
+
+![Phase 5c quantization efficiency](../assets/figures/phase-05-codebook-quantization-efficiency.png)
+
+The code-distribution diagnostics show why raw occupancy can be misleading.
+Rotation increases effective use of the available alphabet for the sparse
+source, bringing it closer to the Gaussian reference.
+
 ## Artifacts
 
 - Gaussianity: `results/turboquant_minimal/phase_05_gaussianity_analysis/`

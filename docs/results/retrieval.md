@@ -14,6 +14,8 @@ scales (20k, 100k, 1M vectors).
 | 256 | 0.616 | 0.568 | 0.364 |
 | 512 | 0.817 | 0.831 | 0.684 |
 
+![Phase 8 recall at 20k scale](../assets/figures/phase-08-20k-recall.png)
+
 ### Recall@10 (1M vectors, 3 seeds)
 
 | Bits/vector | PQ | OPQ | TurboQuant |
@@ -22,6 +24,8 @@ scales (20k, 100k, 1M vectors).
 | 256 | 0.401 | 0.343 | 0.163 |
 | 512 | 0.696 | 0.706 | 0.486 |
 
+![Phase 8 recall at 1M scale](../assets/figures/phase-08-1m-recall.png)
+
 ### Quantizer Setup or Training (1M scale)
 
 | Method | Training |
@@ -29,6 +33,8 @@ scales (20k, 100k, 1M vectors).
 | TurboQuant setup | <0.01--0.03 s |
 | PQ training | 5.35--9.14 s |
 | OPQ training | 76.18--149.33 s |
+
+![Phase 8 search latency at 100k scale](../assets/figures/phase-08-100k-search-latency.png)
 
 ### Search Latency
 
@@ -44,6 +50,8 @@ Reported resident index footprints are effectively equal across methods at
 matched nominal bit budgets. This metric is index storage, not whole-process
 RSS. TurboQuant's packed representation achieves the expected payload at
 alignment-compatible dimensions.
+
+![Phase 8 recall versus resident footprint at 1M scale](../assets/figures/phase-08-1m-quality-storage-tradeoff.png)
 
 ## Interpretation
 

@@ -5,6 +5,15 @@
 After rotation, each coordinate is quantized independently using a scalar quantizer.
 The choice of quantizer determines the distortion-rate trade-off.
 
+## Quantization Intuition
+
+![Conceptual sketch of vector-to-codebook scalar quantization](../assets/figures/concept-quantizer-codebook.jpeg)
+
+This sketch is a conceptual aid. A high-dimensional vector is presented to a
+quantizer, which maps each coordinate to one entry in a discrete scalar
+codebook. The repository's experiments then compare how different codebook
+designs change distortion at fixed bit budgets.
+
 ## Uniform Quantization
 
 A uniform quantizer maps each coordinate to one of $L = 2^b$ evenly spaced
@@ -41,6 +50,24 @@ The full TurboQuant quantizer uses the spherical-density model with the pipeline
 $$z \to Q_{\text{spherical}}(z) \to \hat{z} \to R^T \hat{z}$$
 
 With optional global norm calibration (TurboQuant+).
+
+## Why Level Placement Matters
+
+![Phase 4 reconstruction levels at 4 bits](../assets/figures/phase-04-reconstruction-levels.png)
+
+The x-axis is code index and the y-axis is the decoded reconstruction value.
+Uniform quantizers spread levels evenly, while Lloyd-Max pulls more levels
+toward the origin where the Gaussian mass is concentrated. That is the
+mechanism behind the low-rate distortion gap.
+
+## Empirical Rate-Distortion Comparison
+
+![Phase 4 quantizer rate-distortion comparison](../assets/figures/phase-04-rate-distortion.png)
+
+At 2 to 4 bits, the fixed-range uniform baseline sits clearly above the
+optimized-uniform and Lloyd-Max alternatives. By 8 bits the curves nearly
+coincide, showing that the value of non-uniform design is strongest at low
+rates.
 
 ## Experimental Comparison
 

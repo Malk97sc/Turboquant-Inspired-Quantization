@@ -57,6 +57,31 @@ behavior.
 - The 1M run uses only 200 queries and three seeds, so small ranking reversals
   should be interpreted cautiously.
 
+## Representative Figures
+
+### 20k validation scale
+
+![Phase 8 recall at 20k scale](../assets/figures/phase-08-20k-recall.png)
+
+At the smallest archived scale, the recall gap is already visible at 256 and
+512 bits/vector.
+
+### 100k intermediate scale
+
+![Phase 8 search latency at 100k scale](../assets/figures/phase-08-100k-search-latency.png)
+
+The latency figure makes the implementation story explicit: the current
+TurboQuant search is a correctness-oriented reference path rather than a
+matched optimized kernel.
+
+### 1M large scale
+
+![Phase 8 recall versus resident footprint at 1M scale](../assets/figures/phase-08-1m-quality-storage-tradeoff.png)
+
+At the largest archived scale, PQ and OPQ occupy the same storage regime while
+reaching higher Recall@10 than the current TurboQuant implementation at the
+matched 256 and 512 bit operating points.
+
 ## Artifacts
 
 `results/turboquant_minimal/phase_08_faiss_rate_matched/`

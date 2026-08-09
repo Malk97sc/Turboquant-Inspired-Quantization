@@ -44,6 +44,15 @@ over aligned and deliberately misaligned dimensions.
 - Reconstruction quality is unaffected by design and is therefore not a target
   metric here.
 
+## Representative Figure
+
+![Phase 6 compression ratio versus dimension](../assets/figures/phase-06-compression-ratio.png)
+
+The x-axis is dimension and the y-axis is compression ratio versus `uint8`
+storage. At aligned dimensions, 2-bit and 4-bit packing hit the expected `4x`
+and `2x` savings almost exactly; the small deviations at unaligned sizes are
+padding effects rather than packing errors.
+
 ## Artifacts
 
 `results/turboquant_minimal/phase_06_bit_packing/`

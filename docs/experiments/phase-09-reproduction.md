@@ -56,6 +56,23 @@ dimensions; real SIFT is evaluated at its native 128 dimensions.
 - The large sparse rotation gains are specific to the tested sparse generator
   and implemented quantizer family.
 
+## Representative Figures
+
+### Real SIFT normalized MSE
+
+![Phase 9 normalized MSE for real SIFT](../assets/figures/phase-09-real-sift-normalized-mse.png)
+
+This figure shows the main component hierarchy on the real-vector condition:
+moving away from rotated uniform is the large low-rate improvement, while the
+rotated Gaussian and rotated spherical codebooks remain extremely close.
+
+### Sparse-source code entropy
+
+![Phase 9 code entropy for the sparse 768-dimensional condition](../assets/figures/phase-09-sparse-768d-code-entropy.png)
+
+The entropy panel complements the MSE view by showing how strongly rotation
+changes the effective use of the scalar alphabet for sparse vectors.
+
 ## Artifacts
 
 `results/turboquant_minimal/phase_09_component_reproduction/`

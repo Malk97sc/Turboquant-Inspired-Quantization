@@ -11,6 +11,8 @@ that determine its behavior.
 The project is **not** a claim of TurboQuant superiority or a full paper reproduction.
 It is a systematic empirical study: implement, validate, ablate, benchmark, and explain.
 
+![TurboQuant pipeline diagram](assets/diagrams/turboquant-pipeline.svg)
+
 ## Research Objective
 
 Build a from scratch, reproducible implementation of TurboQuant and experimentally
@@ -43,6 +45,31 @@ provide advantages or disadvantages relative to established data-dependent basel
 | 99 tests, strict mypy, ruff | Passing |
 
 ---
+
+## Representative Evidence
+
+### Rotation matters when it changes the coordinate distribution
+
+![Phase 5 rotation ablation rate-distortion comparison](assets/figures/phase-05-rotation-rate-distortion.png)
+
+For the tested sparse source, random rotation converts a poorly matched
+fixed-range scalar quantizer into a well-behaved rate-distortion pipeline.
+
+### Most of the low-rate gain is quantizer choice, not TurboQuant-specific weighting
+
+![Phase 4 quantizer rate-distortion comparison](assets/figures/phase-04-rate-distortion.png)
+
+Optimized uniform and Lloyd-Max quantizers close most of the gap to the fixed
+uniform baseline at 2 to 4 bits, while the Gaussian and learned Lloyd-Max
+variants remain numerically close.
+
+### Retrieval evidence remains benchmark-specific
+
+![Phase 8 recall versus resident footprint at 1M scale](assets/figures/phase-08-1m-quality-storage-tradeoff.png)
+
+These results are archived normalized-SIFT cosine/IP measurements, not
+canonical SIFT1M L2 benchmarks, and they show PQ or OPQ ahead at the matched
+256 and 512 bit operating points.
 
 ## Quick Start
 

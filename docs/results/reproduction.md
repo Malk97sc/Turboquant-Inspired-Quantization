@@ -37,12 +37,16 @@
 | 4 | 0.0103 | 0.0237 | 2.3x |
 | 8 | 0.00011 | 0.00011 | 1.0x |
 
+![Phase 9 normalized MSE on real SIFT](../assets/figures/phase-09-real-sift-normalized-mse.png)
+
 ### Agreement Across Sources
 
 After rotation, Gaussian, sparse, and SIFT sources show numerically close
 Gaussian-versus-spherical codebook results on average, with finite individual
 differences. Phase 9 does not establish distributional equivalence or
 generalization beyond these sources.
+
+![Phase 9 sparse-source code entropy at 768 dimensions](../assets/figures/phase-09-sparse-768d-code-entropy.png)
 
 ## Scope
 

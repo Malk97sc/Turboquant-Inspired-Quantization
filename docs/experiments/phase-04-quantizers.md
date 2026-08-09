@@ -46,6 +46,15 @@ quantizer design and bit budget.
   uniform or non-uniform design.
 - The experiment measures reconstruction only, not downstream retrieval.
 
+## Representative Figure
+
+![Phase 4 rate-distortion tradeoff](../assets/figures/phase-04-rate-distortion.png)
+
+The horizontal axis is nominal compression ratio and the vertical axis is MSE on
+a log scale. The optimized-uniform and Lloyd-Max curves close most of the gap to
+the fixed-range uniform baseline at 2 to 4 bits, while the learned and
+Gaussian-density Lloyd-Max variants remain nearly identical.
+
 ## Artifacts
 
 `results/turboquant_minimal/phase_04_quantizer_comparison_nearest/`

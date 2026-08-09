@@ -47,6 +47,14 @@ similarity, relative L2 error, and mean per-vector code utilization.
   logical payloads.
 - The experiment evaluates only the fixed-range uniform quantizer.
 
+## Representative Figure
+
+![Phase 2 reconstruction and distortion trends](../assets/figures/phase-02-reconstruction-trends.png)
+
+Bitwidth is on the x-axis in all three panels. Cosine similarity rises
+monotonically while MSE and relative L2 error fall smoothly, making this the
+baseline rate-distortion curve used by later quantizer-comparison phases.
+
 ## Artifacts
 
 `results/turboquant_minimal/phase_02_bitwidth_study_nearest/`

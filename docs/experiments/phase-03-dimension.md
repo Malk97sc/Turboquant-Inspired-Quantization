@@ -48,6 +48,15 @@ empirical-versus-theoretical standard deviation.
 - The coordinate diagnostics are descriptive and do not establish formal
   Gaussianity.
 
+## Representative Figure
+
+![Phase 3 dimension versus distortion](../assets/figures/phase-03-dimension-distortion.png)
+
+The top panel shows cosine similarity staying nearly flat near `0.9884` across
+dimensions 128 to 3072, while the lower panel shows per-coordinate MSE falling
+with dimension. That combination is why this phase is interpreted as a scaling
+and normalization result rather than a pure accuracy gain.
+
 ## Artifacts
 
 `results/turboquant_minimal/phase_03_dimension_scaling_nearest/`

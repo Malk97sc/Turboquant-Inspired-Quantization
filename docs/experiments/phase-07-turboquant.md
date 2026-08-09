@@ -50,6 +50,15 @@ calibration choices.
 - Close numerical behavior does not by itself establish algorithmic
   equivalence.
 
+## Representative Figure
+
+![Phase 7 MSE gain over the uniform baseline](../assets/figures/phase-07-mse-gain.png)
+
+The y-axis is `uniform MSE / method MSE`, so larger values mean larger
+improvement over the fixed-range baseline. The main gain is the move to any of
+the three non-uniform methods at low rate; the differences among Lloyd-Max,
+TurboQuant, and TurboQuant+ are visually negligible at this scale.
+
 ## Artifacts
 
 `results/turboquant_minimal/phase_07_turboquant_reproduction_nearest/`

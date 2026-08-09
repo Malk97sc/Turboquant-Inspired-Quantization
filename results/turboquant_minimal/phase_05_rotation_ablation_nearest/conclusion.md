@@ -71,29 +71,65 @@ rotation, cosine degrades substantially as dimension increases.
 
 ## Figure guide
 
-### Figure 1: Bitwidth vs MSE (figure_01_bitwidth_vs_mse.png)
+### Figure 1 -- Bitwidth versus MSE
 
-MSE vs bitwidth for both methods at each dimension. The no-rotation curves
-are nearly flat: adding bits provides almost no benefit for sparse vectors
-without rotation. The rotation curves follow the expected exponential decay.
+![MSE versus bitwidth with and without rotation across dimensions.](figures/figure_01_bitwidth_vs_mse.png)
 
-### Figure 2: Bitwidth vs cosine similarity (figure_02_bitwidth_vs_cosine_similarity.png)
+**What to look at.** Each panel fixes one dimension. The x-axis is bitwidth,
+and the y-axis is MSE on a log scale for the rotated and unrotated pipelines.
 
-Cosine similarity vs bitwidth. Without rotation, cosine plateaus far below
-1.0 even at 8 bits. With rotation, cosine approaches 1.0 as bitwidth
-increases, matching the Gaussian baseline behavior.
+**Observed pattern.** The rotated curves drop steeply as bitwidth increases.
+The unrotated curves flatten early and remain orders of magnitude higher,
+especially at larger dimensions.
 
-### Figure 3: Bitwidth vs relative L2 error (figure_03_bitwidth_vs_relative_l2_error.png)
+**Interpretation.** For this sparse source and fixed quantizer range, adding
+bits is useful only after rotation has redistributed the coordinate energy into
+a better-matched marginal distribution.
 
-Relative L2 error vs bitwidth. Without rotation, error remains high at all
-bitwidths and even increases slightly with dimension. With rotation, error
-decays exponentially with bitwidth.
+### Figure 2 -- Bitwidth versus cosine similarity
 
-### Figure 4: Rate-distortion comparison (figure_04_rate_distortion_comparison.png)
+![Cosine similarity versus bitwidth with and without rotation across dimensions.](figures/figure_02_bitwidth_vs_cosine_similarity.png)
 
-Side-by-side comparison of the rate-distortion curves. The rotation curves
-all overlap; the no-rotation curves separate by dimension and degrade with
-increasing dimension.
+**What to look at.** Each panel fixes one dimension. The x-axis is bitwidth,
+and the y-axis is cosine similarity.
+
+**Observed pattern.** The rotated curves move quickly toward `1.0` as rate
+increases. The unrotated curves improve at first but plateau well below the
+rotated performance, with the plateau worsening at higher dimensions.
+
+**Interpretation.** Rotation is not merely changing the scale of the error; it
+is materially improving directional reconstruction for the tested sparse source.
+
+### Figure 3 -- Bitwidth versus relative L2 error
+
+![Relative L2 error versus bitwidth with and without rotation across dimensions.](figures/figure_03_bitwidth_vs_relative_l2_error.png)
+
+**What to look at.** The x-axis is bitwidth, and the y-axis is relative L2
+error for each dimension-specific panel.
+
+**Observed pattern.** Rotated error decays strongly with rate, while unrotated
+error stays comparatively high and can worsen with dimension.
+
+**Interpretation.** The sparse-source failure mode without rotation is visible
+across multiple error metrics, not only MSE.
+
+### Figure 4 -- Rate-distortion comparison
+
+![Rate-distortion curves with and without rotation across dimensions.](figures/figure_04_rate_distortion_comparison.png)
+
+**What to look at.** Each panel fixes a dimension. The x-axis is compression
+ratio, and the y-axis is MSE on a log scale.
+
+**Observed pattern.** The rotated curves across dimensions occupy a similar
+band, while the unrotated curves drift upward and separate more strongly as
+dimension increases.
+
+**Interpretation.** Rotation restores a common, well-behaved rate-distortion
+profile across the tested sparse dimensions. Without rotation, the same scalar
+quantizer becomes increasingly mismatched as sparsity grows with dimension.
+
+**Caveat.** These differences are specific to the tested `sqrt(d)`-sparse
+generator and the fixed `+-4/sqrt(d)` quantizer range.
 
 ## Interpretation
 

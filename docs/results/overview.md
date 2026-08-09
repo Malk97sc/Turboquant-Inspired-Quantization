@@ -11,6 +11,20 @@ The project's experimental results are organized into a hierarchy:
 Single source of truth for experiment conclusions:
 `results/turboquant_minimal/**/conclusion.md`
 
+Selected documentation figures under `docs/assets/figures/` are presentation
+copies for the MkDocs site only. Their authoritative source remains the
+corresponding artifact under `results/turboquant_minimal/**/figures/`.
+
+## Representative Evidence
+
+![Quantization rate-distortion evidence](../assets/figures/phase-04-rate-distortion.png)
+
+![Physical compression evidence](../assets/figures/phase-06-compression-ratio.png)
+
+![Retrieval tradeoff evidence at 1M scale](../assets/figures/phase-08-1m-quality-storage-tradeoff.png)
+
+![Component-level reproduction evidence on real SIFT](../assets/figures/phase-09-real-sift-normalized-mse.png)
+
 ## Result Categories
 
 ### Quantization

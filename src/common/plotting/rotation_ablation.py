@@ -37,7 +37,7 @@ def create_rotation_ablation_figures(
 
 def _dimension_axes(title: str) -> tuple[Figure, NDArray[Any]]:
     fig, axes = plt.subplots(2, 3, figsize=(15, 8.5), sharex=True)
-    fig.suptitle(title, fontweight="bold")
+    fig.suptitle(title, fontweight="bold", y=0.965)
     return fig, axes.flatten()
 
 
@@ -72,8 +72,15 @@ def _finish_dimension_figure(
         ax.axis("off")
 
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=2, frameon=False)
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.legend(
+        handles,
+        labels,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.93),
+        ncol=2,
+        frameon=False,
+    )
+    fig.tight_layout(rect=(0, 0, 1, 0.88))
     fig.savefig(str(figures_dir / filename))
     plt.close(fig)
 

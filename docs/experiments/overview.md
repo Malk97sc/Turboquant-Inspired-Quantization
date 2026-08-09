@@ -35,6 +35,26 @@ produce conceptual Phases 6--9.
 - [Phase 8 -- Retrieval Evaluation](phase-08-retrieval.md)
 - [Phase 9 -- Component Reproduction](phase-09-reproduction.md)
 
+## Representative Visuals
+
+![Phase 4 quantizer rate-distortion comparison](../assets/figures/phase-04-rate-distortion.png)
+
+The quantization experiments isolate the main low-rate effect: better scalar
+quantizer design materially improves distortion relative to the fixed uniform
+baseline.
+
+![Phase 6 compression ratio versus dimension](../assets/figures/phase-06-compression-ratio.png)
+
+The systems experiments then track which logical rate reductions survive
+physical storage. Packing is the bridge from bits-per-dimension claims to actual
+bytes.
+
+![Phase 8 quality-storage tradeoff at 1M scale](../assets/figures/phase-08-1m-quality-storage-tradeoff.png)
+
+The retrieval experiment closes the loop by testing whether compact codes
+remain competitive once recall, latency, and resident footprint are measured
+jointly.
+
 ## Running
 
 ```bash

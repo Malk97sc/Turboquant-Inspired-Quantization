@@ -69,34 +69,70 @@ source model; sample fitting provides no lower mean MSE in this experiment.
 
 ## Figure guide
 
-### Figure 1: Reconstruction metrics (figure_01_reconstruction_metrics.png)
+### Figure 1 -- Reconstruction metrics
 
-Three panels: cosine similarity, MSE, and relative L2 error vs bitwidth.
-At 2--4 bits, the Lloyd-Max and optimized-uniform curves visibly separate
-from the fixed-range uniform curve. At 8 bits their MSE values lie within
-approximately 1.5%; the experiment does not isolate why this gap narrows.
+![Cosine similarity and MSE versus bitwidth for four quantizer designs.](figures/figure_01_reconstruction_metrics.png)
 
-### Figure 2: Rate-distortion (figure_02_rate_distortion.png)
+**What to look at.** The left panel plots cosine similarity against bitwidth,
+and the right panel plots MSE against bitwidth on a log scale.
 
-Log-scale MSE vs nominal compression ratio, with the horizontal axis decreasing
-from 16x at 2 bits to 4x at 8 bits. The fixed-range uniform curve sits above
-the others at low rates. The optimized-uniform curve sits between uniform and
-Lloyd-Max at 3--4 bits, showing that range optimization alone captures a
-measured fraction of the benefit.
+**Observed pattern.** At 2 to 4 bits, the fixed-range uniform curve is clearly
+worse than the other three methods. The optimized-uniform and two Lloyd-Max
+curves cluster much closer together, and by 8 bits all curves nearly meet.
 
-### Figure 3: Code utilization (figure_03_code_utilization.png)
+**Interpretation.** Most of the low-rate gain comes from improving the scalar
+quantizer design relative to the fixed-range baseline, while the advantage
+shrinks as the rate increases.
 
-Code utilization vs bitwidth for each method. At 2--4 bits, Lloyd-Max and
-optimized-uniform use all available levels. At 5+ bits, utilization declines
-for all methods as the number of levels exceeds the effective support of the
-Gaussian distribution in the fixed sample.
+### Figure 2 -- Rate-distortion tradeoff
 
-### Figure 4: Reconstruction levels (figure_04_reconstruction_levels.png)
+![MSE versus nominal compression ratio for the compared quantizers.](figures/figure_02_rate_distortion.png)
 
-Shows the actual reconstruction level placement for each quantizer type at
-4 bits. The Gaussian Lloyd-Max levels cluster toward the center where
-probability mass is highest, while the uniform levels are evenly spaced
-across the clipping range.
+**What to look at.** The x-axis is nominal compression ratio relative to FP32,
+and the y-axis is MSE on a log scale.
+
+**Observed pattern.** The fixed-range uniform method remains above the other
+curves at low rates. The optimized-uniform curve closes much of the gap, and
+the Gaussian and learned Lloyd-Max curves nearly overlap.
+
+**Interpretation.** Better range placement alone captures a large fraction of
+the low-rate benefit, while source-matched non-uniform level placement adds a
+smaller residual improvement in this Gaussian regime.
+
+**Caveat.** The comparison is against the repository's fixed `+-4/sqrt(d)`
+uniform baseline rather than every possible uniform design.
+
+### Figure 3 -- Code utilization
+
+![Mean code utilization versus bitwidth for each quantizer.](figures/figure_03_code_utilization.png)
+
+**What to look at.** The x-axis is bitwidth, and the y-axis is mean per-vector
+code utilization with error bars for each quantizer.
+
+**Observed pattern.** At 2 to 4 bits, the non-uniform and optimized-uniform
+methods use nearly all available levels, while the fixed-range uniform baseline
+already drops below full occupancy by 3 bits. Utilization declines for all
+methods at higher bitwidths.
+
+**Interpretation.** The low-rate gain is accompanied by more effective use of
+the available scalar alphabet. At high bitwidth, all methods devote some levels
+to rarely visited tails.
+
+### Figure 4 -- Reconstruction levels at 4 bits
+
+![Reconstruction levels for uniform, optimized-uniform, and Lloyd-Max quantizers at 4 bits.](figures/figure_04_reconstruction_levels.png)
+
+**What to look at.** The x-axis is code index, and the y-axis is the
+reconstruction level assigned to that code.
+
+**Observed pattern.** The fixed-range uniform levels are evenly spaced across a
+wider interval. The optimized-uniform levels remain evenly spaced but on a
+tighter range, while both Lloyd-Max variants place levels more densely near the
+origin where the Gaussian mass is highest.
+
+**Interpretation.** The figure makes the mechanism visible: non-uniform and
+range-optimized quantizers spend more resolution where the source actually
+lives, which explains their lower low-rate distortion.
 
 ## Interpretation
 

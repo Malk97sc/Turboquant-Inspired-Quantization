@@ -40,23 +40,62 @@ Across 10 independent trials with different random seeds:
 
 ## Figure guide
 
-### Figure 1: Reconstruction quality (figure_01_reconstruction_quality.png)
+### Figure 1 -- Reconstruction quality
 
-Shows histograms of cosine similarity and MSE across the 10 trials. The observed
-ranges are narrow, but multiple trials lie more than one sample standard
-deviation from the corresponding mean.
+![Reconstruction quality across 10 combined input-and-rotation trials.](figures/figure_01_reconstruction_quality.png)
 
-### Figure 2: Code utilization (figure_02_code_utilization.png)
+**What to look at.** The left histogram plots cosine similarity on the x-axis
+and trial count on the y-axis. The right histogram plots mean squared error on
+the x-axis and trial count on the y-axis.
 
-Shows the number of unique quantization codes produced by each trial. Values
-range from 11 to 14 out of 16 possible levels. Every trial uses a majority of
-the available codebook.
+**Observed pattern.** Both distributions are tightly concentrated. Cosine
+values occupy a narrow band near `0.988`, and MSE values stay in a narrow band
+around `4.6e-05`, with no obvious heavy-tail or multimodal structure.
 
-### Figure 3: Utilization vs quality (figure_03_utilization_vs_quality.png)
+**Interpretation.** At this single 512d, 4-bit operating point, the combined
+effect of changing both the input vector and the rotation seed is small in the
+measured reconstruction metrics.
 
-Plots reconstruction quality against code utilization. No systematic
-relationship is visible: the pipeline produces consistent quality regardless
-of small variations in code usage.
+**Caveat.** The figure summarizes only 10 trials and does not separate
+input-draw variation from rotation-seed variation.
+
+### Figure 2 -- Code utilization
+
+![Unique reconstruction levels used in each trial.](figures/figure_02_code_utilization.png)
+
+**What to look at.** The x-axis indexes the 10 trials, and the y-axis reports
+how many of the 16 available scalar reconstruction levels appear within that
+trial.
+
+**Observed pattern.** Every trial uses between 11 and 14 levels. No trial
+collapses to a very small subset of the codebook, and no trial reaches full
+16-level occupancy.
+
+**Interpretation.** The fixed-range uniform quantizer uses most of the
+available codebook on rotated Gaussian coordinates, but finite-sample tails are
+not large enough to populate every extreme bin in every trial.
+
+**Caveat.** This is per-trial occupancy, not dataset-wide occupancy aggregated
+across many vectors.
+
+### Figure 3 -- Utilization versus quality
+
+![Reconstruction quality versus code utilization across trials.](figures/figure_03_utilization_vs_quality.png)
+
+**What to look at.** The horizontal axis shows the number of unique levels used
+in a trial, and the vertical axes report the associated reconstruction-quality
+metrics for that trial.
+
+**Observed pattern.** Trials with 11, 12, 13, or 14 active levels all achieve
+very similar cosine similarity and MSE. The scatter does not show a visible
+monotonic trend.
+
+**Interpretation.** Small occupancy differences within this range are not the
+main driver of reconstruction quality at this operating point.
+
+**Caveat.** Absence of a visible trend in 10 trials should not be interpreted
+as proof that utilization can never matter under other rates, dimensions, or
+sources.
 
 ## Interpretation
 

@@ -16,6 +16,12 @@
 - Reconstruction quality is dimension-invariant: cosine near 0.9884 from
   d=128 to d=3072 at 4 bits (Phase 3).
 
+![Phase 3 empirical versus theoretical coordinate scale](../assets/figures/phase-03-dimension-gaussianity.png)
+
+This figure is the cleanest scale check behind the Gaussianity claims. The
+empirical rotated-coordinate standard deviation closely follows the theoretical
+`1/sqrt(d)` curve across the archived dimension sweep.
+
 ## Quantizer Comparison
 
 - Source-matched non-uniform quantization (Lloyd-Max, spherical-density)
@@ -32,6 +38,12 @@
 - The 5-bit condition has cosine 0.9972 and a nominal 6.4x logical payload
   reduction versus FP32; no application-independent optimum was tested.
 
+![Phase 4 quantizer rate-distortion tradeoff](../assets/figures/phase-04-rate-distortion.png)
+
+The fixed-range uniform baseline is visibly separated from the optimized and
+non-uniform alternatives at low rate. By 8 bits the curves nearly merge, which
+is why the project interprets quantizer design as a low-rate effect first.
+
 ## Codebook Behavior
 
 - Rotation increases sparse-source entropy 12.2x at 4 bits and makes the
@@ -40,6 +52,12 @@
   unrotated sparse vectors (Phase 5c).
 - Without rotation, adding bits to sparse sources is largely wasted: at
   d=1536, 8 bits, unrotated MSE is 3624x larger than rotated (Phase 5b).
+
+![Phase 5 rotation ablation rate-distortion comparison](../assets/figures/phase-05-rotation-rate-distortion.png)
+
+The rotation ablation makes the source-mismatch story visible: for the tested
+sparse generator, the rotated curves share a common low-distortion band while
+the unrotated curves separate sharply upward with dimension.
 
 ## Calibration
 
@@ -58,6 +76,14 @@ scalar quantization are much larger than differences between the tested
 spherical-density and Gaussian codebooks. The spherical-density and calibration
 variants provide no material mean-MSE advantage in these evaluation regimes;
 this is not a universal equivalence or optimality result.
+
+![Phase 7 MSE gain over the uniform baseline](../assets/figures/phase-07-mse-gain.png)
+
+![Phase 9 normalized MSE on real SIFT](../assets/figures/phase-09-real-sift-normalized-mse.png)
+
+Phase 7 shows that the main aggregate gain comes from leaving the uniform
+baseline, while Phase 9 confirms the same ordering on a real-vector SIFT
+condition and keeps the spherical-versus-Gaussian codebook gap visually small.
 
 See individual experiment pages and their detailed conclusion reports for
 full evidence.

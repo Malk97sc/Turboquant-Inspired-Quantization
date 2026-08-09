@@ -44,6 +44,15 @@ input-and-rotation variation check rather than a pure seed-isolation study.
 - The result does not justify general single-seed uncertainty claims for later
   phases.
 
+## Representative Figure
+
+![Phase 1 reconstruction quality histogram](../assets/figures/phase-01-reconstruction-quality.png)
+
+The left histogram shows cosine similarity and the right histogram shows MSE
+across the 10 archived trials. Both distributions are narrow, which supports
+local stability at this operating point without isolating the rotation seed as a
+separate causal factor.
+
 ## Artifacts
 
 `results/turboquant_minimal/phase_01_rotation_analysis_nearest_512d_4b/`

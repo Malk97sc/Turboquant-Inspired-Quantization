@@ -44,33 +44,73 @@ numerical-precision floor.
 
 ## Figure guide
 
-### Figure 1: Reconstruction trends (figure_01_reconstruction_trends.png)
+### Figure 1 -- Reconstruction trends
 
-Three panels showing cosine similarity, MSE, and relative L2 error as
-functions of bitwidth. Cosine similarity rises monotonically from 0.819 at
-2 bits to 0.99996 at 8 bits. MSE falls by approximately 4x for each added
-bit across the tested range; the 6-to-8 step spans two added bits and falls by
-15.74x.
+![Cosine similarity, MSE, and relative L2 error versus bitwidth.](figures/figure_01_reconstruction_trends.png)
 
-### Figure 2: Quality vs utilization (figure_02_quality_vs_utilization.png)
+**What to look at.** All three panels use bitwidth on the x-axis. The y-axes
+report cosine similarity, MSE on a log scale, and relative L2 error.
 
-Shows the tradeoff between reconstruction quality and codebook utilization.
-Mean per-vector code utilization decreases at higher bitwidths (from near 100%
-at 2 bits to 65% at 8 bits). This metric is the fraction of levels touched
-within one 1536-coordinate vector; it is not the fraction of levels ever used
-across the complete 1000-vector dataset.
+**Observed pattern.** Cosine similarity rises monotonically from about `0.819`
+at 2 bits to essentially `1.0` at 8 bits. MSE and relative L2 error both fall
+smoothly as rate increases, with the MSE curve appearing close to linear on the
+log scale.
 
-### Figure 3: MSE decay (figure_03_mse_decay.png)
+**Interpretation.** The implemented fixed-range uniform quantizer exhibits the
+expected rate-distortion trend: each added bit produces a substantial reduction
+in distortion throughout the measured range.
 
-Log-scale MSE vs bitwidth. The approximately linear measured trend is
-consistent with exponential rate-distortion decay for this fixed-range uniform
-quantizer and source.
+### Figure 2 -- Quality versus utilization
 
-### Figure 4: Compression ratio (figure_04_compression_ratio.png)
+![Cosine similarity and code utilization versus bitwidth.](figures/figure_02_quality_vs_utilization.png)
 
-Compression ratio relative to FP32 storage. The ratio decreases from 16x at
-2 bits to 4x at 8 bits, reflecting the linear tradeoff between bitwidth and
-compression.
+**What to look at.** The left panel plots cosine similarity against bitwidth.
+The right panel plots mean per-vector code utilization against bitwidth, with
+error bars showing variation across vectors.
+
+**Observed pattern.** Quality improves steadily with bitwidth, while the
+fraction of active levels drops from nearly full occupancy at 2 bits to about
+`0.65` at 8 bits.
+
+**Interpretation.** Higher rates improve fidelity, but a uniform codebook spends
+more of its extreme levels on regions that the approximately Gaussian
+coordinates rarely occupy.
+
+**Caveat.** Utilization here is measured within one 1536-coordinate vector, not
+as global occupancy across the full 1000-vector dataset.
+
+### Figure 3 -- MSE decay
+
+![Mean squared error versus bitwidth on a logarithmic scale.](figures/figure_03_mse_decay.png)
+
+**What to look at.** The x-axis is bitwidth, and the y-axis is MSE on a log
+scale.
+
+**Observed pattern.** The curve descends by roughly a constant factor per added
+bit, with no clear floor reached by 8 bits.
+
+**Interpretation.** Over this range, the measured behavior is consistent with
+approximately exponential rate-distortion decay for the fixed-range uniform
+baseline.
+
+**Caveat.** This is a single-seed Gaussian-source sweep; other sources or range
+choices may bend the curve differently.
+
+### Figure 4 -- Compression ratio
+
+![Nominal compression ratio versus bitwidth.](figures/figure_04_compression_ratio.png)
+
+**What to look at.** The x-axis is bitwidth, and the y-axis is nominal payload
+compression ratio relative to FP32 storage.
+
+**Observed pattern.** The ratio falls linearly from `16x` at 2 bits to `4x` at
+8 bits, exactly reflecting the larger number of stored bits per coordinate.
+
+**Interpretation.** Better reconstruction quality is purchased by a linear loss
+of nominal compression. This figure characterizes the logical payload tradeoff,
+not packed physical bytes.
+
+**Caveat.** Physical storage overhead is measured separately in Phase 6.
 
 ## Interpretation
 

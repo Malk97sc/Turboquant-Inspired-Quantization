@@ -118,34 +118,74 @@ less-than-1% claim.
 
 ## Figure guide
 
-### Figure 1: MSE (figure_01_mse.png)
+### Figure 1 -- Reconstruction MSE
 
-MSE vs dimension for each method and bitwidth, with separate panels for
-Gaussian and sparse sources. At each bitwidth, the uniform curve sits above
-the three overlapping non-uniform curves. The gap between uniform and
-non-uniform is largest at low bitwidths and narrows at 8 bits. The non-uniform
-curves overlap at the figure's scale; the numerical bounds above should be
-used to assess their differences.
+![Mean reconstruction MSE versus bitwidth for Gaussian and sparse sources.](figures/figure_01_mse.png)
 
-### Figure 2: Cosine similarity (figure_02_cosine_similarity.png)
+**What to look at.** The x-axis is bitwidth, and the y-axis is MSE on a log
+scale. The left panel aggregates Gaussian-source results, and the right panel
+aggregates sparse-source results.
 
-Cosine similarity vs dimension. The pattern mirrors Figure 1: the uniform
-curve is lower, the non-uniform curves overlap. Cosine shows the
-dimension-invariant property documented in Phase 3 for all methods.
+**Observed pattern.** In both panels, the uniform curve sits visibly above the
+three non-uniform curves at low rates. The Lloyd-Max, TurboQuant, and
+TurboQuant+ curves are almost indistinguishable by eye and converge with the
+uniform curve as the rate approaches 8 bits.
 
-### Figure 3: MSE gain (figure_03_mse_gain.png)
+**Interpretation.** The dominant effect in this sweep is the move from a
+fixed-range uniform baseline to a source-matched non-uniform quantizer, not the
+choice between Gaussian and spherical weighting.
 
-The dimension-aggregated ratio of uniform MSE to each method's MSE as a
-function of bitwidth. The non-uniform gain is largest at 2 bits (about 5.4x)
-and narrows with bitrate. This figure does not plot dimension-specific gains.
+### Figure 2 -- Cosine similarity
 
-### Figure 4: Reconstruction norm (figure_04_reconstruction_norm.png)
+![Mean cosine similarity versus bitwidth for Gaussian and sparse sources.](figures/figure_02_cosine_similarity.png)
 
-The mean norm of reconstructed vectors. At 2 bits, aggregate means are about
-1.37 for uniform and 0.94 for the non-uniform methods; they approach 1 as rate
-increases. The plot shows means, not distribution width. TurboQuant+ applies a
-held-out least-squares scale, which is optimized for MSE rather than for an
-exact mean norm of 1.
+**What to look at.** The x-axis is bitwidth, and the y-axis is cosine
+similarity, again with separate Gaussian and sparse panels.
+
+**Observed pattern.** The uniform method is lower at 2 to 4 bits, while the
+three non-uniform methods cluster together near the top of the plot. By 5 bits
+and above, all methods approach `1.0`.
+
+**Interpretation.** The same hierarchy seen in MSE is also visible in
+directional fidelity: non-uniform quantization captures the meaningful gain,
+while the TurboQuant-specific variants add little separation on this metric.
+
+### Figure 3 -- MSE gain over uniform
+
+![Uniform-MSE-to-method-MSE ratio versus bitwidth for Gaussian and sparse sources.](figures/figure_03_mse_gain.png)
+
+**What to look at.** The x-axis is bitwidth, and the y-axis is the aggregated
+ratio `uniform MSE / method MSE`, so larger values mean larger improvement over
+the uniform baseline.
+
+**Observed pattern.** The gain peaks around `5.4x` at 2 bits for both sources,
+then shrinks steadily with bitrate until all non-uniform methods sit near `1x`
+at 8 bits.
+
+**Interpretation.** The figure quantifies that most of the benefit lives in the
+low-rate regime, where source-matched level placement matters most.
+
+**Caveat.** This is aggregated over dimensions and therefore should not be read
+as a dimension-specific statement.
+
+### Figure 4 -- Reconstruction norm
+
+![Mean reconstruction norm versus bitwidth for Gaussian and sparse sources.](figures/figure_04_reconstruction_norm.png)
+
+**What to look at.** The x-axis is bitwidth, and the y-axis is the mean norm of
+the reconstructed vectors. The dashed horizontal line marks the target norm of
+`1.0`.
+
+**Observed pattern.** At 2 bits, the uniform baseline overshoots strongly to
+about `1.37`, while the non-uniform methods undershoot mildly near `0.94`.
+All curves move rapidly toward the target line as the rate increases.
+
+**Interpretation.** The non-uniform methods already reconstruct norms fairly
+well before calibration, which explains why the TurboQuant+ correction changes
+mean MSE only slightly in this sweep.
+
+**Caveat.** The calibration factor is chosen to reduce reconstruction error, not
+to force the plotted mean norm to equal exactly `1.0`.
 
 ## Interpretation
 
