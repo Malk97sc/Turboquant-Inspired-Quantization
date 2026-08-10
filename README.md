@@ -1,6 +1,6 @@
 # TurboQuant-Inspired Quantization
 
-[![Documentation](https://img.shields.io/badge/docs-MkDocs-blue)](https://malk97sc.github.io/TurboQuant/)
+[![Documentation](https://img.shields.io/badge/docs-MkDocs-blue)](https://malk97sc.github.io/Turboquant-Inspired-Quantization/)
 [![Tests](https://img.shields.io/badge/tests-99%20passed-success)](https://github.com/Malk97sc/turboquant/actions)
 
 A from-scratch empirical study of rotation-assisted scalar quantization.
@@ -136,7 +136,7 @@ uv run --group benchmarks experiments/10_faiss_evaluation.py \
 
 ## Documentation
 
-Read the **[full documentation](https://malk97sc.github.io/TurboQuant/)** or
+Read the **[full documentation](https://malk97sc.github.io/Turboquant-Inspired-Quantization/)** or
 build locally:
 
 ```bash
