@@ -27,7 +27,7 @@ similarity, relative L2 error, and mean per-vector code utilization.
 
 ## Authoritative Result
 
-`results/turboquant_minimal/phase_02_bitwidth_study_nearest/conclusion.md`
+`results/turboquant_inspired/phase_02_bitwidth_study_nearest/conclusion.md`
 
 ## What This Experiment Establishes
 
@@ -57,4 +57,4 @@ baseline rate-distortion curve used by later quantizer-comparison phases.
 
 ## Artifacts
 
-`results/turboquant_minimal/phase_02_bitwidth_study_nearest/`
+`results/turboquant_inspired/phase_02_bitwidth_study_nearest/`

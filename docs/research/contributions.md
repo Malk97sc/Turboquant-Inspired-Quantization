@@ -28,7 +28,7 @@ rotation and report cross-vector or descriptive variation instead.
 - Rotation has a large measured benefit for the tested sparse/fixed-range condition
   and is marginal for the isotropic Gaussian source.
 - On the evaluated normalized-SIFT cosine/IP benchmark, data-dependent PQ/OPQ achieve
-  higher recall than the current data-oblivious TurboQuant implementation at matched
+  higher recall than the current data-oblivious TurboQuant-inspired implementation at matched
   bit budgets.
 - Full findings in [Results](../results/overview.md).
 

@@ -42,7 +42,7 @@ See [Running Experiments](../reproduction/experiments.md) for the complete guide
 - External datasets are checksummed with SHA-256.
 - Seeds are documented and fixed.
 - Published documentation refers only to the current authoritative result
-  directories under `results/turboquant_minimal/`.
+  directories under `results/turboquant_inspired/`.
 
 ## Quality Assurance
 

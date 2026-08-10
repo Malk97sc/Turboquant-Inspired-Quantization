@@ -32,9 +32,9 @@ behavior.
 
 ## Authoritative Results
 
-- `results/turboquant_minimal/phase_08_faiss_rate_matched/phase08_sift_validation_20k_20260804/conclusion.md`
-- `results/turboquant_minimal/phase_08_faiss_rate_matched/phase08_sift_intermediate_100k_20260804/conclusion.md`
-- `results/turboquant_minimal/phase_08_faiss_rate_matched/phase08_sift_large_1m_20260804/conclusion.md`
+- `results/turboquant_inspired/phase_08_faiss_rate_matched/phase08_sift_validation_20k_20260804/conclusion.md`
+- `results/turboquant_inspired/phase_08_faiss_rate_matched/phase08_sift_intermediate_100k_20260804/conclusion.md`
+- `results/turboquant_inspired/phase_08_faiss_rate_matched/phase08_sift_large_1m_20260804/conclusion.md`
 
 ## What This Experiment Establishes
 
@@ -79,9 +79,9 @@ matched optimized kernel.
 ![Phase 8 recall versus resident footprint at 1M scale](../assets/figures/phase-08-1m-quality-storage-tradeoff.png)
 
 At the largest archived scale, PQ and OPQ occupy the same storage regime while
-reaching higher Recall@10 than the current TurboQuant implementation at the
+reaching higher Recall@10 than the current TurboQuant-inspired implementation at the
 matched 256 and 512 bit operating points.
 
 ## Artifacts
 
-`results/turboquant_minimal/phase_08_faiss_rate_matched/`
+`results/turboquant_inspired/phase_08_faiss_rate_matched/`

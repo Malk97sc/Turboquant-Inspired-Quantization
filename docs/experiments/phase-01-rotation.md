@@ -27,7 +27,7 @@ input-and-rotation variation check rather than a pure seed-isolation study.
 
 ## Authoritative Result
 
-`results/turboquant_minimal/phase_01_rotation_analysis_nearest_512d_4b/conclusion.md`
+`results/turboquant_inspired/phase_01_rotation_analysis_nearest_512d_4b/conclusion.md`
 
 ## What This Experiment Establishes
 
@@ -55,4 +55,4 @@ separate causal factor.
 
 ## Artifacts
 
-`results/turboquant_minimal/phase_01_rotation_analysis_nearest_512d_4b/`
+`results/turboquant_inspired/phase_01_rotation_analysis_nearest_512d_4b/`

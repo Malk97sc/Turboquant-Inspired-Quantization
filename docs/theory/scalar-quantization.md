@@ -43,9 +43,10 @@ The TurboQuant paper proposes a quantization scheme based on the spherical-coord
 density (a Beta-like distribution). After rotation, coordinates on the unit sphere
 follow this density rather than exactly Gaussian.
 
-## TurboQuant Quantization
+## TurboQuant-Inspired Quantization
 
-The full TurboQuant quantizer uses the spherical-density model with the pipeline:
+The implemented TurboQuant-inspired spherical-density quantizer uses the
+pipeline:
 
 $$z \to Q_{\text{spherical}}(z) \to \hat{z} \to R^T \hat{z}$$
 

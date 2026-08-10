@@ -11,7 +11,7 @@ provenance. They are NOT authoritative current results.
 - `phase09_pilot_20260804/` -- Phase 9 component reproduction pilot.
 
 Authoritative Phase 8 results are in:
-`results/turboquant_minimal/phase_08_faiss_rate_matched/`
+`results/turboquant_inspired/phase_08_faiss_rate_matched/`
 
 Authoritative Phase 9 results are in:
-`results/turboquant_minimal/phase_09_component_reproduction/`
+`results/turboquant_inspired/phase_09_component_reproduction/`

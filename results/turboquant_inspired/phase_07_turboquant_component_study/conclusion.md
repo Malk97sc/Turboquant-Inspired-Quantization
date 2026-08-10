@@ -1,4 +1,4 @@
-# Phase 7 TurboQuant Component Comparison -- Conclusion
+# Phase 7 TurboQuant Component Study -- Conclusion
 
 - **Dimensions:** 128, 256, 512, 768, 1024, 1536
 - **Bitwidths:** 2, 3, 4, 5, 6, 8
@@ -10,9 +10,9 @@
 
 ## Research question
 
-How do the TurboQuant and TurboQuant+ components compare to a simple Gaussian
-Lloyd-Max quantizer and a uniform baseline, across bitwidths, dimensions, and
-source distributions?
+How do the implemented TurboQuant-inspired spherical-density and calibration
+components compare to a simple Gaussian Lloyd-Max quantizer and a uniform
+baseline, across bitwidths, dimensions, and source distributions?
 
 ## Motivation
 
@@ -250,10 +250,11 @@ usefully decomposed:
 - **Norm calibration** has negligible average effect: the reconstruction norm
   is already close to correct without it.
 
-In other words, the TurboQuant pipeline achieves its reconstruction quality
-through the combination of random rotation and scalar quantization. The tested
-spherical-density and calibration variants do not improve mean MSE materially
-over Gaussian Lloyd-Max in this evaluation regime.
+In other words, the implemented rotation-assisted scalar quantization pipeline
+achieves its reconstruction quality through the combination of random rotation
+and scalar quantization. The tested spherical-density and calibration variants
+do not improve mean MSE materially over Gaussian Lloyd-Max in this evaluation
+regime.
 
 ## Limitations
 

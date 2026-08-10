@@ -1,7 +1,7 @@
 [project]
-name = "turboquant"
+name = "turboquant-inspired-quantization"
 version = "0.1.0"
-description = "Research implementation of TurboQuant and TurboQuant+ in PyTorch"
+description = "From-scratch empirical study of TurboQuant-inspired rotation-assisted scalar quantization"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
@@ -12,6 +12,11 @@ dependencies = [
     "pandas>=2.3.0",
     "tqdm>=4.67.0",
 ]
+
+[project.urls]
+Homepage = "https://malk97sc.github.io/TurboQuant/"
+Documentation = "https://malk97sc.github.io/TurboQuant/"
+Repository = "https://github.com/Malk97sc/turboquant"
 
 [dependency-groups]
 dev = [

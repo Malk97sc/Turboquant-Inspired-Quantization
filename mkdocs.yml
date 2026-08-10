@@ -1,7 +1,7 @@
-site_name: TurboQuant
-site_description: From-scratch implementation and empirical study of rotation-assisted scalar vector quantization
+site_name: TurboQuant-Inspired Quantization
+site_description: From-scratch empirical study of rotation-assisted scalar quantization inspired by TurboQuant
 repo_url: https://github.com/Malk97sc/turboquant
-repo_name: Malk97sc/turboquant
+repo_name: Malk97sc/turboquant-inspired-quantization
 edit_uri: edit/main/docs/
 
 exclude_docs: |
@@ -85,7 +85,7 @@ nav:
     - Phase 4 - Quantizers: experiments/phase-04-quantizers.md
     - Phase 5 - Theory Validation: experiments/phase-05-theory.md
     - Phase 6 - Bit Packing: experiments/phase-06-packing.md
-    - Phase 7 - TurboQuant Reproduction: experiments/phase-07-turboquant.md
+    - Phase 7 - TurboQuant Component Study: experiments/phase-07-turboquant.md
     - Phase 8 - Retrieval: experiments/phase-08-retrieval.md
     - Phase 9 - Component Reproduction: experiments/phase-09-reproduction.md
   - Results:

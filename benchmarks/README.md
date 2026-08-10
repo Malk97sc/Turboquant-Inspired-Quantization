@@ -15,5 +15,5 @@ testable. This directory documents benchmark policy rather than duplicating exec
 - Identify synthetic workloads and do not generalize them to real embeddings.
 
 See `docs/experiments/phase-08-retrieval.md` for the benchmark protocol and
-`results/turboquant_minimal/phase_08_faiss_rate_matched/` for the authoritative
+`results/turboquant_inspired/phase_08_faiss_rate_matched/` for the authoritative
 run conclusions.

@@ -31,7 +31,7 @@ dimensions; real SIFT is evaluated at its native 128 dimensions.
 
 ## Authoritative Result
 
-`results/turboquant_minimal/phase_09_component_reproduction/phase09_full_components_sift_20260804/conclusion.md`
+`results/turboquant_inspired/phase_09_component_reproduction/phase09_full_components_sift_20260804/conclusion.md`
 
 ## What This Experiment Establishes
 
@@ -75,4 +75,4 @@ changes the effective use of the scalar alphabet for sparse vectors.
 
 ## Artifacts
 
-`results/turboquant_minimal/phase_09_component_reproduction/`
+`results/turboquant_inspired/phase_09_component_reproduction/`

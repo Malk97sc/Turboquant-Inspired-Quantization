@@ -275,7 +275,7 @@ def run_experiment(
         "uniform_assignment": "nearest_reconstruction_level",
     }
 
-    output_path = Path(output_dir) / "turboquant_minimal" / "phase_04_quantizer_comparison_nearest"
+    output_path = Path(output_dir) / "turboquant_inspired" / "phase_04_quantizer_comparison_nearest"
 
     results_file, stats_file = save_experiment_results(output_path, results_by_method, stats)
 

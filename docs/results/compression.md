@@ -52,4 +52,4 @@ dimension; no parametric scaling law was fitted. Mean pack latency:
 implementation-specific and not representative of optimized C++/SIMD/GPU
 kernels.
 
-Detailed report at `results/turboquant_minimal/phase_06_bit_packing/conclusion.md`
+Detailed report at `results/turboquant_inspired/phase_06_bit_packing/conclusion.md`

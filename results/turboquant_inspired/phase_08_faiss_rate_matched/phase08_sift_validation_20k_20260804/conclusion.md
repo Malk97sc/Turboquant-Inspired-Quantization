@@ -3,7 +3,7 @@
 ## Research Question
 
 At matched storage rates on normalized SIFT under cosine/IP retrieval, how does
-the current TurboQuant implementation compare with PQ and OPQ in recall,
+the current TurboQuant-inspired implementation compare with PQ and OPQ in recall,
 latency, and resident index footprint?
 
 ## Experimental Setup
@@ -117,7 +117,7 @@ oblivious setup and lower recall plus slower search.
 
 ## Conclusion
 
-At the 20k validation scale, the current TurboQuant implementation does not
+At the 20k validation scale, the current TurboQuant-inspired implementation does not
 match PQ or OPQ in Recall@10 at any tested rate. The experiment establishes
 that faster data-oblivious setup and comparable resident storage are not enough
 to offset the present quality and latency gap on this normalized-SIFT cosine/IP

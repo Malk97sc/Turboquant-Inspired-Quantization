@@ -1,15 +1,15 @@
-# TurboQuant Minimal -- Project-Level Synthesis
+# TurboQuant-Inspired Quantization -- Project-Level Synthesis
 
 Single source of truth for experiment conclusions:
-`results/turboquant_minimal/**/conclusion.md`
+`results/turboquant_inspired/**/conclusion.md`
 
 ## Research Program
 
 The current experimental program investigates how rotation, scalar quantizer
 choice, calibration, packing, and compact retrieval affect reconstruction,
-storage, and search quality in the implemented TurboQuant pipeline. The
-repository is a from-scratch implementation and empirical component study, not a
-full paper reproduction.
+storage, and search quality in the implemented TurboQuant-inspired pipeline.
+The repository is a from-scratch implementation and empirical component study,
+not a full paper reproduction.
 
 ## Strongest Findings
 
@@ -26,8 +26,8 @@ full paper reproduction.
 - Bit packing is exactly reversible in all tested conditions and realizes the
   expected aligned storage savings.
 - On normalized-SIFT cosine/IP retrieval, PQ or OPQ achieves higher Recall@10
-  than the current TurboQuant implementation at 256 and 512 bits/vector across
-  the archived 20k, 100k, and 1M database scales.
+  than the current TurboQuant-inspired implementation at 256 and 512
+  bits/vector across the archived 20k, 100k, and 1M database scales.
 
 ## Representative Evidence
 
@@ -72,7 +72,7 @@ is Recall@10. Error bars show uncertainty across archived seeds.
 magnitude of footprint while reaching higher recall than TurboQuant at 256 and
 512 bits/vector.
 
-**Interpretation.** The current data-oblivious TurboQuant implementation does
+**Interpretation.** The current data-oblivious TurboQuant-inspired implementation does
 not outperform the trained FAISS baselines on the normalized-SIFT cosine/IP
 retrieval benchmark archived in this repository.
 
@@ -96,7 +96,8 @@ Collectively, the experiments support a consistent current research story:
 
 The current artifacts do not prove Gaussianity, theoretical optimality,
 algorithmic equivalence, universal rotation benefit, canonical SIFT1M L2
-retrieval performance, or full TurboQuant-paper reproduction. Phases 2--7 are
+retrieval performance, or full reproduction of the TurboQuant paper. Phases
+2--7 are
 mostly single-seed studies, and the TurboQuant retrieval timings come from a
 reference PyTorch implementation rather than matched production kernels.
 
@@ -110,7 +111,7 @@ reference PyTorch implementation rather than matched production kernels.
 - [Phase 5b](phase_05_rotation_ablation_nearest/conclusion.md)
 - [Phase 5c](phase_05_codebook_utilization_nearest/conclusion.md)
 - [Phase 6](phase_06_bit_packing/conclusion.md)
-- [Phase 7](phase_07_turboquant_reproduction_nearest/conclusion.md)
+- [Phase 7](phase_07_turboquant_component_study/conclusion.md)
 - [Phase 8 20k validation run](phase_08_faiss_rate_matched/phase08_sift_validation_20k_20260804/conclusion.md)
 - [Phase 8 100k intermediate run](phase_08_faiss_rate_matched/phase08_sift_intermediate_100k_20260804/conclusion.md)
 - [Phase 8 1M large run](phase_08_faiss_rate_matched/phase08_sift_large_1m_20260804/conclusion.md)
@@ -119,7 +120,7 @@ reference PyTorch implementation rather than matched production kernels.
 ## Documentation Hierarchy
 
 ```
-results/turboquant_minimal/**/conclusion.md   authoritative experiment interpretation
+results/turboquant_inspired/**/conclusion.md  authoritative experiment interpretation
 docs/experiments/*.md                         experiment purpose, protocol, and result pointer
 docs/results/*.md                             cross-experiment synthesis
 ```

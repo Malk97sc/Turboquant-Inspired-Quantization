@@ -42,9 +42,9 @@ dimensions.
 
 ## Authoritative Results
 
-- `results/turboquant_minimal/phase_05_gaussianity_analysis/conclusion.md`
-- `results/turboquant_minimal/phase_05_rotation_ablation_nearest/conclusion.md`
-- `results/turboquant_minimal/phase_05_codebook_utilization_nearest/conclusion.md`
+- `results/turboquant_inspired/phase_05_gaussianity_analysis/conclusion.md`
+- `results/turboquant_inspired/phase_05_rotation_ablation_nearest/conclusion.md`
+- `results/turboquant_inspired/phase_05_codebook_utilization_nearest/conclusion.md`
 
 ## What This Experiment Establishes
 
@@ -94,6 +94,6 @@ source, bringing it closer to the Gaussian reference.
 
 ## Artifacts
 
-- Gaussianity: `results/turboquant_minimal/phase_05_gaussianity_analysis/`
-- Rotation ablation: `results/turboquant_minimal/phase_05_rotation_ablation_nearest/`
-- Codebook: `results/turboquant_minimal/phase_05_codebook_utilization_nearest/`
+- Gaussianity: `results/turboquant_inspired/phase_05_gaussianity_analysis/`
+- Rotation ablation: `results/turboquant_inspired/phase_05_rotation_ablation_nearest/`
+- Codebook: `results/turboquant_inspired/phase_05_codebook_utilization_nearest/`

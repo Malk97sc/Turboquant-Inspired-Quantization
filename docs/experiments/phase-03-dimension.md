@@ -28,7 +28,7 @@ empirical-versus-theoretical standard deviation.
 
 ## Authoritative Result
 
-`results/turboquant_minimal/phase_03_dimension_scaling_nearest/conclusion.md`
+`results/turboquant_inspired/phase_03_dimension_scaling_nearest/conclusion.md`
 
 ## What This Experiment Establishes
 
@@ -59,4 +59,4 @@ and normalization result rather than a pure accuracy gain.
 
 ## Artifacts
 
-`results/turboquant_minimal/phase_03_dimension_scaling_nearest/`
+`results/turboquant_inspired/phase_03_dimension_scaling_nearest/`

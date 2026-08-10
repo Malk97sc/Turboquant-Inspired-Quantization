@@ -103,7 +103,7 @@ def run_experiment(
         "dimension_stats": dimension_stats,
     }
 
-    output_path = Path(output_dir) / "turboquant_minimal" / "phase_05_gaussianity_analysis"
+    output_path = Path(output_dir) / "turboquant_inspired" / "phase_05_gaussianity_analysis"
     detailed_results = {str(dim): dimension_stats[str(dim)] for dim in dims}
 
     results_file, stats_file = save_experiment_results(output_path, detailed_results, stats)

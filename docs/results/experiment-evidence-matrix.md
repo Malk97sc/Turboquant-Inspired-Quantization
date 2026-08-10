@@ -167,7 +167,7 @@ Quantitative summary of every experiment, derived from actual artifacts.
 | Methods | Uniform, Gaussian Lloyd-Max, TurboQuant (spherical-density), TurboQuant+ (calibrated) |
 | Seeds | 1 (rotation seed 42) |
 | Main metrics | MSE, cosine, reconstruction norm, norm scale |
-| Result artifact | `phase_07_turboquant_reproduction_nearest/` |
+| Result artifact | `phase_07_turboquant_component_study/` |
 | Conclusion file | `conclusion.md` |
 | Main quantitative finding | Lloyd-Max/TQ mean MSE within 0.22%; TQ+/TQ mean-MSE ratio 0.9980--1.0001; norm scale within 0.3% of unity |
 | Main interpretation | Spherical-density and calibration provide no material mean-MSE advantage over Gaussian Lloyd-Max in this regime |

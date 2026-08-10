@@ -56,7 +56,7 @@ alignment-compatible dimensions.
 ## Interpretation
 
 At 256 and 512 bits/vector, data-dependent PQ/OPQ achieve higher retrieval
-recall than the current data-oblivious TurboQuant implementation at matched
+recall than the current data-oblivious TurboQuant-inspired implementation at matched
 nominal bit budgets across all database scales. At 128 bits/vector, the
 ranking is less clear: PQ leads Recall@10, but TurboQuant leads Recall@1 at
 1M scale (a result with wide confidence intervals due to 200-query sample).
@@ -82,4 +82,4 @@ results and are not directly comparable with published SIFT1M L2 figures.
 
 Complete results with uncertainty quantification, multi-scale runs, latency
 distributions, construction timings, and raw data are archived in
-`results/turboquant_minimal/phase_08_faiss_rate_matched/`.
+`results/turboquant_inspired/phase_08_faiss_rate_matched/`.

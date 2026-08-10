@@ -2,18 +2,18 @@
 
 The project's experimental results are organized into a hierarchy:
 
-- **Result directories** under `results/turboquant_minimal/` contain raw
+- **Result directories** under `results/turboquant_inspired/` contain raw
   artifacts (JSON, CSV, PNG) with detailed `conclusion.md` reports.
 - **Experiment pages** under `docs/experiments/` provide curated explanations
   and link to the detailed reports.
 - **Results synthesis pages** (this section) provide cross-experiment analysis.
 
 Single source of truth for experiment conclusions:
-`results/turboquant_minimal/**/conclusion.md`
+`results/turboquant_inspired/**/conclusion.md`
 
 Selected documentation figures under `docs/assets/figures/` are presentation
 copies for the MkDocs site only. Their authoritative source remains the
-corresponding artifact under `results/turboquant_minimal/**/figures/`.
+corresponding artifact under `results/turboquant_inspired/**/figures/`.
 
 ## Representative Evidence
 
@@ -64,6 +64,6 @@ TurboQuant component from Phase 9.
 | Phase 4 -- Quantizer Comparison | `phase_04_quantizer_comparison_nearest/` |
 | Phase 5 -- Theory Validation | `phase_05_gaussianity_analysis/`, `phase_05_rotation_ablation_nearest/`, `phase_05_codebook_utilization_nearest/` |
 | Phase 6 -- Bit Packing | `phase_06_bit_packing/` |
-| Phase 7 -- TurboQuant Reproduction | `phase_07_turboquant_reproduction_nearest/` |
+| Phase 7 -- TurboQuant Component Study | `phase_07_turboquant_component_study/` |
 | Phase 8 -- FAISS Evaluation | `phase_08_faiss_rate_matched/` |
 | Phase 9 -- Component Reproduction | `phase_09_component_reproduction/` |

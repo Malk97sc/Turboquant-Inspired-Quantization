@@ -166,7 +166,7 @@ def run_experiment(
     summary["n_bits"] = n_bits
     summary["uniform_assignment"] = "nearest_reconstruction_level"
 
-    output_path = Path(output_dir) / "turboquant_minimal" / "phase_03_dimension_scaling_nearest"
+    output_path = Path(output_dir) / "turboquant_inspired" / "phase_03_dimension_scaling_nearest"
 
     results_file, stats_file = save_experiment_results(
         output_path,

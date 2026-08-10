@@ -183,6 +183,6 @@ matching the scalar quantizer to the source and from rotating the tested sparse
 or real-SIFT inputs before quantization. It also establishes that spherical and
 Gaussian rotated codebooks are extremely close in mean reconstruction quality,
 and that held-out global calibration adds little average separation. The phase
-does not establish full TurboQuant-paper reproduction, universal rotation
+does not establish full reproduction of the TurboQuant paper, universal rotation
 benefit, or superiority outside the implemented component set and tested
 protocols.

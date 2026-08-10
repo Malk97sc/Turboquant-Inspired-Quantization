@@ -1,10 +1,11 @@
-# TurboQuant Research Roadmap
+# TurboQuant-Inspired Quantization Roadmap
 
 ## Objective
 
-Build a from-scratch, reproducible implementation of TurboQuant and experimentally
-investigate the assumptions, design choices, and operating conditions that determine
-its quantization and retrieval performance.
+Build a from-scratch, reproducible implementation of selected
+TurboQuant-inspired quantization components and experimentally investigate the
+assumptions, design choices, and operating conditions that determine their
+quantization and retrieval performance.
 
 ## Research Questions
 
@@ -47,7 +48,7 @@ behavior?
 | --- | --- | --- |
 | Bitwidth Study | `02_bitwidth_study.py` | Complete |
 | Quantizer Comparison | `04_quantizer_comparison.py` | Complete (rerun nearest-level, incl. optimized uniform) |
-| TurboQuant Reproduction | `09_turboquant_reproduction.py` | Complete |
+| TurboQuant Component Study | `09_turboquant_reproduction.py` | Complete |
 
 Key findings:
 - Source-matched non-uniform quantization (Lloyd-Max, spherical-density) provides the
@@ -66,7 +67,7 @@ Key findings:
 | --- | --- | --- |
 | Rotation Ablation | `06_rotation_ablation.py` | Complete |
 | Codebook Utilization | `07_codebook_utilization.py` | Complete |
-| TurboQuant Reproduction | `09_turboquant_reproduction.py` | Complete |
+| TurboQuant Component Study | `09_turboquant_reproduction.py` | Complete |
 | Component Reproduction | `11_paper_reproduction.py` | Complete and reviewed |
 
 Key findings:
@@ -108,7 +109,7 @@ Key findings (rate-matched normalized SIFT, cosine/IP, 20k vectors, 5 seeds):
 | 512 | 0.817 | 0.831 | 0.684 |
 
 At 256 and 512 bits, data-dependent PQ/OPQ achieve higher recall than the current
-data-oblivious TurboQuant implementation. TurboQuant quantizer setup is
+data-oblivious TurboQuant-inspired implementation. TurboQuant quantizer setup is
 sub-second versus seconds to minutes of PQ/OPQ training, and resident index
 storage is rate-matched, but its
 compact-code scan is slower than optimized FAISS kernels.
@@ -116,7 +117,7 @@ compact-code scan is slower than optimized FAISS kernels.
 **Important:** SIFT1M is canonically an L2 benchmark. These results use row-normalized
 vectors and inner-product search (cosine/IP). They are not directly comparable with
 canonical SIFT1M L2 figures. Full results with uncertainty quantification are in
-`results/turboquant_minimal/phase_08_faiss_rate_matched/`.
+`results/turboquant_inspired/phase_08_faiss_rate_matched/`.
 
 ## Reproducibility and Engineering
 
@@ -130,7 +131,7 @@ canonical SIFT1M L2 figures. Full results with uncertainty quantification are in
 | Multi-seed statistics with confidence intervals | Phase 8 and Phase 9; earlier phases are mostly single-seed |
 | Corrected nearest-level reruns | Complete |
 
-## Full paper reproduction remains open
+## Full paper reproduction remains out of scope
 
 The following require additional research engineering, external datasets, or
 independent validation and are not represented as complete:
@@ -151,7 +152,7 @@ runners for this future work.
 
 The project is complete when:
 
-- The main TurboQuant mechanisms are implemented.
+- The selected TurboQuant-inspired mechanisms are implemented.
 - The mathematical assumptions are experimentally examined.
 - Component ablations are available.
 - Rate-distortion behavior is characterized.

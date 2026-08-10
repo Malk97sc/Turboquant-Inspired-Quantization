@@ -29,7 +29,7 @@ calibration choices.
 
 ## Authoritative Result
 
-`results/turboquant_minimal/phase_07_turboquant_reproduction_nearest/conclusion.md`
+`results/turboquant_inspired/phase_07_turboquant_component_study/conclusion.md`
 
 ## What This Experiment Establishes
 
@@ -61,4 +61,4 @@ TurboQuant, and TurboQuant+ are visually negligible at this scale.
 
 ## Artifacts
 
-`results/turboquant_minimal/phase_07_turboquant_reproduction_nearest/`
+`results/turboquant_inspired/phase_07_turboquant_component_study/`

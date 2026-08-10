@@ -275,7 +275,7 @@ def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
     # ── Build report ────────────────────────────────────────────────
     lines: list[str] = []
     lines += report_header(
-        "Phase 7 TurboQuant Reproduction -- Conclusion",
+        "Phase 7 TurboQuant Component Study -- Conclusion",
         {
             "Dimensions": ", ".join(str(dim) for dim in stats["dimensions"]),
             "Vectors per condition": str(stats["n_vectors"]),
@@ -510,7 +510,7 @@ def run_experiment(
     output_dir: str | Path = "results",
 ) -> tuple[dict[str, Any], RawResults, Path]:
     print("-" * 70)
-    print("Experimental Framework: TurboQuant Reproduction")
+    print("Experimental Framework: TurboQuant Component Study")
     print("-" * 70)
     print(f"Dimensions: {dimensions}")
     print(f"Bitwidths: {bitwidths}")
@@ -606,9 +606,7 @@ def run_experiment(
         "uniform_assignment": "nearest_reconstruction_level",
     }
 
-    output_path = (
-        Path(output_dir) / "turboquant_minimal" / "phase_07_turboquant_reproduction_nearest"
-    )
+    output_path = Path(output_dir) / "turboquant_inspired" / "phase_07_turboquant_component_study"
     results_file, stats_file = save_experiment_results(
         output_path,
         raw_results,
@@ -630,7 +628,7 @@ def run_experiment(
 
 
 if __name__ == "__main__":
-    parser = create_experiment_parser("TurboQuant Reproduction")
+    parser = create_experiment_parser("TurboQuant Component Study")
     parser.add_argument("--dims", type=positive_int, nargs="+", default=DIMENSIONS)
     parser.add_argument("--bits", type=positive_int, nargs="+", default=BITWIDTHS)
     parser.add_argument("--n", type=positive_int, default=DEFAULT_N_VECTORS)

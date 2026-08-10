@@ -3,7 +3,7 @@
 The project includes 11 controlled experiment runners organized into nine
 conceptual phases. The pages in this section explain why each experiment was
 run and how to interpret it. The authoritative scientific interpretation lives
-in `results/turboquant_minimal/**/conclusion.md`.
+in `results/turboquant_inspired/**/conclusion.md`.
 
 Runner numbers and conceptual phase numbers diverge after runner 05: runners
 05--07 correspond to the three Phase 5 sub-experiments, and runners 08--11
@@ -19,7 +19,7 @@ produce conceptual Phases 6--9.
 | 06 | `06_rotation_ablation.py` | 5b | 3 | How much does rotation matter for the tested sparse source? |
 | 07 | `07_codebook_utilization.py` | 5c | 3 | How does rotation change entropy and effective code use? |
 | 08 | `08_bit_packing.py` | 6 | 4 | How much physical storage reduction does bit packing deliver? |
-| 09 | `09_turboquant_reproduction.py` | 7 | 2, 3 | How close are Gaussian Lloyd-Max, spherical-density, and calibrated variants? |
+| 09 | `09_turboquant_reproduction.py` | 7 | 2, 3 | How close are the implemented TurboQuant-inspired components to a Gaussian Lloyd-Max baseline? |
 | 10 | `10_faiss_evaluation.py` | 8 | 5 | How does TurboQuant retrieval compare with rate-matched PQ and OPQ? |
 | 11 | `11_paper_reproduction.py` | 9 | 3 | Which implemented TurboQuant components change the measured outcome most? |
 

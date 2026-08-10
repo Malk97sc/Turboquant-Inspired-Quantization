@@ -306,7 +306,7 @@ On rate-matched normalized-SIFT cosine/IP retrieval:
 
 ### Confidence
 
-**Strong:** PQ/OPQ outperform the current TurboQuant implementation at 256
+**Strong:** PQ/OPQ outperform the current TurboQuant-inspired implementation at 256
 and 512 bits/vector on normalized-SIFT cosine/IP.
 
 **Moderate:** The 128-bit regime and the effect of PQ training set size
@@ -346,7 +346,7 @@ compact retrieval in this implementation?
 
 5. **Data-oblivious retrieval trails data-dependent methods.** On the
    evaluated normalized-SIFT cosine/IP benchmark, PQ/OPQ achieve higher
-   recall than the current TurboQuant implementation at matched bit budgets.
+   recall than the current TurboQuant-inspired implementation at matched bit budgets.
    TurboQuant's quantizer setup advantage is that it avoids data-dependent
    training; database encoding is still required.
    Its latency penalty is implementation-dependent.
@@ -369,7 +369,8 @@ characterized contributions:
 
 This project **is**:
 
-- A from-scratch implementation of the TurboQuant conceptual pipeline
+- A from-scratch implementation of selected TurboQuant-inspired quantization
+  components
 - An empirical study of the rotation + scalar quantization mechanism
 - A component-level reproduction isolating the contribution of each design
   choice

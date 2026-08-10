@@ -583,7 +583,7 @@ def run_experiment(
     started = perf_counter()
     resolved_run_name = run_name or datetime.now(UTC).strftime("run_%Y%m%dT%H%M%SZ")
     output_path = (
-        output_dir / "turboquant_minimal" / "phase_08_faiss_rate_matched" / resolved_run_name
+        output_dir / "turboquant_inspired" / "phase_08_faiss_rate_matched" / resolved_run_name
     )
     checkpoint_path = output_path / "checkpoint_results.jsonl"
     if output_path.exists() and not resume:

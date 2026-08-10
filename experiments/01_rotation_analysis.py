@@ -141,7 +141,7 @@ def run_experimental(
     }
 
     exp_name = f"rotation_analysis_nearest_{dims}d_{n_bits}b"
-    output_path = Path(output_dir) / "turboquant_minimal" / exp_name
+    output_path = Path(output_dir) / "turboquant_inspired" / exp_name
 
     results_file, stats_file = save_experiment_results(output_path, results, stats_payload)
     print(f"Results saved to: {output_path}")
@@ -175,7 +175,7 @@ def main(dims: int = 512, n_bits: int = 4, output_dir: str | Path = "results") -
     print("cosine: ", cos_sim)
     print("mse: ", mse_val)
 
-    output_path = Path(output_dir) / "turboquant_minimal" / "rotation_single_run_nearest"
+    output_path = Path(output_dir) / "turboquant_inspired" / "rotation_single_run_nearest"
     output_path.mkdir(parents=True, exist_ok=True)
 
     create_single_run_figure(

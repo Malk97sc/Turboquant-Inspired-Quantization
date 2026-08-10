@@ -432,7 +432,7 @@ def run_experiment(
         "results_stats": results_stats,
     }
 
-    output_path = Path(output_dir) / "turboquant_minimal" / "phase_06_bit_packing"
+    output_path = Path(output_dir) / "turboquant_inspired" / "phase_06_bit_packing"
     results_file, stats_file = save_experiment_results(output_path, results_by_bits, stats)
 
     print(f"\nResults saved to: {output_path}")

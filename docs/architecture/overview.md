@@ -43,6 +43,7 @@ src/
 
 - **Minimal:** `turboquant_minimal` has no dependencies beyond PyTorch and provides
   a compact educational API.
-- **Paper-oriented:** `turboquant_paper` implements the full TurboQuant paper
-  pipeline with factory constructors and calibration.
+- **Paper-oriented:** `turboquant_paper` implements the repository's selected
+  paper-inspired components, including the spherical-density quantizer and
+  calibration pipeline.
 - **Shared:** `common` provides utilities used by both packages and experiments.

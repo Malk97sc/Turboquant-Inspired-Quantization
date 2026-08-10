@@ -26,7 +26,7 @@ quantizer design and bit budget.
 
 ## Authoritative Result
 
-`results/turboquant_minimal/phase_04_quantizer_comparison_nearest/conclusion.md`
+`results/turboquant_inspired/phase_04_quantizer_comparison_nearest/conclusion.md`
 
 ## What This Experiment Establishes
 
@@ -57,4 +57,4 @@ Gaussian-density Lloyd-Max variants remain nearly identical.
 
 ## Artifacts
 
-`results/turboquant_minimal/phase_04_quantizer_comparison_nearest/`
+`results/turboquant_inspired/phase_04_quantizer_comparison_nearest/`

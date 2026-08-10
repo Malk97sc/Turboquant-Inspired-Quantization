@@ -1,27 +1,30 @@
-# TurboQuant
+# TurboQuant-Inspired Quantization
 
 [![Documentation](https://img.shields.io/badge/docs-MkDocs-blue)](https://malk97sc.github.io/TurboQuant/)
 [![Tests](https://img.shields.io/badge/tests-99%20passed-success)](https://github.com/Malk97sc/turboquant/actions)
 
-*From-scratch implementation and empirical study of rotation-assisted scalar
-vector quantization, inspired by TurboQuant.* [arXiv:2504.19874](https://arxiv.org/abs/2504.19874)
+A from-scratch empirical study of rotation-assisted scalar quantization.
 
-This project implements the TurboQuant pipeline from first principles and
-experimentally investigates its mathematical assumptions, quantization behavior,
-compression characteristics, and retrieval performance. It is a systematic
-empirical study, not a claim of superiority or a full paper reproduction.
+This repository is not a full reproduction of the TurboQuant paper. It
+implements and evaluates selected quantization components inspired by the
+TurboQuant approach. [arXiv:2504.19874](https://arxiv.org/abs/2504.19874)
+
+The project experimentally investigates the mathematical assumptions,
+quantization behavior, compression characteristics, and retrieval performance
+of a from-scratch rotation-assisted scalar quantization pipeline.
 
 ![TurboQuant pipeline diagram](docs/assets/diagrams/turboquant-pipeline.svg)
 
 ## Research Objective
 
-Investigate how TurboQuant's rotation, scalar quantization, and calibration
-mechanisms affect distortion, compression, and vector-search performance across
-different data distributions, dimensionalities, and bitrates.
+Investigate how TurboQuant-inspired rotation, scalar quantization, and
+calibration components affect distortion, compression, and vector-search
+performance across different data distributions, dimensionalities, and
+bitrates.
 
 The authoritative scientific conclusions live in
-`results/turboquant_minimal/**/conclusion.md`. Documentation pages summarize and
-curate those result artifacts without replacing them.
+`results/turboquant_inspired/**/conclusion.md`. Documentation pages summarize
+and curate those result artifacts without replacing them.
 
 ## Mathematical Foundations
 
@@ -68,8 +71,8 @@ Five research pillars, 11 controlled experiments:
 - Rotation has a large measured benefit for the tested sparse source under the
   fixed-range scalar quantizer and is marginal for isotropic Gaussian sources.
 - On the evaluated normalized-SIFT cosine/IP benchmark, data-dependent PQ/OPQ
-  achieve higher retrieval recall than the current data-oblivious TurboQuant
-  implementation at matched bit budgets.
+  achieve higher retrieval recall than the current TurboQuant-inspired
+  data-oblivious implementation at matched bit budgets.
 
 ## Representative Evidence
 
@@ -94,12 +97,12 @@ gap largely closes.
 ![Phase 8 quality-storage tradeoff at 1M scale](docs/assets/figures/phase-08-1m-quality-storage-tradeoff.png)
 
 On the archived normalized-SIFT cosine/IP benchmark, PQ and OPQ achieve higher
-Recall@10 than the current TurboQuant implementation at matched storage points
-for 256 and 512 bits/vector.
+Recall@10 than the current TurboQuant-inspired implementation at matched
+storage points for 256 and 512 bits/vector.
 
 Selected files under `docs/assets/figures/` are presentation copies for the
 documentation and README. The authoritative experimental figures remain under
-`results/turboquant_minimal/**/figures/`.
+`results/turboquant_inspired/**/figures/`.
 
 ## Retrieval Benchmark
 
@@ -133,8 +136,8 @@ uv run --group benchmarks experiments/10_faiss_evaluation.py \
 
 ## Documentation
 
-Read the **[full documentation](https://malk97sc.github.io/TurboQuant/)** or build
-locally:
+Read the **[full documentation](https://malk97sc.github.io/TurboQuant/)** or
+build locally:
 
 ```bash
 uv sync --frozen --group dev --group docs
@@ -152,11 +155,11 @@ Key pages:
 ## Repository
 
 ```
-turboquant/
+Turboquant-Inspired-Quantization/
 ├── src/
 │   ├── common/             # Shared utilities
 │   ├── turboquant_minimal/ # Educational codec
-│   └── turboquant_paper/   # Paper-oriented codec
+│   └── turboquant_paper/   # Paper-inspired codec
 ├── experiments/            # 11 experiment runners
 ├── docs/                   # Documentation + phase reports
 ├── tests/                  # 99 tests (pytest, strict mypy)
@@ -168,7 +171,7 @@ turboquant/
 ## Scope
 
 This project is a from-scratch implementation, an empirical study, and a
-component-level reproduction.
+component-level reproduction of selected TurboQuant-inspired components.
 
 This project **is NOT** novel research, a full paper reproduction, a production
 vector database, a claim of TurboQuant superiority.

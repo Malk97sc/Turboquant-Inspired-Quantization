@@ -62,8 +62,8 @@ following paper components are explicitly not reproduced:
 The 8-bit decoder overflow bug discovered during this run is documented in
 the result directory with a fix and regression test.
 
-Detailed report at `results/turboquant_minimal/phase_09_component_reproduction/phase09_full_components_sift_20260804/conclusion.md`
+Detailed report at `results/turboquant_inspired/phase_09_component_reproduction/phase09_full_components_sift_20260804/conclusion.md`
 
 ## Artifacts
 
-`results/turboquant_minimal/phase_09_component_reproduction/`
+`results/turboquant_inspired/phase_09_component_reproduction/`

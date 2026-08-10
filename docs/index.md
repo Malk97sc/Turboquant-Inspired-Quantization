@@ -1,23 +1,24 @@
-# TurboQuant
+# TurboQuant-Inspired Quantization
 
-**From scratch implementation and empirical study of rotation scalar vector quantization.**
+**A from-scratch empirical study of rotation-assisted scalar quantization.**
 
 TurboQuant is a vector quantization method that uses random orthogonal rotation plus
 scalar quantization to compress high-dimensional embeddings with negligible training
-cost. This project implements the TurboQuant pipeline from first principles and
-experimentally investigates the assumptions, design choices, and operating conditions
-that determine its behavior.
+cost. This project studies selected components inspired by that paper through a
+from-scratch implementation and controlled experiments.
 
-The project is **not** a claim of TurboQuant superiority or a full paper reproduction.
-It is a systematic empirical study: implement, validate, ablate, benchmark, and explain.
+The project is **not** a full paper reproduction or a claim of TurboQuant
+superiority. It is a systematic empirical study: implement, validate, ablate,
+benchmark, and explain.
 
 ![TurboQuant pipeline diagram](assets/diagrams/turboquant-pipeline.svg)
 
 ## Research Objective
 
-Build a from scratch, reproducible implementation of TurboQuant and experimentally
-investigate how rotation, scalar quantization, and calibration mechanisms affect
-distortion, compression, and vector-search performance across different data
+Build a from-scratch, reproducible implementation of selected
+TurboQuant-inspired components and experimentally investigate how rotation,
+scalar quantization, and calibration mechanisms affect distortion,
+compression, and vector-search performance across different data
 distributions, dimensionalities, and bitrates.
 
 ## Research Questions
