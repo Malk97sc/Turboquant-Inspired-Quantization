@@ -8,20 +8,20 @@ Quantitative summary of every experiment, derived from actual artifacts.
 
 | Field | Value |
 |-------|-------|
-| Scientific question | How much does reconstruction vary across 10 input-plus-rotation trials at 512d/4b? |
+| Scientific question | How much reconstruction variability comes from rotation randomness alone versus input randomness alone at 512d/4b? |
 | Input distribution | Normalized Gaussian vectors, N(0, I) on unit sphere |
 | Dimensions | 512 |
 | Bitrates | 4 bits (16 levels) |
 | Methods | Uniform scalar quantizer, nearest-level assignment |
-| Seeds | 10 codec seeds (0--9); a new unseeded Gaussian input is also drawn per trial |
+| Seeds | 200 rotation seeds (0--199) with fixed input seed 42; 200 input seeds (0--199) with fixed rotation seed 42 |
 | Main metrics | Cosine similarity, MSE, unique codes |
-| Result artifact | `phase_01_rotation_analysis_nearest_512d_4b/` |
+| Result artifact | `phase_01_rotation_analysis/` |
 | Conclusion file | `conclusion.md` |
-| Main quantitative finding | Cosine 0.9882 +/- 0.0004; MSE 4.63e-05 +/- 1.47e-06 |
-| Main interpretation | Combined input/rotation variation is small (MSE SD is 3.2% of mean) at this operating point |
-| Main limitation | Input and rotation both change, so rotation-seed sensitivity is confounded; single operating point |
-| Evidence strength | Moderate for combined trial variation; insufficient for seed-only inference |
-| Reproducibility | `uv run experiments/01_rotation_analysis.py --dims 512 --bits 4 --n 10` |
+| Main quantitative finding | Fixed-input/vary-rotation: cosine 0.988384 +/- 0.000514, MSE 4.54e-05 +/- 2.01e-06; fixed-rotation/vary-input: cosine 0.988366 +/- 0.000493, MSE 4.54e-05 +/- 1.93e-06 |
+| Main interpretation | Rotation-only and input-only variability are both small and numerically similar at this operating point |
+| Main limitation | Single operating point; one fixed vector in the rotation study and one fixed rotation in the input study |
+| Evidence strength | Moderate for local variability decomposition; insufficient for broader source or rate generalization |
+| Reproducibility | `uv run experiments/01_rotation_analysis.py --dims 512 --bits 4 --n 200` |
 
 ## Experiment 02 -- Bitwidth Study
 

@@ -58,7 +58,7 @@ TurboQuant component from Phase 9.
 
 | Experiment | Directory |
 |-----------|-----------|
-| Phase 1 -- Rotation Analysis | `phase_01_rotation_analysis_nearest_512d_4b/` |
+| Phase 1 -- Rotation Analysis | `phase_01_rotation_analysis/` |
 | Phase 2 -- Bitwidth Study | `phase_02_bitwidth_study_nearest/` |
 | Phase 3 -- Dimension Scaling | `phase_03_dimension_scaling_nearest/` |
 | Phase 4 -- Quantizer Comparison | `phase_04_quantizer_comparison_nearest/` |

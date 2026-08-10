@@ -10,9 +10,11 @@
   scale and implementation rather than Gaussian shape (Phase 3, Phase 5a).
 - Skewness remains near zero; excess kurtosis approaches zero as dimension
   increases (from -0.046 at d=128 to -0.003 at d=3072) (Phase 5a).
-- Across 10 Phase 1 trials, cosine is 0.98816 +/- 0.00038 at 512 dimensions and
-  4 bits. Both the input draw and rotation change, so rotation-seed sensitivity
-  is not isolated.
+- In the updated Phase 1 isolation studies at 512 dimensions and 4 bits,
+  fixed-input/vary-rotation and fixed-rotation/vary-input both produce cosine
+  means near 0.98837 and MSE means near 4.54e-05, with very similar standard
+  deviations. This supports local stability while separating the two
+  variability sources.
 - Reconstruction quality is dimension-invariant: cosine near 0.9884 from
   d=128 to d=3072 at 4 bits (Phase 3).
 

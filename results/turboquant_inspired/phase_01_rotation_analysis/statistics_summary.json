@@ -1,0 +1,111 @@
+{
+  "timestamp": "2026-08-10T12:08:49.398902",
+  "uniform_assignment": "nearest_reconstruction_level",
+  "dims": 512,
+  "n_bits": 4,
+  "n_experiments": 200,
+  "studies": {
+    "vary_rotation_fixed_input": {
+      "label": "Fixed input, vary rotation",
+      "fixed_input_seed": 42,
+      "varied_rotation_seeds": [
+        0,
+        199
+      ],
+      "statistics": {
+        "cosine_sim": {
+          "count": 200,
+          "mean": 0.9883835405111313,
+          "std": 0.0005138883479816447,
+          "standard_error": 3.633739356305732e-05,
+          "ci95_low": 0.9883118847500936,
+          "ci95_high": 0.988455196272169,
+          "min": 0.9871824383735657,
+          "max": 0.9900292754173279,
+          "median": 0.988340824842453,
+          "q25": 0.9880615025758743,
+          "q75": 0.9886709153652191
+        },
+        "mse": {
+          "count": 200,
+          "mean": 4.537685930699808e-05,
+          "std": 2.0073531866302474e-06,
+          "standard_error": 1.419413050502673e-07,
+          "ci95_low": 4.5096957221604576e-05,
+          "ci95_high": 4.565676139239159e-05,
+          "min": 3.894806286552921e-05,
+          "max": 5.006870560464449e-05,
+          "median": 4.554381303023547e-05,
+          "q25": 4.425408315000823e-05,
+          "q75": 4.6634725549665745e-05
+        },
+        "unique_codes": {
+          "count": 200,
+          "mean": 12.165,
+          "std": 0.8130685100347019,
+          "standard_error": 0.05749262570147802,
+          "ci95_low": 12.051627040501753,
+          "ci95_high": 12.278372959498245,
+          "min": 10,
+          "max": 14
+        },
+        "n_experiments": 200,
+        "dims": 512,
+        "n_bits": 4,
+        "levels": 16,
+        "mean_code_utilization": 0.7603125
+      }
+    },
+    "vary_input_fixed_rotation": {
+      "label": "Fixed rotation, vary input",
+      "fixed_rotation_seed": 42,
+      "varied_input_seeds": [
+        0,
+        199
+      ],
+      "statistics": {
+        "cosine_sim": {
+          "count": 200,
+          "mean": 0.9883663216233254,
+          "std": 0.0004928844838483705,
+          "standard_error": 3.485219608708141e-05,
+          "ci95_low": 0.9882975946071699,
+          "ci95_high": 0.9884350486394808,
+          "min": 0.9869060516357422,
+          "max": 0.9895610213279724,
+          "median": 0.9883947670459747,
+          "q25": 0.9880523830652237,
+          "q75": 0.9887227863073349
+        },
+        "mse": {
+          "count": 200,
+          "mean": 4.5444269617291865e-05,
+          "std": 1.925343108838061e-06,
+          "standard_error": 1.3614231683701817e-07,
+          "ci95_low": 4.517580288465551e-05,
+          "ci95_high": 4.571273634992822e-05,
+          "min": 4.07773295592051e-05,
+          "max": 5.114886516821571e-05,
+          "median": 4.5332972149481066e-05,
+          "q25": 4.40518988398253e-05,
+          "q75": 4.6670532356074546e-05
+        },
+        "unique_codes": {
+          "count": 200,
+          "mean": 12.095,
+          "std": 0.7542009649141181,
+          "standard_error": 0.053330061666821034,
+          "ci95_low": 11.989835435890763,
+          "ci95_high": 12.200164564109238,
+          "min": 10,
+          "max": 14
+        },
+        "n_experiments": 200,
+        "dims": 512,
+        "n_bits": 4,
+        "levels": 16,
+        "mean_code_utilization": 0.7559375
+      }
+    }
+  }
+}

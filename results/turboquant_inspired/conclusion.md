@@ -103,7 +103,7 @@ reference PyTorch implementation rather than matched production kernels.
 
 ## Authoritative Conclusions
 
-- [Phase 1](phase_01_rotation_analysis_nearest_512d_4b/conclusion.md)
+- [Phase 1](phase_01_rotation_analysis/conclusion.md)
 - [Phase 2](phase_02_bitwidth_study_nearest/conclusion.md)
 - [Phase 3](phase_03_dimension_scaling_nearest/conclusion.md)
 - [Phase 4](phase_04_quantizer_comparison_nearest/conclusion.md)

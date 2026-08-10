@@ -11,7 +11,7 @@ produce conceptual Phases 6--9.
 
 | Exp | Script | Phase | Pillar | Primary question |
 | --- | --- | --- | --- | --- |
-| 01 | `01_rotation_analysis.py` | 1 | 1 | How much combined input-and-rotation variation appears at one operating point? |
+| 01 | `01_rotation_analysis.py` | 1 | 1 | How much variability comes from rotation randomness alone versus input randomness alone at one operating point? |
 | 02 | `02_bitwidth_study.py` | 2 | 2 | How does distortion change as bitrate increases? |
 | 03 | `03_dimension_scaling.py` | 3 | 1 | How does dimension affect distortion, code use, and coordinate diagnostics? |
 | 04 | `04_quantizer_comparison.py` | 4 | 2 | How do fixed-range uniform, optimized uniform, and Lloyd-Max quantizers compare? |
