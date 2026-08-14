@@ -17,14 +17,24 @@ a **stage-1-only, TurboQuant-inspired codec**, not a full reproduction.
 ## Reproduce the real retrieval benchmark
 
 ```bash
-git clone https://github.com/Malk97sc/turboquant-inspired-quantization.git
+git clone git@github.com:Malk97sc/Turboquant-Inspired-Quantization.git
 cd turboquant-inspired-quantization
+```
+
+And after clone the repo:
+
+```bash
 uv sync --frozen --group dev --group benchmarks --group docs
+
 uv run scripts/fetch_sift1m.py
 uv run scripts/fetch_sift1m.py --verify-only
+
 uv run --group benchmarks experiments/10_faiss_evaluation.py --threads 8 \
   --query-batch-size 256 \
   --run-name phase08_sift_1m_reproduction
+
+uv run scripts/validate_phase08_results.py \
+  results/turboquant_inspired/phase_08_faiss_rate_matched/phase08_sift_1m_reproduction
 ```
 
 Phase 8 uses normalized SIFT1M cosine/IP, not canonical SIFT1M L2. PQ/OPQ

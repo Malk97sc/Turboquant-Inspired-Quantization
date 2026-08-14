@@ -1,6 +1,6 @@
 # TurboQuant-Inspired Quantization
 
-[![Documentation](https://img.shields.io/badge/docs-MkDocs-blue)](https://malk97sc.github.io/turboquant-inspired-quantization/)
+[![Documentation](https://img.shields.io/badge/docs-MkDocs-blue)](https://malk97sc.github.io/Turboquant-Inspired-Quantization/)
 [![Tests](https://img.shields.io/badge/tests-pytest-success)](https://github.com/Malk97sc/turboquant-inspired-quantization/actions)
 
 TurboQuant-Inspired Quantization is a research and experimental study of
@@ -61,14 +61,22 @@ batch to avoid repeatedly materializing the same reconstructed code blocks.
 ## Reproduce
 
 ```bash
-git clone https://github.com/Malk97sc/turboquant-inspired-quantization.git
+git clone git@github.com:Malk97sc/Turboquant-Inspired-Quantization.git
 cd turboquant-inspired-quantization
+```
+
+And after clone the repo:
+
+```bash
 uv sync --frozen --group dev --group benchmarks --group docs
+
 uv run scripts/fetch_sift1m.py
 uv run scripts/fetch_sift1m.py --verify-only
+
 uv run --group benchmarks experiments/10_faiss_evaluation.py --threads 8 \
   --query-batch-size 256 \
   --run-name phase08_sift_1m_reproduction
+
 uv run scripts/validate_phase08_results.py \
   results/turboquant_inspired/phase_08_faiss_rate_matched/phase08_sift_1m_reproduction
 ```
