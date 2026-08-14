@@ -454,7 +454,8 @@ def _write_report(
     lines.append(
         "This run measures implemented scalar quantizers, rotation, global calibration, "
         "and per-vector norm renormalization. It is component-level empirical evidence, "
-        "not a full reproduction of the TurboQuant paper."
+        "not a full reproduction of the TurboQuant paper: the QJL residual stage and "
+        "unbiased inner-product estimator are not implemented."
     )
     lines.append("")
 
@@ -618,7 +619,10 @@ def run_experiment(
         "methods": METHODS,
         "duration_seconds": perf_counter() - started,
         "environment": environment_metadata(threads=threads),
-        "scope": "implemented components only; not a full paper reproduction",
+        "scope": (
+            "implemented stage-1 components only; not a full paper reproduction; "
+            "QJL residual stage and unbiased inner-product estimator absent"
+        ),
         "rate_distortion_scaled_definition": "mse * 2 ** (2 * bits_per_dimension)",
         "results": summaries,
     }

@@ -43,8 +43,9 @@ requires $d \times b / 8$ bytes. For example:
 ## Performance Characteristics
 
 The current compact-code search is a PyTorch reference implementation. It is
-correctness-oriented rather than performance-optimized. It is 4--8x slower than
-FAISS-native PQ/OPQ scans after optimization.
+correctness-oriented rather than performance-optimized. Its timing is an
+implementation-level comparison with FAISS-native PQ/OPQ scans, not a portable
+method-latency conclusion.
 
 A native-kernel implementation would be required for competitive production throughput.
 
@@ -53,9 +54,8 @@ A native-kernel implementation would be required for competitive production thro
 ![Phase 8 quality-storage tradeoff at 1M scale](../assets/figures/phase-08-1m-quality-storage-tradeoff.png)
 
 The x-axis is resident index size and the y-axis is Recall@10. This archived
-1M-scale result shows the systems tradeoff that matters in practice: at matched
-resident footprint, the current TurboQuant reference implementation trails PQ
-and OPQ on recall at 256 and 512 bits/vector.
+1M-scale result is preserved for provenance. The validated M-scaled Phase 8
+artifact supplies the current quality/storage conclusion.
 
 ## Experimental Validation
 

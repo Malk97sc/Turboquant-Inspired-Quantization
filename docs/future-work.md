@@ -31,10 +31,15 @@ expected to perform well.
 
 The compact search uses vectorized PyTorch operations (substantially faster than
 the original coordinate-loop reference). A native FAISS distance computer or GPU
-kernel is required for credible production latency claims. Current scan is 4-8x
-slower than FAISS-native after optimization.
+kernel is required for credible production latency claims. The current scan is
+a PyTorch reference implementation and should not be interpreted as a portable
+method-latency comparison against FAISS-native PQ/OPQ scans.
 
 ### Paper-scale reproduction
+
+The most important fidelity gap is the unimplemented 1-bit QJL residual stage
+and its unbiased inner-product estimator. Completing it is required before
+describing a retrieval run as paper-faithful.
 
 The Phase 9 sweep validates core components. Full reproduction requires the
 paper's exact datasets, preprocessing, baselines, index settings, production

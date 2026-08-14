@@ -19,6 +19,12 @@ BITWIDTHS = [2, 3, 4, 5, 6, 8]
 DIMENSIONS = [128, 256, 512, 768, 1024, 1536]
 DATA_MODELS = ["gaussian", "sparse"]
 METHODS = ["uniform", "lloyd_max", "turboquant", "turboquant_plus"]
+METHOD_LABELS = {
+    "uniform": "Uniform",
+    "lloyd_max": "Lloyd-Max",
+    "turboquant": "TurboQuant",
+    "turboquant_plus": "Norm-Calibrated TurboQuant",
+}
 DEFAULT_N_VECTORS = 1000
 DEFAULT_N_CALIBRATION = 256
 ROTATION_SEED = 42
@@ -158,7 +164,7 @@ def _print_summary(stats: dict[str, Any]) -> None:
     for data_model in stats["data_models"]:
         print(f"\nData model: {data_model}")
         for method in stats["methods"]:
-            print(f"  Method: {method.replace('_', ' ')}")
+            print(f"  Method: {METHOD_LABELS[method]}")
             for bits in stats["bitwidths"]:
                 bit_stats = stats["results_stats"][data_model][method][str(bits)]
                 print(
@@ -187,7 +193,7 @@ def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
         "uniform": "Uniform",
         "lloyd_max": "Lloyd-Max",
         "turboquant": "TurboQuant",
-        "turboquant_plus": "TurboQuant+",
+        "turboquant_plus": "Norm-Calibrated TurboQuant",
     }
 
     def _reference_result(source: str, method: str) -> dict[str, Any]:
@@ -208,7 +214,7 @@ def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
         )
 
     required_bitwidths = {2, 4, 8}
-    if set(stats["bitwidths"]) != required_bitwidths:
+    if not required_bitwidths.issubset(stats["bitwidths"]):
         header_lines = [
             "# Phase 7 TurboQuant Component Comparison -- Parameterized Run",
             "",
@@ -251,7 +257,7 @@ def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
         tolerance=0.03,
     )
 
-    # ── Evidence: TurboQuant+ calibration effect ────────────────────
+    # Calibration effect for the repository-defined norm-calibrated variant.
     gaussian_tq_ref = _reference_result("gaussian", "turboquant")
     gaussian_tq_plus_ref = _reference_result("gaussian", "turboquant_plus")
     sparse_tq_ref = _reference_result("sparse", "turboquant")
@@ -282,7 +288,7 @@ def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
             "Calibration vectors per condition": str(stats["n_calibration_vectors"]),
             "Bitwidths": ", ".join(str(bits) for bits in stats["bitwidths"]),
             "Sources": "normalized Gaussian and normalized sparse vectors",
-            "Methods": "uniform, Gaussian Lloyd-Max, TurboQuant, and TurboQuant+",
+            "Methods": "uniform, Gaussian Lloyd-Max, TurboQuant, and Norm-Calibrated TurboQuant",
         },
     )
 
@@ -290,6 +296,12 @@ def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
         "## 1. Main Result",
         "",
     ]
+
+    lines.append(
+        "Norm-Calibrated TurboQuant is a repository-defined global-scale extension, "
+        "not a paper-defined TurboQuant variant."
+    )
+    lines.append("")
 
     # Rate-distortion gains
     lines.append(
@@ -374,7 +386,7 @@ def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
         f"{g_tq['2']['mse']['mean'] / g_uniform['2']['mse']['mean']:.1f}x at 2 bits, "
         f"{g_tq['4']['mse']['mean'] / g_uniform['4']['mse']['mean']:.1f}x at 4 bits, "
         f"and {g_tq['8']['mse']['mean'] / g_uniform['8']['mse']['mean']:.1f}x at 8 bits. "
-        f"The Lloyd-Max, TurboQuant, and TurboQuant+ lines are {lm_tq_4.label}."
+        f"The Lloyd-Max, TurboQuant, and Norm-Calibrated TurboQuant lines are {lm_tq_4.label}."
     )
     lines.append("")
 
@@ -388,7 +400,7 @@ def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
         f"Uniform quantization inflates reconstruction norm at low precision: "
         f"mean {uniform_norm_2:.2f} at 2 bits, {uniform_norm_4:.2f} at 4 bits. "
         f"The paper-style quantizers stay closer to the unit-norm target. "
-        f"TurboQuant+ applies a fitted global scale from the calibration set; "
+        f"Norm-Calibrated TurboQuant applies a fitted global scale from the calibration set; "
         f"it changes MSE {magnitude_phrase(gaussian_cal_effect)} "
         f"and cannot change cosine similarity because positive global scaling "
         f"preserves direction."
@@ -397,7 +409,7 @@ def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
 
     # ── Calibration Effect ─────────────────────────────────────────
     lines += [
-        "## 4. TurboQuant+ Calibration Effect",
+        "## 4. Norm-Calibrated TurboQuant Effect",
         "",
     ]
     lines.append(
@@ -433,7 +445,7 @@ def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
         "",
         "- Both sources are synthetic and normalized; real embeddings may differ.",
         "- The same fixed rotation seed is used throughout.",
-        "- TurboQuant+ fits one global scalar; per-vector correction may differ.",
+        "- Norm-Calibrated TurboQuant fits one global scalar; per-vector correction may differ.",
         "- Evaluates reconstruction, not retrieval.",
         "- Figure curves aggregate dimensions.",
         "",
@@ -473,7 +485,7 @@ def _write_conclusion(stats: dict[str, Any], output_path: Path) -> None:
         ),
         evidence_finding(
             5,
-            f"TurboQuant+ provides a {gaussian_cal_effect.label} MSE change",
+            f"Norm-Calibrated TurboQuant provides a {gaussian_cal_effect.label} MSE change",
             evidence=magnitude_phrase(gaussian_cal_effect),
         ),
     ]

@@ -63,7 +63,8 @@ the unrotated curves separate sharply upward with dimension.
 
 ## Calibration
 
-- Global norm calibration (TurboQuant+) has negligible average effect: scale
+- Global norm calibration (Norm-Calibrated TurboQuant, a repository-defined
+  extension rather than a paper variant) has negligible average effect: scale
   factors remain within 0.3% of unity; individual-condition mean-MSE changes
   range from a 0.20% reduction to a 0.01% increase (Phase 7).
 - Per-vector unit renormalization eliminates norm error but harms MSE at

@@ -5,6 +5,9 @@
 Decompose which implemented TurboQuant components materially change measured
 error and code behavior when the source, rate, and dimension vary together.
 
+Norm-Calibrated TurboQuant is a repository-defined global-scale extension, not
+a paper-defined TurboQuant variant.
+
 ## Research Question
 
 Across Gaussian, sparse, and real SIFT inputs, which components dominate the
@@ -51,6 +54,8 @@ dimensions; real SIFT is evaluated at its native 128 dimensions.
 ## Limitations
 
 - This is a component reproduction, not a full paper reproduction.
+- The paper's QJL residual stage and unbiased inner-product estimator are not
+  implemented; this phase analyzes the stage-1 components only.
 - RaBitQ, canonical SIFT1M L2, paper-specific kernels, and named paper
   figure/table protocols are out of scope.
 - The large sparse rotation gains are specific to the tested sparse generator

@@ -1,8 +1,9 @@
 # Research Objective
 
-Build a from-scratch, reproducible implementation of TurboQuant and experimentally
-investigate the assumptions, design choices, and operating conditions that determine
-its quantization and retrieval performance.
+Build a from-scratch, reproducible implementation of selected
+TurboQuant-inspired stage-1 components and experimentally investigate the
+assumptions, design choices, and operating conditions that determine their
+quantization and retrieval performance.
 
 ## Motivation
 
@@ -25,6 +26,11 @@ This project started as an attempt to understand TurboQuant by implementing it f
 first principles. It evolved into a controlled empirical study of its mathematical
 assumptions, quantization behavior, compression characteristics, and retrieval
 performance.
+
+The paper's second-stage 1-bit QJL residual mechanism and unbiased
+inner-product estimator are not implemented. The retrieval study therefore
+evaluates a stage-1-only TurboQuant-inspired codec, not the complete paper
+inner-product method.
 
 ## Research Pillars
 

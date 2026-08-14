@@ -6,10 +6,14 @@ Test whether the full spherical-density TurboQuant pipeline and its held-out
 norm calibration provide measurable reconstruction gains beyond Gaussian
 Lloyd-Max and the fixed-range uniform baseline.
 
+Norm-Calibrated TurboQuant is a repository-defined global-scale extension, not
+a paper-defined TurboQuant variant. This reconstruction-only phase does not
+implement or evaluate the paper's QJL residual or unbiased-IP stage.
+
 ## Research Question
 
 How do uniform, Gaussian Lloyd-Max, spherical-density TurboQuant, and
-TurboQuant+ compare across dimensions, bitwidths, and the two synthetic source
+Norm-Calibrated TurboQuant compare across dimensions, bitwidths, and the two synthetic source
 families used in this study?
 
 ## Methodology Summary
@@ -25,7 +29,7 @@ calibration choices.
 - bitwidths `2, 3, 4, 5, 6, 8`
 - normalized Gaussian and normalized sparse sources
 - 72 total conditions
-- 256 calibration vectors for TurboQuant+
+- 256 calibration vectors for Norm-Calibrated TurboQuant
 
 ## Authoritative Result
 
@@ -57,7 +61,7 @@ calibration choices.
 The y-axis is `uniform MSE / method MSE`, so larger values mean larger
 improvement over the fixed-range baseline. The main gain is the move to any of
 the three non-uniform methods at low rate; the differences among Lloyd-Max,
-TurboQuant, and TurboQuant+ are visually negligible at this scale.
+TurboQuant, and Norm-Calibrated TurboQuant are visually negligible at this scale.
 
 ## Artifacts
 

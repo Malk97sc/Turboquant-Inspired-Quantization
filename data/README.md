@@ -1,19 +1,29 @@
 # Local datasets
 
-This directory is intentionally data-free. Benchmark datasets can be large and may have licenses
-that prohibit redistribution.
+Datasets are intentionally not committed. The Phase 8 real-data benchmark uses
+the canonical SIFT1M layout:
 
-The current loaders accept:
+```text
+data/
+└── sift/
+    ├── sift_base.fvecs   # 1,000,000 x 128 float32 vectors
+    └── sift_query.fvecs  # 10,000 x 128 float32 vectors
+```
 
-- `.npy`: a non-empty, two-dimensional numeric NumPy array.
-- `.fvecs`: standard FAISS records with one `int32` dimension prefix per float32 vector.
+Acquire and validate those files with:
 
-Pass separate database and query files to `experiments/10_faiss_evaluation.py`; `--training-path`
-optionally supplies an independent training split. Subsets are selected deterministically from the
-whole file instead of taking a prefix. Optional precomputed ground truth must correspond to the
-complete selected database/query workload and the same retrieval metric.
+```bash
+uv run scripts/fetch_sift1m.py
+uv run scripts/fetch_sift1m.py --verify-only
+```
 
-Record dataset origin, license, preprocessing, and train/query split alongside any published
-result. The retrieval and component-reproduction runners automatically include SHA-256 checksums
-for supplied files in their metadata. In particular, the SIFT runner normalizes vectors and uses
-cosine/IP rather than canonical SIFT1M L2 search.
+The script downloads the public ANN SIFT1M archive from the TexMex/IRISA FTP
+source, extracts only the required files, validates their record layouts and
+dimensions, and prints SHA-256 checksums. Keep the printed checksums with a
+published run. The original archive may have separate usage terms; it is not
+redistributed by this repository.
+
+Phase 8 normalizes vectors and uses cosine/inner-product search, not the
+canonical SIFT1M L2 protocol. A real run fails explicitly if either required
+file is absent. Use `--dataset synthetic` only for an intentional synthetic
+workload.

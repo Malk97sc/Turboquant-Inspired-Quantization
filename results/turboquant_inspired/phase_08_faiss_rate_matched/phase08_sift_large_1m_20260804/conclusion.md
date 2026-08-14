@@ -1,5 +1,9 @@
 # Phase 8 -- Retrieval Evaluation (1M Normalized SIFT)
 
+> Historical result: this run used the superseded PQ/OPQ training protocol.
+> It evaluates the repository's stage-1-only TurboQuant-inspired codec, not
+> the paper's QJL residual stage or unbiased inner-product estimator.
+
 ## Research Question
 
 When the full 1,000,000-vector normalized-SIFT database is searched, does

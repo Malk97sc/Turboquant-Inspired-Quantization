@@ -18,6 +18,27 @@ class SearchBenchmark:
     latency_ms_per_query: list[float]
 
 
+def pq_training_size_requirement(
+    subquantizers: int,
+    bits: int,
+    *,
+    min_points_per_centroid: int = FAISS_RECOMMENDED_POINTS_PER_CENTROID,
+) -> int:
+    """Return the benchmark training heuristic for a PQ configuration.
+
+    FAISS trains one codebook with ``2**bits`` centroids for each subquantizer.
+    The benchmark requires the configured number of samples per centroid for
+    every codebook, making the selected training budget explicit in ``M``.
+    """
+    if subquantizers <= 0:
+        raise ValueError("subquantizers must be positive")
+    if not 1 <= bits <= 8:
+        raise ValueError("bits must be between 1 and 8")
+    if min_points_per_centroid <= 0:
+        raise ValueError("min_points_per_centroid must be positive")
+    return subquantizers * (1 << bits) * min_points_per_centroid
+
+
 def as_float32_matrix(vectors: np.ndarray) -> FloatMatrix:
     """Return a contiguous two-dimensional float32 matrix."""
     matrix = np.asarray(vectors, dtype=np.float32)
@@ -111,7 +132,11 @@ def train_pq_index(
     if dimension // subquantizers == 2 and bits < 3:
         raise ValueError("FAISS search requires at least 3 bits for two-dimensional PQ subvectors")
     training_bits = 8 if use_opq else bits
-    minimum_training_size = min_points_per_centroid * (1 << training_bits)
+    minimum_training_size = pq_training_size_requirement(
+        subquantizers,
+        training_bits,
+        min_points_per_centroid=min_points_per_centroid,
+    )
     if training.shape[0] < minimum_training_size:
         raise ValueError(
             f"training set must contain at least {minimum_training_size} vectors "

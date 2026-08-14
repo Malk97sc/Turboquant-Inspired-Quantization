@@ -15,7 +15,7 @@ METHOD_LABELS = {
     "uniform": "Uniform",
     "lloyd_max": "Lloyd-Max",
     "turboquant": "TurboQuant",
-    "turboquant_plus": "TurboQuant+",
+    "turboquant_plus": "Norm-Calibrated TurboQuant",
 }
 
 DATA_MODEL_LABELS = {

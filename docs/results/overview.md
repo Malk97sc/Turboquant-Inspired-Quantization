@@ -11,6 +11,13 @@ The project's experimental results are organized into a hierarchy:
 Single source of truth for experiment conclusions:
 `results/turboquant_inspired/**/conclusion.md`
 
+Phase 8's hardened M-scaled PQ/OPQ rerun is a complete authoritative artifact:
+its summary, CSV, figures, and conclusion were generated and validated.
+Earlier Phase 8 directories remain historical evidence and are not the
+authoritative basis for current retrieval claims. All retrieval results
+refer to the stage-1-only TurboQuant-inspired implementation; the paper's QJL
+residual stage and unbiased inner-product estimator are absent.
+
 Selected documentation figures under `docs/assets/figures/` are presentation
 copies for the MkDocs site only. Their authoritative source remains the
 corresponding artifact under `results/turboquant_inspired/**/figures/`.
@@ -22,6 +29,9 @@ corresponding artifact under `results/turboquant_inspired/**/figures/`.
 ![Physical compression evidence](../assets/figures/phase-06-compression-ratio.png)
 
 ![Retrieval tradeoff evidence at 1M scale](../assets/figures/phase-08-1m-quality-storage-tradeoff.png)
+
+The retrieval figure is an archived presentation copy. See the Phase 8 result
+page for the hardened-run status before interpreting it quantitatively.
 
 ![Component-level reproduction evidence on real SIFT](../assets/figures/phase-09-real-sift-normalized-mse.png)
 
@@ -65,5 +75,5 @@ TurboQuant component from Phase 9.
 | Phase 5 -- Theory Validation | `phase_05_gaussianity_analysis/`, `phase_05_rotation_ablation_nearest/`, `phase_05_codebook_utilization_nearest/` |
 | Phase 6 -- Bit Packing | `phase_06_bit_packing/` |
 | Phase 7 -- TurboQuant Component Study | `phase_07_turboquant_component_study/` |
-| Phase 8 -- FAISS Evaluation | `phase_08_faiss_rate_matched/` |
+| Phase 8 -- FAISS Evaluation | `phase_08_faiss_rate_matched/phase08_sift_1m_hardened_batch256_8threads_20260813/` |
 | Phase 9 -- Component Reproduction | `phase_09_component_reproduction/` |

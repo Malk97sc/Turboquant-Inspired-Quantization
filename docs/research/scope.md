@@ -1,36 +1,35 @@
 # Scope
 
-## What This Project Is
+## What this project implements
 
-This project is a **from-scratch implementation and empirical study** of
-rotation-assisted scalar vector quantization. It implements known algorithms and
-evaluates them systematically under controlled conditions.
+This is a from-scratch empirical study of rotation-assisted scalar
+quantization. The implemented path includes Haar/random orthogonal rotation,
+Beta-density scalar quantization, Gaussian Lloyd-Max quantization,
+reconstruction, packed codes, direct asymmetric stage-1 retrieval, and
+repository-specific experimental extensions.
 
-The project demonstrates:
+**Norm-Calibrated TurboQuant** is a global scalar norm calibration experiment.
+It is a repository-defined extension, not a paper-defined TurboQuant variant.
 
-- Controlled experiments, with multi-seed uncertainty quantification in the
-  retrieval and component-reproduction phases and explicit single-seed limits
-  in most earlier phases.
-- Understanding of concentration of measure and its implications for quantization.
-- Honest reporting of negative results.
-- Component-level reproduction of TurboQuant's core mechanisms.
+## Critical fidelity boundary
 
-## What This Project Is NOT
+The TurboQuant paper's complete inner-product method includes a second-stage
+1-bit Quantized Johnson-Lindenstrauss (QJL) residual mechanism used for an
+unbiased inner-product estimator. This repository does **not** implement that
+QJL residual stage, the unbiased estimator, or the full paper
+inner-product/nearest-neighbor pipeline.
 
-This project is **not**:
+Accordingly, the retrieval experiments evaluate a **stage-1-only,
+TurboQuant-inspired codec**. They do not reproduce the paper's complete method
+and must not be used as evidence for general TurboQuant claims.
 
-- **Novel research.** The TurboQuant algorithm comes from the paper by Google
-  Research; this is an independent reimplementation.
-- **A full paper reproduction.** RaBitQ, paper-specific production kernels, exact
-  dataset configurations, and named figures/tables are not reproduced.
-- **A production vector database.** The compact-code search is a correctness-oriented
-  PyTorch reference, not a native-kernel production implementation.
-- **A claim of TurboQuant superiority.** On the evaluated normalized-SIFT cosine/IP
-  benchmark, data-dependent PQ/OPQ achieve higher recall at matched bit budgets.
+## What the study does not claim
 
-## Evaluation Scope
+- Novel research or ownership of the TurboQuant method.
+- A paper-faithful full reproduction, including QJL residual estimation.
+- A production vector database or native-kernel latency comparison.
+- Canonical SIFT1M L2 results; Phase 8 uses normalized-SIFT cosine/IP.
+- TurboQuant superiority over PQ, OPQ, or broader ANN systems.
 
-The current benchmark uses normalized SIFT vectors evaluated under cosine/inner-product
-retrieval. This is a legitimate evaluation regime, but it is **not** the canonical
-SIFT1M L2 protocol. Results should not be compared directly against published SIFT1M L2
-benchmarks.
+The conclusions are limited to the implementation, data regime, metrics, and
+controlled protocols recorded in the linked result artifacts.

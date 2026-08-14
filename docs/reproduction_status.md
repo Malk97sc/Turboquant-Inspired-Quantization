@@ -2,7 +2,9 @@
 
 This project is an implementation study and empirical validation organized around
 five research pillars (see [roadmap.md](../roadmap.md) and [README.md](../README.md)).
-It does not claim full paper reproduction.
+It does not claim full paper reproduction. In particular, the paper's 1-bit
+QJL residual stage and unbiased inner-product estimator are absent; retrieval
+is a stage-1-only TurboQuant-inspired codec evaluation.
 
 The repository implements and tests the mathematical components needed for its
 current experiments:
@@ -10,7 +12,7 @@ current experiments:
 - sign-corrected Gaussian QR sampling from Haar O(d);
 - uniform (fixed-range and optimized-range), Gaussian Lloyd-Max, and
   spherical-density scalar quantization;
-- global norm calibration;
+- global norm calibration (Norm-Calibrated TurboQuant, a repository extension);
 - physical bit packing;
 - direct asymmetric inner products over quantized coordinates;
 - rate-matched PQ/OPQ/TurboQuant benchmark configuration;
@@ -30,10 +32,11 @@ SIFT inputs are row-normalized for cosine/IP retrieval. Those Phase 8
 measurements are not the canonical L2 SIFT1M protocol and are documented
 separately in the Phase 8 report.
 
-The Phase 8 rate-matched normalized-SIFT sweep is complete at 20,000, 100,000,
-and 1,000,000 database vectors. PQ/OPQ have higher recall at 256 and 512
-bits/vector; TurboQuant has negligible training time and similar resident
-storage but a slower compact scan. This is not canonical SIFT1M L2 evidence.
+The archived Phase 8 normalized-SIFT sweeps cover 20,000, 100,000, and
+1,000,000 vectors, but their PQ/OPQ training protocol is superseded. The
+validated 1M hardened rerun uses the explicit M-scaled training requirement and
+is the current retrieval artifact. This remains normalized-SIFT cosine/IP
+evidence, not canonical SIFT1M L2 evidence.
 
 The Phase 9 five-seed component sweep over synthetic Gaussian, controlled
 sparse, and sampled real SIFT vectors is also complete and reviewed. Its 1,980

@@ -10,6 +10,7 @@ from common.datasets import (
     deterministic_sample_indices,
     generate_clustered_unit_vectors,
     load_vector_matrix,
+    sift1m_paths,
     vector_matrix_shape,
 )
 from common.metrics import mean_cosine_similarity, mse, relative_l2_error
@@ -93,6 +94,11 @@ def test_load_vector_matrix_rejects_invalid_or_nonfinite_data(tmp_path: Path) ->
     np.save(empty, np.empty((0, 4), dtype=np.float32))
     with pytest.raises(ValueError, match="non-empty"):
         load_vector_matrix(empty)
+
+
+def test_sift1m_paths_fails_with_explicit_acquisition_guidance(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError, match="fetch_sift1m.py"):
+        sift1m_paths(tmp_path / "sift")
 
 
 def test_distribution_stats_include_uncertainty() -> None:

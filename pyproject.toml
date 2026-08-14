@@ -14,9 +14,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://malk97sc.github.io/TurboQuant/"
-Documentation = "https://malk97sc.github.io/TurboQuant/"
-Repository = "https://github.com/Malk97sc/turboquant"
+Homepage = "https://malk97sc.github.io/turboquant-inspired-quantization/"
+Documentation = "https://malk97sc.github.io/turboquant-inspired-quantization/"
+Repository = "https://github.com/Malk97sc/turboquant-inspired-quantization"
 
 [dependency-groups]
 dev = [

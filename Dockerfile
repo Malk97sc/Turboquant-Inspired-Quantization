@@ -43,6 +43,7 @@ COPY --from=development-dependencies --chown=app:app /app/.venv /app/.venv
 COPY --chown=app:app pyproject.toml uv.lock README.md ./
 COPY --chown=app:app src ./src
 COPY --chown=app:app experiments ./experiments
+COPY --chown=app:app scripts ./scripts
 COPY --chown=app:app tests ./tests
 
 RUN mkdir -p data results && chown app:app /app data results

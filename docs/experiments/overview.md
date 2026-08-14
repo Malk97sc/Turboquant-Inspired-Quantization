@@ -55,6 +55,9 @@ The retrieval experiment closes the loop by testing whether compact codes
 remain competitive once recall, latency, and resident footprint are measured
 jointly.
 
+The displayed Phase 8 figure is historical. Use the validated hardened result
+directory for the current retrieval ranking and figures.
+
 ## Running
 
 ```bash

@@ -1,55 +1,35 @@
 # Troubleshooting
 
-## Common Issues
+## SIFT1M is missing
 
-### FAISS not found
+```bash
+uv run scripts/fetch_sift1m.py
+uv run scripts/fetch_sift1m.py --verify-only
+```
+
+Phase 8 expects `data/sift/sift_base.fvecs` and `data/sift/sift_query.fvecs`.
+It fails rather than silently selecting synthetic data. For a deliberate
+synthetic run, add `--dataset synthetic`.
+
+## FAISS is unavailable
 
 ```bash
 uv sync --frozen --group dev --group benchmarks
 ```
 
-FAISS is an optional dependency. Only experiments 10 and 11 require it.
-
-### SIFT data not found
-
-This repository does not distribute SIFT data. Download `sift_base.fvecs` and
-`sift_query.fvecs` separately and place them in `data/`. See `data/README.md`
-for supported formats.
-
-### Import errors
-
-Ensure the virtual environment is active or use `uv run`:
-
-```bash
-uv run pytest
-uv run experiments/01_rotation_analysis.py
-```
-
-### Test failures
-
-```bash
-uv run pytest -x -v
-```
-
-The `-x` flag stops at the first failure. `-v` shows detailed output.
-
-### Type checking
-
-```bash
-uv run mypy
-```
-
-Project uses strict mypy mode. All source, experiment, and test files are checked.
-
-### Linting
+## Quality checks fail
 
 ```bash
 uv run ruff check .
 uv run ruff format --check .
+uv run mypy .
+uv run pytest -x -v
+uv run mkdocs build --strict
 ```
 
-### Results differ from published numbers
+## Results differ
 
-Results may vary slightly with different random seeds unless the exact documented
-seeds are used. The published authoritative results use fixed seeds documented
-in each experiment's default parameters.
+Confirm the SIFT file checksums, `--run-name`, seeds, vector counts, rate
+configuration, and environment metadata in the generated summary JSON. Search
+latency is hardware and implementation dependent; it is not a portable method
+comparison.

@@ -26,6 +26,11 @@ All experiments follow a consistent protocol:
 - **Consistent metrics:** MSE, cosine similarity, relative L2 error, code utilization,
   and retrieval recall.
 
+For Phase 8, the protocol also records canonical SIFT input checksums and uses
+an explicit PQ/OPQ training requirement of `M * 2**bits * 39`. The retrieval
+pipeline is stage-1-only: it excludes the paper's QJL residual stage and
+unbiased inner-product estimator.
+
 ## Experiment Runners
 
 Each experiment has a numbered runner script in `experiments/`:

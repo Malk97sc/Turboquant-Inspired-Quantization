@@ -11,6 +11,13 @@ storage, and search quality in the implemented TurboQuant-inspired pipeline.
 The repository is a from-scratch implementation and empirical component study,
 not a full paper reproduction.
 
+## Retrieval fidelity boundary
+
+The repository implements a stage-1-only TurboQuant-inspired scalar codec. The
+TurboQuant paper's 1-bit QJL residual stage and unbiased inner-product
+estimator are not implemented. Phase 8 retrieval findings therefore do not
+evaluate the paper's complete inner-product pipeline.
+
 ## Strongest Findings
 
 - Source-matched non-uniform quantizers provide the dominant low-rate
@@ -25,9 +32,9 @@ not a full paper reproduction.
   error in the evaluated regimes.
 - Bit packing is exactly reversible in all tested conditions and realizes the
   expected aligned storage savings.
-- On normalized-SIFT cosine/IP retrieval, PQ or OPQ achieves higher Recall@10
-  than the current TurboQuant-inspired implementation at 256 and 512
-  bits/vector across the archived 20k, 100k, and 1M database scales.
+- The validated normalized-SIFT cosine/IP retrieval run finds PQ ahead at 128
+  and 256 bits/vector and OPQ ahead at 512 bits/vector. The M-scaled hardened
+  artifact is the current quantitative retrieval result.
 
 ## Representative Evidence
 
@@ -61,20 +68,20 @@ and the gap grows with dimension.
 rotation is a large practical effect because it redistributes energy into a
 better-matched coordinate distribution.
 
-### Figure C -- Retrieval recall favors the trained PQ or OPQ baselines
+### Figure C -- Hardened retrieval recall comparison
 
-![Phase 8 recall versus resident footprint at 1M scale.](phase_08_faiss_rate_matched/phase08_sift_large_1m_20260804/figures/figure_04_quality_storage_tradeoff.png)
+![Phase 8 recall versus resident footprint at 1M scale.](phase_08_faiss_rate_matched/phase08_sift_1m_hardened_batch256_8threads_20260813/figures/figure_04_quality_storage_tradeoff.png)
 
 **What to look at.** The x-axis is resident index size in MiB, and the y-axis
-is Recall@10. Error bars show uncertainty across archived seeds.
+is Recall@10. Error bars show uncertainty across the three hardened-run seeds.
 
-**Observed pattern.** At matched storage points, PQ and OPQ occupy roughly the
-magnitude of footprint while reaching higher recall than TurboQuant at 256 and
-512 bits/vector.
+**Observed pattern.** At matched storage points, PQ leads at 128 and 256
+bits/vector and OPQ leads at 512 bits/vector. Both trained methods exceed the
+stage-1-only TurboQuant Recall@10 at 256 and 512 bits/vector.
 
-**Interpretation.** The current data-oblivious TurboQuant-inspired implementation does
-not outperform the trained FAISS baselines on the normalized-SIFT cosine/IP
-retrieval benchmark archived in this repository.
+**Interpretation.** The hardened stage-1-only implementation does not
+outperform the trained FAISS baselines in this normalized-SIFT cosine/IP
+protocol.
 
 ## What the Program Establishes
 
@@ -89,8 +96,9 @@ Collectively, the experiments support a consistent current research story:
    Lloyd-Max.
 4. Logical rate reductions carry through to compact physical storage via
    lossless bit packing.
-5. Faster data-oblivious setup does not imply higher retrieval recall on the
-   normalized-SIFT cosine/IP benchmark used here.
+5. The validated retrieval comparison finds that data-oblivious setup does not
+   imply higher Recall@10 in this normalized-SIFT cosine/IP protocol; the
+   hardened artifact is authoritative for this repository.
 
 ## What the Program Does Not Establish
 
@@ -112,10 +120,17 @@ reference PyTorch implementation rather than matched production kernels.
 - [Phase 5c](phase_05_codebook_utilization_nearest/conclusion.md)
 - [Phase 6](phase_06_bit_packing/conclusion.md)
 - [Phase 7](phase_07_turboquant_component_study/conclusion.md)
-- [Phase 8 20k validation run](phase_08_faiss_rate_matched/phase08_sift_validation_20k_20260804/conclusion.md)
-- [Phase 8 100k intermediate run](phase_08_faiss_rate_matched/phase08_sift_intermediate_100k_20260804/conclusion.md)
-- [Phase 8 1M large run](phase_08_faiss_rate_matched/phase08_sift_large_1m_20260804/conclusion.md)
+- [Phase 8 hardened 1M run](phase_08_faiss_rate_matched/phase08_sift_1m_hardened_batch256_8threads_20260813/conclusion.md)
 - [Phase 9](phase_09_component_reproduction/phase09_full_components_sift_20260804/conclusion.md)
+
+## Historical Phase 8 Artifacts
+
+These archived runs preserve provenance but use the superseded PQ/OPQ training
+protocol. They are not authoritative for current retrieval claims.
+
+- [20k validation run](phase_08_faiss_rate_matched/phase08_sift_validation_20k_20260804/conclusion.md)
+- [100k intermediate run](phase_08_faiss_rate_matched/phase08_sift_intermediate_100k_20260804/conclusion.md)
+- [1M large run](phase_08_faiss_rate_matched/phase08_sift_large_1m_20260804/conclusion.md)
 
 ## Documentation Hierarchy
 

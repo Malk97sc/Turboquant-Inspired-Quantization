@@ -3,8 +3,8 @@
 ## Development Setup
 
 ```bash
-git clone https://github.com/Malk97sc/turboquant
-cd turboquant
+git clone https://github.com/Malk97sc/turboquant-inspired-quantization.git
+cd turboquant-inspired-quantization
 uv sync --frozen --group dev
 ```
 
@@ -16,7 +16,7 @@ All contributions must pass:
 uv run ruff check .         # Linting
 uv run ruff format --check . # Formatting (line length: 100)
 uv run mypy                 # Strict type checking (Python 3.13)
-uv run pytest               # 99 tests
+uv run pytest
 ```
 
 ## Code Style

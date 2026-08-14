@@ -22,8 +22,9 @@ The project supports loading real vector data for retrieval benchmarks:
 | `.npy` | NumPy array with shape $(n, d)$ |
 | `.fvecs` | FAISS binary format (int32 dimension prefix + float32 vectors) |
 
-**Important:** This repository does not download or redistribute third-party
-datasets. Benchmark data must be supplied locally.
+**Important:** This repository does not commit or redistribute third-party
+datasets. The documented `uv run scripts/fetch_sift1m.py` command downloads the
+public source into the canonical `data/sift/` layout and validates it locally.
 
 ### SIFT Normalization
 

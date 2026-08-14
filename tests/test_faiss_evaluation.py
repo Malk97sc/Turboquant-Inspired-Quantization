@@ -11,6 +11,7 @@ from common.faiss_evaluation import (  # noqa: E402
     build_flat_ip_index,
     build_pq_index,
     normalize_rows,
+    pq_training_size_requirement,
     recall_at_k,
     serialized_index_size,
     train_pq_index,
@@ -222,3 +223,20 @@ def test_pq_index_rejects_undertrained_codebooks() -> None:
 
     with pytest.raises(ValueError, match="per centroid"):
         build_pq_index(database, database, subquantizers=2, bits=2)
+
+
+@pytest.mark.parametrize(
+    ("subquantizers", "bits", "expected"),
+    [(1, 1, 78), (16, 8, 159_744), (32, 8, 319_488), (64, 8, 638_976)],
+)
+def test_pq_training_requirement_scales_with_subquantizers_and_bits(
+    subquantizers: int, bits: int, expected: int
+) -> None:
+    assert pq_training_size_requirement(subquantizers, bits) == expected
+
+
+def test_pq_training_requirement_rejects_invalid_configuration() -> None:
+    with pytest.raises(ValueError, match="subquantizers"):
+        pq_training_size_requirement(0, 8)
+    with pytest.raises(ValueError, match="bits"):
+        pq_training_size_requirement(1, 9)

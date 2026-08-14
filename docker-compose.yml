@@ -1,11 +1,11 @@
-name: turboquant
+name: turboquant-inspired-quantization
 
 services:
   shell:
     build:
       context: .
       target: development
-    image: turboquant:development
+    image: turboquant-inspired-quantization:development
     init: true
     volumes:
       - ./src:/app/src
@@ -20,11 +20,11 @@ services:
     build:
       context: .
       target: test
-    image: turboquant:test
+    image: turboquant-inspired-quantization:test
     init: true
 
   experiment:
-    image: turboquant:development
+    image: turboquant-inspired-quantization:development
     init: true
     volumes:
       - ./data:/app/data
@@ -35,7 +35,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.benchmarks
-    image: turboquant:benchmarks
+    image: turboquant-inspired-quantization:benchmarks
     init: true
     volumes:
       - ./data:/app/data

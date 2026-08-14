@@ -50,7 +50,7 @@ pipeline:
 
 $$z \to Q_{\text{spherical}}(z) \to \hat{z} \to R^T \hat{z}$$
 
-With optional global norm calibration (TurboQuant+).
+With optional global norm calibration (Norm-Calibrated TurboQuant).
 
 ## Why Level Placement Matters
 

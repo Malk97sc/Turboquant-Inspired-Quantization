@@ -1,5 +1,9 @@
 # Phase 8 -- Retrieval Evaluation (100k Normalized SIFT)
 
+> Historical result: this run used the superseded PQ/OPQ training protocol.
+> It evaluates the repository's stage-1-only TurboQuant-inspired codec, not
+> the paper's QJL residual stage or unbiased inner-product estimator.
+
 ## Research Question
 
 At the 100k database scale, do the quality, latency, and storage relationships

@@ -7,13 +7,13 @@
 | ruff (lint) | `uv run ruff check .` | All Python files |
 | ruff (format) | `uv run ruff format --check .` | All Python files |
 | mypy | `uv run mypy` | src/, tests/, experiments/ |
-| pytest | `uv run pytest` | 99 tests |
+| pytest | `uv run pytest` | Run the installed test suite |
 
 These checks run in CI on every push and pull request.
 
 ## Test Coverage
 
-99 tests covering:
+The installed suite covers:
 
 - Quantizer encode/decode round-trips and boundary conditions
 - Rotation orthogonality and norm preservation

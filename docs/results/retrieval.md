@@ -1,85 +1,45 @@
 # Retrieval Results
 
-## Rate-Matched Benchmark
+## Authoritative protocol
 
-Normalized SIFT vectors, cosine/inner-product retrieval, 128 dimensions.
-Multi-seed statistics with Student-t confidence intervals at three database
-scales (20k, 100k, 1M vectors).
+Phase 8 evaluates normalized SIFT1M vectors at 128 dimensions using cosine
+similarity via inner product. It is not canonical SIFT1M L2. The implementation
+under test is a **stage-1-only, TurboQuant-inspired codec**; the paper's QJL
+residual stage and unbiased inner-product estimator are not present.
 
-### Recall@10 (20k vectors, 5 seeds)
+PQ, OPQ, and the scalar codec are compared at 128, 256, and 512 bits/vector.
+PQ/OPQ use 8-bit subquantizers with `M=16`, `32`, and `64`. The hardened
+protocol uses 638,976 SIFT training vectors, satisfying the stated
+`M * 2**bits * 39` requirement for the largest configuration.
+
+The hardened artifact is
+`results/turboquant_inspired/phase_08_faiss_rate_matched/phase08_sift_1m_hardened_batch256_8threads_20260813/`.
+Its `statistics_summary.json`, `raw_results.csv`, figures, and `conclusion.md`
+were generated together and validated. It supersedes the earlier 20k, 100k,
+and 1M directories, which remain only as historical results from the
+superseded training protocol.
+
+## Hardened 1M results
+
+The run uses 1,000,000 base vectors, 200 queries, seeds 40/41/42, and 638,976
+training vectors. Values below are mean Recall@10 with 95% confidence intervals.
 
 | Bits/vector | PQ | OPQ | TurboQuant |
-|-------------|-----|-----|------------|
-| 128 | 0.457 | 0.401 | 0.352 |
-| 256 | 0.616 | 0.568 | 0.364 |
-| 512 | 0.817 | 0.831 | 0.684 |
+| ---: | ---: | ---: | ---: |
+| 128 | 0.2262 [0.2215, 0.2309] | 0.1792 [0.1777, 0.1806] | 0.1997 [0.1778, 0.2215] |
+| 256 | 0.4077 [0.3971, 0.4182] | 0.3528 [0.3288, 0.3769] | 0.1625 [0.1476, 0.1774] |
+| 512 | 0.6863 [0.6805, 0.6922] | 0.6980 [0.6824, 0.7136] | 0.4858 [0.4240, 0.5477] |
 
-![Phase 8 recall at 20k scale](../assets/figures/phase-08-20k-recall.png)
+PQ leads at 128 and 256 bits/vector. OPQ leads at 512 bits/vector, although
+its confidence interval only partially separates from PQ's. The validated
+artifact is the source for these values.
 
-### Recall@10 (1M vectors, 3 seeds)
+## Interpretation boundaries
 
-| Bits/vector | PQ | OPQ | TurboQuant |
-|-------------|-----|-----|------------|
-| 128 | 0.229 | 0.178 | 0.200 |
-| 256 | 0.401 | 0.343 | 0.163 |
-| 512 | 0.696 | 0.706 | 0.486 |
+Recall@K is exact-top-K neighborhood overlap. Reported confidence intervals
+vary over documented seeds. Search latency compares FAISS optimized native
+PQ/OPQ with a PyTorch reference scan, so it is an implementation-level caveat,
+not a general performance conclusion.
 
-![Phase 8 recall at 1M scale](../assets/figures/phase-08-1m-recall.png)
-
-### Quantizer Setup or Training (1M scale)
-
-| Method | Training |
-|--------|----------|
-| TurboQuant setup | <0.01--0.03 s |
-| PQ training | 5.35--9.14 s |
-| OPQ training | 76.18--149.33 s |
-
-![Phase 8 search latency at 100k scale](../assets/figures/phase-08-100k-search-latency.png)
-
-### Search Latency
-
-TurboQuant's reference PyTorch compact-code scan is 5--19x slower than the
-fastest FAISS native kernel at matched database scales. This is an
-implementation property: FAISS uses optimized C++/SIMD kernels, while
-TurboQuant uses a correctness-oriented blockwise asymmetric scoring loop
-over packed scalar codes.
-
-### Resident Index Footprint
-
-Reported resident index footprints are effectively equal across methods at
-matched nominal bit budgets. This metric is index storage, not whole-process
-RSS. TurboQuant's packed representation achieves the expected payload at
-alignment-compatible dimensions.
-
-![Phase 8 recall versus resident footprint at 1M scale](../assets/figures/phase-08-1m-quality-storage-tradeoff.png)
-
-## Interpretation
-
-At 256 and 512 bits/vector, data-dependent PQ/OPQ achieve higher retrieval
-recall than the current data-oblivious TurboQuant-inspired implementation at matched
-nominal bit budgets across all database scales. At 128 bits/vector, the
-ranking is less clear: PQ leads Recall@10, but TurboQuant leads Recall@1 at
-1M scale (a result with wide confidence intervals due to 200-query sample).
-
-TurboQuant's quantizer setup is data-oblivious and effectively instantaneous;
-building the searchable index still scans and encodes the database. PQ and OPQ
-require k-means training over sampled vectors before index construction.
-
-## Important: This is normalized-SIFT cosine/IP
-
-SIFT1M is canonically an L2 benchmark. These results use row-normalized
-vectors and inner-product search. They are normalized-SIFT cosine/IP
-results and are not directly comparable with published SIFT1M L2 figures.
-
-## Limitations
-
-- Single dataset (normalized SIFT) under one evaluation protocol (cosine/IP).
-  Generalization to other distributions and metrics is not established.
-- Compact-code search is a PyTorch reference, not a native-kernel optimization.
-- RaBitQ is not implemented or compared.
-- PQ training set size (12k--100k) may be insufficient for optimal k-means
-  convergence at higher M values -- see methodology documentation.
-
-Complete results with uncertainty quantification, multi-scale runs, latency
-distributions, construction timings, and raw data are archived in
-`results/turboquant_inspired/phase_08_faiss_rate_matched/`.
+See [Phase 8 protocol](../experiments/phase-08-retrieval.md) for data
+acquisition, normalization, rate matching, and the explicit synthetic mode.

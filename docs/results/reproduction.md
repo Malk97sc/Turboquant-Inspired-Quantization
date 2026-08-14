@@ -51,6 +51,8 @@ generalization beyond these sources.
 ## Scope
 
 This is a **component reproduction**, not a full paper reproduction. The
+paper's QJL residual stage and unbiased inner-product estimator remain absent,
+so these results concern the implemented stage-1 components only. The
 following paper components are explicitly not reproduced:
 
 - RaBitQ implementation and comparison

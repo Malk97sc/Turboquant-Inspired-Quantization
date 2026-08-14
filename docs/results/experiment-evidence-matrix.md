@@ -164,12 +164,12 @@ Quantitative summary of every experiment, derived from actual artifacts.
 | Input distribution | Gaussian and sparse vectors (seed 42) |
 | Dimensions | 128, 256, 512, 768, 1024, 1536 |
 | Bitrates | 2, 3, 4, 5, 6, 8 bits |
-| Methods | Uniform, Gaussian Lloyd-Max, TurboQuant (spherical-density), TurboQuant+ (calibrated) |
+| Methods | Uniform, Gaussian Lloyd-Max, TurboQuant (spherical-density), Norm-Calibrated TurboQuant |
 | Seeds | 1 (rotation seed 42) |
 | Main metrics | MSE, cosine, reconstruction norm, norm scale |
 | Result artifact | `phase_07_turboquant_component_study/` |
 | Conclusion file | `conclusion.md` |
-| Main quantitative finding | Lloyd-Max/TQ mean MSE within 0.22%; TQ+/TQ mean-MSE ratio 0.9980--1.0001; norm scale within 0.3% of unity |
+| Main quantitative finding | Lloyd-Max/TQ mean MSE within 0.22%; norm-calibrated/TQ mean-MSE ratio 0.9980--1.0001; norm scale within 0.3% of unity |
 | Main interpretation | Spherical-density and calibration provide no material mean-MSE advantage over Gaussian Lloyd-Max in this regime |
 | Main limitation | Synthetic vectors; single rotation seed; aggregate metrics |
 | Evidence strength | Strong |
@@ -184,15 +184,15 @@ Quantitative summary of every experiment, derived from actual artifacts.
 | Dimensions | 128 |
 | Bitrates | 128, 256, 512 bits/vector (TQ: 1/2/4 bits/dim) |
 | Methods | PQ, OPQ (FAISS), TurboQuant (packed compact code) |
-| Seeds | 3--5 algorithm seeds |
+| Seeds | 3 algorithm seeds (40, 41, 42) |
 | Main metrics | Recall@1/10/100, search latency, quantizer setup/training time, resident index footprint |
-| Result artifact | `phase_08_faiss_rate_matched/` (20k, 100k, 1M) |
-| Conclusion file | `conclusion.md` (per-scale) |
-| Main quantitative finding | PQ/OPQ Recall@10 > TurboQuant at 256/512b across all scales; TQ quantizer setup is sub-second |
-| Main interpretation | Data-dependent methods outperform data-oblivious TQ on this benchmark; TQ avoids dataset training but index construction still encodes the database |
-| Main limitation | Normalized-SIFT cosine/IP only; PyTorch reference search; PQ training set may be undersized |
-| Evidence strength | Strong |
-| Reproducibility | See per-scale conclusion files for exact commands |
+| Result artifact | `phase_08_faiss_rate_matched/phase08_sift_1m_hardened_batch256_8threads_20260813/` |
+| Conclusion file | `phase08_sift_1m_hardened_batch256_8threads_20260813/conclusion.md` |
+| Main quantitative finding | PQ Recall@10 leads at 128/256 bits (0.2262/0.4077); OPQ leads at 512 bits (0.6980); TurboQuant is 0.1997/0.1625/0.4858 |
+| Main interpretation | The hardened protocol evaluates the data-oblivious stage-1 codec against adequately trained PQ/OPQ; PQ/OPQ lead this normalized-SIFT cosine/IP comparison |
+| Main limitation | Normalized-SIFT cosine/IP only; PyTorch reference search; stage-1-only codec without the paper's QJL residual/unbiased-IP stage |
+| Evidence strength | Moderate within this normalized-SIFT cosine/IP protocol |
+| Reproducibility | See the Phase 8 protocol for the exact command |
 
 ## Experiment 09 -- Component Reproduction
 

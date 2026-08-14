@@ -22,6 +22,7 @@ from common.datasets import (
     deterministic_sample_indices,
     generate_clustered_unit_vectors,
     load_vector_matrix,
+    sift1m_paths,
     vector_matrix_shape,
 )
 from common.environment import environment_metadata, process_peak_rss_bytes, process_rss_bytes
@@ -30,6 +31,7 @@ from common.faiss_evaluation import (
     benchmark_search,
     build_flat_ip_index,
     normalize_rows,
+    pq_training_size_requirement,
     recall_at_k,
     serialized_index_size,
     train_pq_index,
@@ -43,6 +45,7 @@ from common.retrieval import (
     build_rate_configurations,
     summarize_retrieval_results,
 )
+from common.types import JSONValue
 from turboquant_paper.codec import TurboQuantCodec
 from turboquant_paper.faiss_index import TurboQuantPackedIndex
 
@@ -52,6 +55,8 @@ METHOD_LABELS = {"fp32": "FP32", "pq": "PQ", "opq": "OPQ", "turboquant": "TurboQ
 DEFAULT_SEEDS = [40, 41, 42]
 DEFAULT_TQ_BITS = [1, 2, 4]
 DEFAULT_SAMPLING_SEED = 20260804
+SIFT_DATASET = "sift"
+SYNTHETIC_DATASET = "synthetic"
 
 FloatMatrix = NDArray[np.float32]
 IntMatrix = NDArray[np.int64]
@@ -382,6 +387,14 @@ def _load_workload(
     return database, queries, "synthetic_clustered"
 
 
+def _required_training_size(configurations: Sequence[RateConfiguration], pq_bits: int) -> int:
+    """Return the largest stated PQ/OPQ training requirement for a benchmark run."""
+    return max(
+        pq_training_size_requirement(configuration.pq_subquantizers, max(pq_bits, 8))
+        for configuration in configurations
+    )
+
+
 def _load_training_vectors(
     *,
     training_path: Path | None,
@@ -415,6 +428,14 @@ def _write_conclusion(
     *,
     dataset_kind: str,
     seeds: Sequence[int],
+    database_size: int,
+    training_size: int,
+    query_count: int,
+    pq_bits: int,
+    turboquant_bits: Sequence[int],
+    training_requirement: int,
+    threads: int,
+    run_name: str,
 ) -> None:
     from common.reporting import (
         classify_ci_overlap,
@@ -432,9 +453,22 @@ def _write_conclusion(
     )
 
     lines.append(
-        "This run compares PQ, OPQ, and TurboQuant at exactly equal nominal code "
+        "This stage-1-only TurboQuant-inspired run compares PQ, OPQ, and TurboQuant "
+        "at exactly equal nominal code "
         "rates. Each recall estimate is repeated across independent training/rotation "
         "seeds; the summary includes 95% confidence intervals and standard errors."
+    )
+    lines.append("")
+    lines.append(
+        "The paper's QJL residual stage and unbiased inner-product estimator are not "
+        "implemented, so this is not a result for the complete paper pipeline."
+    )
+    lines.append("")
+    lines.append(
+        f"PQ/OPQ use {training_size:,} training vectors. For each configuration, the "
+        f"repository heuristic is M * 2^max({pq_bits}, 8) * "
+        f"{FAISS_RECOMMENDED_POINTS_PER_CENTROID} samples; the largest requirement is "
+        f"{training_requirement:,}, so this run meets the stated threshold."
     )
     lines.append("")
 
@@ -512,8 +546,10 @@ def _write_conclusion(
 
     lines += report_footer(
         f"uv run --group benchmarks experiments/10_faiss_evaluation.py "
-        f"--n-database {summaries[0]['dimension'] if summaries else 'N/A'} "
-        f"--seeds {' '.join(map(str, seeds))}"
+        f"--dataset sift --n-database {database_size} --n-training {training_size} "
+        f"--n-queries {query_count} --pq-bits {pq_bits} --tq-bits "
+        f"{' '.join(map(str, turboquant_bits))} --seeds {' '.join(map(str, seeds))} "
+        f"--threads {threads} --run-name {run_name}"
     )
 
     (output_path / "conclusion.md").write_text("\n".join(lines), encoding="utf-8")
@@ -522,9 +558,9 @@ def _write_conclusion(
 def run_experiment(
     *,
     dimensions: Sequence[int] = (128,),
-    database_size: int = 20_000,
-    training_size: int = 12_000,
-    query_count: int = 400,
+    database_size: int = 1_000_000,
+    training_size: int | None = None,
+    query_count: int = 200,
     clusters: int = 128,
     turboquant_bits: Sequence[int] = DEFAULT_TQ_BITS,
     pq_bits: int = 8,
@@ -532,9 +568,10 @@ def run_experiment(
     repeats: int = 20,
     warmup_runs: int = 2,
     threads: int = 1,
-    query_batch_size: int = 32,
+    query_batch_size: int = 256,
     database_batch_size: int = 8192,
     sampling_seed: int = DEFAULT_SAMPLING_SEED,
+    dataset: str = SIFT_DATASET,
     database_path: Path | None = None,
     queries_path: Path | None = None,
     training_path: Path | None = None,
@@ -547,6 +584,17 @@ def run_experiment(
         raise ValueError("dimensions must contain positive values")
     if len(set(dimensions)) != len(dimensions):
         raise ValueError("dimensions must be unique")
+    if dataset not in {SIFT_DATASET, SYNTHETIC_DATASET}:
+        raise ValueError(f"dataset must be one of: {SIFT_DATASET}, {SYNTHETIC_DATASET}")
+    if dataset == SIFT_DATASET:
+        if (database_path is None) != (queries_path is None):
+            raise ValueError("database_path and queries_path must be provided together")
+        if database_path is None:
+            database_path, queries_path = sift1m_paths()
+    elif any(
+        path is not None for path in (database_path, queries_path, training_path, ground_truth_path)
+    ):
+        raise ValueError("synthetic runs cannot use real dataset paths")
     if database_path is not None and len(dimensions) != 1:
         raise ValueError("real-data evaluation accepts one dataset dimension per run")
     if not seeds:
@@ -555,11 +603,8 @@ def run_experiment(
         raise ValueError("seeds must be unique")
     if not 1 <= pq_bits <= 8:
         raise ValueError("pq_bits must be between 1 and 8")
-    if training_size <= 0 or training_size > database_size:
-        raise ValueError("training_size must be between 1 and database_size")
-    minimum_training_size = FAISS_RECOMMENDED_POINTS_PER_CENTROID * (1 << 8)
-    if training_size < minimum_training_size:
-        raise ValueError(f"training_size must be at least {minimum_training_size} for OPQ training")
+    if training_size is not None and training_size <= 0:
+        raise ValueError("training_size must be positive")
     if database_size < max(RECALL_CUTOFFS):
         raise ValueError(f"database_size must be at least {max(RECALL_CUTOFFS)}")
     if repeats <= 0 or threads <= 0 or warmup_runs < 0:
@@ -619,6 +664,19 @@ def run_experiment(
         configurations = build_rate_configurations(
             workload_dimension, turboquant_bits, pq_bits=pq_bits
         )
+        training_requirement = _required_training_size(configurations, pq_bits)
+        resolved_training_size = training_size or training_requirement
+        if resolved_training_size > database.shape[0]:
+            raise ValueError(
+                f"training_size must be at least {training_requirement:,} for the configured "
+                "PQ/OPQ rates and cannot exceed the available database. Use a larger real "
+                "workload, reduce the requested rate, or supply a separate training split."
+            )
+        if resolved_training_size < training_requirement:
+            raise ValueError(
+                f"training_size must be at least {training_requirement:,} for the configured "
+                "PQ/OPQ rates (M * centroids * points per centroid)."
+            )
 
         cached_ground_truth = output_path / f"ground_truth_ip_{workload_dimension}d.npy"
         if resume and ground_truth_path is None and cached_ground_truth.is_file():
@@ -659,7 +717,7 @@ def run_experiment(
             training = _load_training_vectors(
                 training_path=training_path,
                 database=database,
-                training_size=training_size,
+                training_size=resolved_training_size,
                 seed=seed,
             )
             try:
@@ -725,7 +783,17 @@ def run_experiment(
         ),
         "dimensions": workload_dimensions,
         "database_size": actual_database_size,
-        "training_size": training_size,
+        "training_size": resolved_training_size,
+        "pq_training_protocol": cast(
+            JSONValue,
+            {
+                "bits_per_subquantizer": pq_bits,
+                "points_per_centroid": FAISS_RECOMMENDED_POINTS_PER_CENTROID,
+                "heuristic": "M * 2**bits_per_subquantizer * points_per_centroid",
+                "largest_required_training_size": training_requirement,
+                "meets_requirement": resolved_training_size >= training_requirement,
+            },
+        ),
         "query_count": actual_query_count,
         "clusters": clusters,
         "seeds": list(seeds),
@@ -759,7 +827,20 @@ def run_experiment(
     save_experiment_results(output_path, all_results, metadata)
     _write_raw_csv(output_path / "raw_results.csv", all_results)
     create_faiss_evaluation_figures(summaries, output_path)
-    _write_conclusion(output_path, summaries, dataset_kind=dataset_kind, seeds=seeds)
+    _write_conclusion(
+        output_path,
+        summaries,
+        dataset_kind=dataset_kind,
+        seeds=seeds,
+        database_size=actual_database_size,
+        training_size=resolved_training_size,
+        query_count=actual_query_count,
+        pq_bits=pq_bits,
+        turboquant_bits=turboquant_bits,
+        training_requirement=training_requirement,
+        threads=threads,
+        run_name=resolved_run_name,
+    )
     LOGGER.info("results saved to %s", output_path)
     return summaries, all_results, output_path
 
@@ -767,9 +848,12 @@ def run_experiment(
 def _parse_args() -> argparse.Namespace:
     parser = create_experiment_parser("Rate-matched FAISS retrieval evaluation")
     parser.add_argument("--dims", nargs="+", type=positive_int, default=[128])
-    parser.add_argument("--n-database", type=positive_int, default=20_000)
-    parser.add_argument("--n-training", type=positive_int, default=12_000)
-    parser.add_argument("--n-queries", type=positive_int, default=400)
+    parser.add_argument(
+        "--dataset", choices=[SIFT_DATASET, SYNTHETIC_DATASET], default=SIFT_DATASET
+    )
+    parser.add_argument("--n-database", type=positive_int, default=1_000_000)
+    parser.add_argument("--n-training", type=positive_int)
+    parser.add_argument("--n-queries", type=positive_int, default=200)
     parser.add_argument("--n-clusters", type=positive_int, default=128)
     parser.add_argument("--tq-bits", nargs="+", type=positive_int, default=DEFAULT_TQ_BITS)
     parser.add_argument("--pq-bits", type=positive_int, default=8)
@@ -777,7 +861,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--repeats", type=positive_int, default=20)
     parser.add_argument("--warmup-runs", type=int, default=2)
     parser.add_argument("--threads", type=positive_int, default=1)
-    parser.add_argument("--query-batch-size", type=positive_int, default=32)
+    parser.add_argument("--query-batch-size", type=positive_int, default=256)
     parser.add_argument("--database-batch-size", type=positive_int, default=8192)
     parser.add_argument("--sampling-seed", type=int, default=DEFAULT_SAMPLING_SEED)
     parser.add_argument("--database-path", type=Path)
@@ -807,6 +891,7 @@ if __name__ == "__main__":
         query_batch_size=arguments.query_batch_size,
         database_batch_size=arguments.database_batch_size,
         sampling_seed=arguments.sampling_seed,
+        dataset=arguments.dataset,
         database_path=arguments.database_path,
         queries_path=arguments.queries_path,
         training_path=arguments.training_path,

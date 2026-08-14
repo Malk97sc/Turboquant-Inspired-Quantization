@@ -43,9 +43,10 @@ WORKDIR /app
 
 COPY --from=dependencies --chown=app:app /app/.venv /app/.venv
 COPY --chown=app:app experiments ./experiments
+COPY --chown=app:app scripts ./scripts
 
 RUN mkdir -p data results && chown app:app /app data results
 
 USER app
 
-CMD ["python", "experiments/10_faiss_evaluation.py"]
+CMD ["python", "experiments/10_faiss_evaluation.py", "--dataset", "sift"]

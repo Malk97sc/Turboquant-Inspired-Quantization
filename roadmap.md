@@ -98,21 +98,20 @@ Key findings:
 
 | Experiment | Runner | Status |
 | --- | --- | --- |
-| FAISS Evaluation | `10_faiss_evaluation.py` | Complete for normalized-SIFT cosine/IP |
+| FAISS Evaluation | `10_faiss_evaluation.py` | Complete; hardened 1M artifact validated |
 
-Key findings (rate-matched normalized SIFT, cosine/IP, 20k vectors, 5 seeds):
+Hardened findings (rate-matched normalized SIFT, cosine/IP, 1M vectors, 200 queries,
+3 seeds, M-scaled PQ/OPQ training protocol):
 
 | Bits/vector | PQ Recall@10 | OPQ Recall@10 | TurboQuant Recall@10 |
 | ---: | ---: | ---: | ---: |
-| 128 | 0.457 | 0.401 | 0.352 |
-| 256 | 0.616 | 0.568 | 0.364 |
-| 512 | 0.817 | 0.831 | 0.684 |
+| 128 | 0.2262 | 0.1792 | 0.1997 |
+| 256 | 0.4077 | 0.3528 | 0.1625 |
+| 512 | 0.6863 | 0.6980 | 0.4858 |
 
-At 256 and 512 bits, data-dependent PQ/OPQ achieve higher recall than the current
-data-oblivious TurboQuant-inspired implementation. TurboQuant quantizer setup is
-sub-second versus seconds to minutes of PQ/OPQ training, and resident index
-storage is rate-matched, but its
-compact-code scan is slower than optimized FAISS kernels.
+PQ leads Recall@10 at 128 and 256 bits; OPQ leads at 512 bits, with only
+partial confidence-interval separation from PQ. The archived runs remain for
+provenance but use a superseded PQ/OPQ training protocol.
 
 **Important:** SIFT1M is canonically an L2 benchmark. These results use row-normalized
 vectors and inner-product search (cosine/IP). They are not directly comparable with
@@ -123,7 +122,7 @@ canonical SIFT1M L2 figures. Full results with uncertainty quantification are in
 
 | Area | Status |
 | --- | --- |
-| Test suite (99 tests) | Complete |
+| Test suite | Complete; run `uv run pytest` for the installed count |
 | Type checking (strict mypy) | Complete |
 | Linting (ruff) | Complete |
 | CI (tests, lint, type-check) | Complete |

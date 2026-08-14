@@ -1,50 +1,59 @@
 # Getting Started
 
-## Prerequisites
-
-- Python 3.13+
-- [uv](https://docs.astral.sh/uv/) package manager
-- Git
-
-## Installation
+## Install
 
 ```bash
-git clone https://github.com/Malk97sc/turboquant
-cd turboquant
-uv sync --frozen --group dev
+git clone https://github.com/Malk97sc/turboquant-inspired-quantization.git
+cd turboquant-inspired-quantization
+uv sync --frozen --group dev --group benchmarks --group docs
 ```
 
-For retrieval benchmarks requiring FAISS:
+## Check the environment
 
 ```bash
-uv sync --frozen --group dev --group benchmarks
-```
-
-## Verify Installation
-
-```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy .
 uv run pytest
+uv run mkdocs build --strict
 ```
 
-All 99 tests should pass.
+The test count depends on whether optional benchmark dependencies are installed;
+use the command output rather than a hard-coded count.
 
-## Quick Start
-
-```python
-import torch
-from turboquant_minimal import MinTurboQuant, MinTurboQuantIndex
-
-codec = MinTurboQuant(dim=128, n_bits=4, seed=42)
-index = MinTurboQuantIndex(codec)
-index.add(torch.randn(1_000, 128))
-scores, labels = index.search(torch.randn(10, 128), k=10)
-```
-
-## Documentation Build
+## Obtain and verify SIFT1M
 
 ```bash
-uv sync --frozen --group dev --group docs
-uv run mkdocs serve
+uv run scripts/fetch_sift1m.py
+uv run scripts/fetch_sift1m.py --verify-only
 ```
 
-Opens the documentation site at `http://localhost:8000`.
+This creates `data/sift/sift_base.fvecs` and `data/sift/sift_query.fvecs`.
+They are 1,000,000x128 and 10,000x128 respectively. The fetcher prints SHA-256
+checksums; retain them with reproduced results.
+
+## Run Phase 8
+
+```bash
+uv run --group benchmarks experiments/10_faiss_evaluation.py --threads 8 \
+  --query-batch-size 256 \
+  --run-name phase08_sift_1m_reproduction
+uv run scripts/validate_phase08_results.py \
+  results/turboquant_inspired/phase_08_faiss_rate_matched/phase08_sift_1m_reproduction
+```
+
+For an independent rerun, replace the displayed `--run-name` with a new name.
+
+The default is the real SIFT1M workload. If SIFT is absent, the command fails
+with the expected path and the acquisition command; it never substitutes
+synthetic vectors.
+
+## Intentional synthetic smoke test
+
+```bash
+uv run --group benchmarks experiments/10_faiss_evaluation.py \
+  --dataset synthetic --n-database 160000 --n-queries 200 --tq-bits 1 \
+  --seeds 40 --run-name synthetic_smoke
+```
+
+This is a synthetic clustered workload, not a SIFT result.

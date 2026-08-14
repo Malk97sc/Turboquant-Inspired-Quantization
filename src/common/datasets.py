@@ -6,6 +6,39 @@ import numpy as np
 from numpy.typing import NDArray
 
 FloatMatrix = NDArray[np.float32]
+SIFT1M_DIRECTORY = Path("data/sift")
+SIFT1M_BASE_FILE = "sift_base.fvecs"
+SIFT1M_QUERY_FILE = "sift_query.fvecs"
+SIFT1M_DIMENSION = 128
+SIFT1M_BASE_VECTORS = 1_000_000
+SIFT1M_QUERY_VECTORS = 10_000
+
+
+def sift1m_paths(data_dir: Path = SIFT1M_DIRECTORY) -> tuple[Path, Path]:
+    """Validate and return the canonical local SIFT1M base/query paths."""
+    base_path = data_dir / SIFT1M_BASE_FILE
+    query_path = data_dir / SIFT1M_QUERY_FILE
+    missing = [str(path) for path in (base_path, query_path) if not path.is_file()]
+    if missing:
+        raise FileNotFoundError(
+            "SIFT1M data is missing. Expected "
+            f"{base_path} and {query_path}. Run `uv run scripts/fetch_sift1m.py` "
+            "or use `--dataset synthetic` for the explicit synthetic workload. "
+            f"Missing: {', '.join(missing)}"
+        )
+    base_shape = vector_matrix_shape(base_path)
+    query_shape = vector_matrix_shape(query_path)
+    if base_shape != (SIFT1M_BASE_VECTORS, SIFT1M_DIMENSION):
+        raise ValueError(
+            f"invalid SIFT1M base file at {base_path}: expected "
+            f"{SIFT1M_BASE_VECTORS}x{SIFT1M_DIMENSION}, found {base_shape[0]}x{base_shape[1]}"
+        )
+    if query_shape != (SIFT1M_QUERY_VECTORS, SIFT1M_DIMENSION):
+        raise ValueError(
+            f"invalid SIFT1M query file at {query_path}: expected "
+            f"{SIFT1M_QUERY_VECTORS}x{SIFT1M_DIMENSION}, found {query_shape[0]}x{query_shape[1]}"
+        )
+    return base_path, query_path
 
 
 def generate_clustered_unit_vectors(

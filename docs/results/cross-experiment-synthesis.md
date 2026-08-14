@@ -1,5 +1,9 @@
 # Cross-Experiment Synthesis
 
+> Fidelity boundary: the paper's QJL residual stage and unbiased
+> inner-product estimator are not implemented. Retrieval evidence below is for
+> the repository's stage-1-only TurboQuant-inspired codec.
+
 This document synthesizes findings across all 11 experiments to answer the
 project's primary research question:
 
@@ -15,7 +19,7 @@ project's primary research question:
 
 **Evidence:** Experiments 1, 3, 5a, 5b, 5c, 7, 9
 
-### What the experiments establish
+### Finite-regime findings
 
 For a fixed unit vector over Haar-rotation randomness, a rotated coordinate has
 the finite-sphere marginal with variance `1/d`, which approaches a Gaussian as
@@ -191,7 +195,7 @@ Global norm calibration has negligible average effect:
 
 - Calibration scale factors cluster within 0.3% of unity across all
   dimensions and bitwidths (Phase 7).
-- Across individual Phase 7 conditions, TurboQuant+ changes mean MSE by at
+- Across individual Phase 7 conditions, Norm-Calibrated TurboQuant changes mean MSE by at
   most a 0.20% reduction or a 0.01% increase.
 - Phase 9 reports that norm calibration changes normalized MSE by less than
   0.12% on average across all tested conditions.
@@ -269,29 +273,29 @@ with PQ/OPQ?
 
 ### What the experiments establish
 
-On rate-matched normalized-SIFT cosine/IP retrieval:
+The validated hardened Phase 8 run uses 1,000,000 normalized SIFT vectors,
+200 queries, seeds 40--42, and the M-scaled PQ/OPQ training requirement. It
+reports the following cosine/IP pattern:
 
-- PQ/OPQ achieve higher Recall@10 than TurboQuant at 256 and 512
-  bits/vector across all database scales (20k, 100k, 1M) (Phase 8).
-- The gap is substantial: at 1M scale, 512 bits, OPQ achieves 0.706 while
-  TurboQuant achieves 0.486 (Phase 8).
-- At 128 bits/vector, the gap is smaller but PQ still leads Recall@10
-  (0.229 vs 0.200 at 1M). TurboQuant leads Recall@1 at 1M, but with wide
-  confidence intervals due to limited queries (Phase 8).
+- PQ has the highest mean Recall@10 at 128 and 256 bits/vector: 0.2262 and
+  0.4077, respectively. TurboQuant is 0.1997 and 0.1625 at those rates.
+- At 512 bits/vector, OPQ has the highest mean Recall@10 (0.6980), with PQ at
+  0.6863 and TurboQuant at 0.4858. OPQ's confidence interval partially
+  separates from PQ's, so that narrow lead should not be overstated.
 - TurboQuant quantizer setup is sub-second compared with seconds to minutes of
   PQ/OPQ training; TurboQuant index construction still scans and encodes the
   database (Phase 8).
 - Reported resident index footprints are effectively identical across methods
   at matched rates; this is not whole-process RSS (Phase 8).
-- TurboQuant's reference search is 5--19x slower than optimized FAISS
-  kernels (Phase 8).
+- TurboQuant's reference search was slower than optimized FAISS kernels; that
+  timing remains implementation-dependent (Phase 8).
 
 ### Important caveats
 
 - These are normalized-SIFT cosine/IP results, not canonical SIFT1M L2.
   Direct comparison with published SIFT1M L2 figures is invalid.
-- The FAISS PQ/OPQ baseline uses training sets that may be undersized for
-  optimal k-means convergence at higher M values.
+- The hardened protocol requires `M * 2**bits * 39` training vectors. It is
+  designed to remove the archived runs' training-adequacy limitation.
 - TurboQuant search latency reflects a PyTorch reference implementation,
   not an inherent algorithmic limit.
 
@@ -300,17 +304,13 @@ On rate-matched normalized-SIFT cosine/IP retrieval:
 - Whether an optimized TurboQuant search kernel would close the latency gap.
 - Whether TurboQuant would perform differently on other datasets or under
   L2 distance.
-- Whether the PQ/OPQ advantage persists with larger, better-trained PQ
-  configurations.
 - Comparison with RaBitQ or other data-oblivious retrieval methods.
 
 ### Confidence
 
-**Strong:** PQ/OPQ outperform the current TurboQuant-inspired implementation at 256
-and 512 bits/vector on normalized-SIFT cosine/IP.
-
-**Moderate:** The 128-bit regime and the effect of PQ training set size
-deserve further investigation.
+**Moderate within this protocol:** The hardened run has three algorithm seeds
+and 200 normalized-SIFT cosine/IP queries. It supports the stated rate-matched
+comparison, not a general ANN, L2-SIFT, or paper-pipeline conclusion.
 
 ![Phase 8 recall versus resident footprint at 1M scale](../assets/figures/phase-08-1m-quality-storage-tradeoff.png)
 
@@ -344,12 +344,10 @@ compact retrieval in this implementation?
    theoretical compression ratios with exact correctness and negligible
    overhead at standard dimensions.
 
-5. **Data-oblivious retrieval trails data-dependent methods.** On the
-   evaluated normalized-SIFT cosine/IP benchmark, PQ/OPQ achieve higher
-   recall than the current TurboQuant-inspired implementation at matched bit budgets.
-   TurboQuant's quantizer setup advantage is that it avoids data-dependent
-   training; database encoding is still required.
-   Its latency penalty is implementation-dependent.
+5. **The hardened retrieval comparison favors trained PQ/OPQ.** In this
+   normalized-SIFT cosine/IP protocol, PQ leads at 128/256 bits and OPQ at 512
+   bits. TurboQuant's data-oblivious setup avoids training; database encoding
+   is still required. Its reference-scan latency is implementation-dependent.
 
 ### The decomposition
 

@@ -10,8 +10,8 @@
 ## Quick Setup
 
 ```bash
-git clone https://github.com/Malk97sc/turboquant
-cd turboquant
+git clone https://github.com/Malk97sc/turboquant-inspired-quantization.git
+cd turboquant-inspired-quantization
 uv sync --frozen --group dev
 ```
 
@@ -50,7 +50,7 @@ See [Running Experiments](../reproduction/experiments.md) for the complete guide
 uv run ruff check .        # Linting
 uv run ruff format --check . # Formatting
 uv run mypy                # Type checking
-uv run pytest              # 99 tests
+uv run pytest
 ```
 
 CI runs the same checks on every push and pull request.
